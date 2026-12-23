@@ -287,7 +287,7 @@ open class ReportService(
 
         // Wealth evaluation
         val averageIncome = registeredIncome.divide(BigDecimal("3"), 2, RoundingMode.HALF_UP) // Average for 3 months
-        val wealth = accountRepository.getTotalAssetsForDate(LocalDate.now()) ?: BigDecimal.ZERO
+        val wealth = accountRepository.getTotalAssetsForDate(LocalDate.now().plusDays(1)) ?: BigDecimal.ZERO // The date itself is not counted
         var incomeRelation = BigDecimal.ZERO
         if (averageIncome.compareTo(BigDecimal.ZERO) != 0) {
             incomeRelation = wealth.divide(averageIncome, 2, RoundingMode.HALF_UP)

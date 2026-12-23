@@ -110,4 +110,20 @@ describe('Events reports', () => {
         assert.equal(rent.length, body.dates.length);
         assert.equal(rent.reduce((sum, y) => sum + y, 0), 157);
     }).timeout(10000);
+
+    it('Structure reports cover the whole end date and agree with the events reports', async () => {
+        const expected = {
+            income: { 'Events salary': 1000 },
+            expense: { 'Events food': 8, 'Events rent': 157 }
+        };
+        for (const type of ['income', 'expense']) {
+            const structure = await pactum.spec('read').get(`/reports/${type}/accounts?${JANUARY}`).returns('.');
+            const accounts = structure.series.filter(e => e.name.startsWith('Events '));
+            assert.deepEqual(Object.fromEntries(accounts.map(e => [e.name, e.value])), expected[type]);
+
+            const events = values(await report(type, `${JANUARY}&granularity=7`));
+            const totals = Object.entries(events).map(([name, data]) => [name, data.reduce((sum, y) => sum + y, 0)]);
+            assert.deepEqual(Object.fromEntries(totals), expected[type]);
+        }
+    });
 });
