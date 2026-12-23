@@ -25,7 +25,6 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import java.time.temporal.ChronoUnit
-import java.util.*
 
 data class ListResult<T>(val items: List<T>, val left: Long)
 
@@ -103,7 +102,6 @@ class BudgetService(private val accountRepository: AccountRepository, private va
     fun listInRange(from: LocalDate, to: LocalDate): Collection<Budget> {
         return budgetRepository.findByEndGreaterThanEqualAndBeginningLessThanEqualOrderByBeginningAsc(from, to)
             .map { budget: Budget -> enrichBudget(budget) }
-            .toList()
     }
 
     private fun applyRateForEntry(amount: BigDecimal, entry: BudgetEntry): BigDecimal = entry.account?.currency?.let { rateService.toCurrentDefaultCurrency(it, amount) } ?: amount
@@ -173,7 +171,6 @@ class BudgetService(private val accountRepository: AccountRepository, private va
         val outgoingActual = accountRepository.getTotalAssetsForDate(outgoingDay) ?: BigDecimal.ZERO
         val entries = budgetEntryRepository.findByBudget(budget)
             .map { analyzeSpendings(it, LocalDate.now()) }
-            .toList()
         val outgoingExpected = incomingAmount + entries.sumOf {
             var amount = it.expectedAmount
             if (it.account?.accountType == AccountType.EXPENSE) {

@@ -10,7 +10,6 @@ import org.akashihi.mdg.entity.TxSearchTerm
 import org.akashihi.mdg.service.SearchCriteria
 import org.springframework.data.jpa.domain.Specification
 import java.time.LocalDateTime
-import java.util.*
 
 object TransactionSpecification {
     fun transactionsForAccount(account: Account): Specification<Transaction> {
@@ -52,7 +51,7 @@ object TransactionSpecification {
             }
             if (filter.containsKey("account_id")) {
                 val accountsString = filter["account_id"]!!.replace("[", "").replace("]", "")
-                val accounts = Arrays.stream(accountsString.split(",".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()).map { s: String -> s.toLong() }.toList()
+                val accounts = accountsString.split(",").dropLastWhile { it.isEmpty() }.map { it.toLong() }
                 predicates.add(root.join<Any, Any>("operations").get<String>("account").get<String>("id").`in`(accounts))
             }
             pointer?.also { (pointerId, pointerTs) ->

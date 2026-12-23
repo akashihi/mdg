@@ -19,7 +19,6 @@ import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 import tools.jackson.databind.ObjectMapper
-import java.util.*
 
 data class CategoryTreeEntry(
     @JsonInclude(JsonInclude.Include.NON_NULL) val id: Long?,
@@ -81,7 +80,7 @@ class AccountController(private val accountService: AccountService, private val 
     @GetMapping(value = ["/accounts/tree"], produces = ["application/vnd.mdg+json;version=1"])
     fun tree(@RequestParam("q") query: String?, @RequestParam("embed") embed: Collection<String>?): CategoryTree {
         val categories = categoryService.list()
-        val accounts = accountService.list(FilterConverter.buildFilter(query, objectMapper)).stream().map(Embedding.embedAccountObjects(embed)).toList()
+        val accounts = accountService.list(FilterConverter.buildFilter(query, objectMapper)).map(Embedding.embedAccountObjects(embed))
         val assetEntry = convertTopCategory(AccountType.ASSET, categories, accounts)
         val expenseEntry = convertTopCategory(AccountType.EXPENSE, categories, accounts)
         val incomeEntry = convertTopCategory(AccountType.INCOME, categories, accounts)

@@ -26,7 +26,6 @@ import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 import java.math.BigDecimal
-import java.util.*
 
 data class BudgetCursor(
     @JsonInclude(JsonInclude.Include.NON_NULL) val limit: Int?,
@@ -73,14 +72,12 @@ class BudgetController(private val budgetService: BudgetService, private val cat
                 this.primaryBalance = BigDecimal.ZERO
             }
             it
-        }.toList()
+        }
         val topEntries = enrichedEntries.filter { it.account?.accountType == accountType }
             .filter { it.account?.category == null }
             .map(Embedding.embedBudgetEntryObject(embed))
-            .toList()
         val topCategories = categories.filter { it.accountType == accountType }
             .mapNotNull { convertCategory(it, enrichedEntries, embed) }
-            .toList()
         val actualSpendingsCategories = getEntryTotals({ obj: BudgetEntry -> obj.actualAmount }, topEntries).add(getCategoryTotals(BudgetEntryTreeEntry::actualAmount, topCategories))
         val expectedSpendingsCategories = getEntryTotals({ obj: BudgetEntry -> obj.expectedAmount }, topEntries).add(getCategoryTotals(BudgetEntryTreeEntry::expectedAmount, topCategories))
         val allowedSpendingsCategories = getEntryTotals({ obj: BudgetEntry -> obj.allowedSpendings ?: BigDecimal.ZERO }, topEntries).add(getCategoryTotals(BudgetEntryTreeEntry::allowedSpendings, topCategories))
@@ -98,8 +95,8 @@ class BudgetController(private val budgetService: BudgetService, private val cat
     }
 
     private fun convertCategory(category: Category, entries: Collection<BudgetEntry>, embed: Collection<String>?): BudgetEntryTreeEntry? {
-        val categoryEntries = entries.filter { it.account?.category != null }.filter { it.account?.category == category }.map(Embedding.embedBudgetEntryObject(embed)).toList()
-        val subCategories = category.children.mapNotNull { c: Category -> convertCategory(c, entries, embed) }.toList()
+        val categoryEntries = entries.filter { it.account?.category != null }.filter { it.account?.category == category }.map(Embedding.embedBudgetEntryObject(embed))
+        val subCategories = category.children.mapNotNull { c: Category -> convertCategory(c, entries, embed) }
         if (categoryEntries.isEmpty() && subCategories.isEmpty()) {
             return null
         }
@@ -172,7 +169,7 @@ class BudgetController(private val budgetService: BudgetService, private val cat
         entityManager.clear()
         val leaveEmpty = filter?.let { "all".equals(it, ignoreCase = true) } ?: false
         if (!leaveEmpty) {
-            entries = entries.filter { e: BudgetEntry -> !(e.actualAmount.compareTo(BigDecimal.ZERO) == 0 && e.expectedAmount.compareTo(BigDecimal.ZERO) == 0) }.toList()
+            entries = entries.filter { e: BudgetEntry -> !(e.actualAmount.compareTo(BigDecimal.ZERO) == 0 && e.expectedAmount.compareTo(BigDecimal.ZERO) == 0) }
         }
         val expenseEntry = convertTopCategory(AccountType.EXPENSE, categories, entries, embed)
         val incomeEntry = convertTopCategory(AccountType.INCOME, categories, entries, embed)

@@ -280,17 +280,16 @@ class ReportService(
 
         // Overall grade (maxgrade is 3  + 2 + 6 = 11
         var grade = balanceRatio
-        if (debtRatio in 0..30) {
-            grade += 2
-        } else if (debtRatio in 31..60) {
-            grade += 1
+        grade += when (debtRatio) {
+            in 0L..30L -> 2L
+            in 31L..60L -> 1L
+            else -> 0L
         }
-        if (budgetExecutionRatio in 91..99) {
-            grade -= 1
-        } else if (budgetExecutionRatio in 81..90) {
-            grade -= 2
-        } else if (budgetExecutionRatio < 81) {
-            grade -= 3
+        grade -= when (budgetExecutionRatio) {
+            100L -> 0L
+            in 91L..99L -> 1L
+            in 81L..90L -> 2L
+            else -> 3L
         }
         grade += incomeRelation.toLong() / 2
 

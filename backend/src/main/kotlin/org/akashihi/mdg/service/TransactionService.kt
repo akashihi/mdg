@@ -19,7 +19,6 @@ import org.springframework.stereotype.Service
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.LocalDateTime
-import java.util.stream.Collectors
 
 @Service
 class TransactionService(
@@ -223,18 +222,16 @@ class TransactionService(
         val rebalanceEverything = untouchedOps
             .none { o: Operation -> o.rate == null || o.rate == BigDecimal.ONE }
         if (rebalanceEverything) {
-            val replaced = untouchedOps.stream().peek { o: Operation ->
+            untouchedOps.forEach { o: Operation ->
                 if (o.account!!.currency!! == newCurrency) {
                     o.rate = BigDecimal.ONE
                 } else {
                     val rateToNew = rateService.getPair(tx.ts, o.account!!.currency!!, newCurrency)
                     o.rate = rateToNew.rate
                 }
-            }.collect(Collectors.toList())
-            tx.operations = replaced
-        } else {
-            tx.operations = untouchedOps
+            }
         }
+        tx.operations = untouchedOps
         operationRepository.saveAll(tx.operations)
         val replacementOp = Operation(transaction = tx, account = account, rate = BigDecimal.ZERO, amount = BigDecimal.ZERO)
         val txSum = untouchedOps.sumOf { it.amount.multiply(it.rate) }.negate()

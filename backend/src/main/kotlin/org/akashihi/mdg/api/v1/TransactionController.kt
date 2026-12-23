@@ -23,7 +23,6 @@ import java.math.BigDecimal
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
-import java.util.*
 
 data class TransactionCursor(
     @JsonInclude(JsonInclude.Include.NON_NULL) val filter: Map<String, String>?,
@@ -79,7 +78,7 @@ class TransactionController(private val objectMapper: ObjectMapper, private val 
     ): Transactions {
         val limit = pageLimitOf(limits) // A cursor makes the parameter ignored, but not acceptable
         val txCursor = cursor?.let { cursorHelper.cursorFromString(it, TransactionCursor::class.java) } ?: buildCursor(query, sort, embed, limit, null)
-        val listResult = transactionService.list(txCursor.filter ?: Collections.emptyMap(), txCursor.sort ?: Collections.emptyList(), txCursor.limit, cursorPointer(txCursor))
+        val listResult = transactionService.list(txCursor.filter ?: emptyMap(), txCursor.sort ?: emptyList(), txCursor.limit, cursorPointer(txCursor))
         val transactions = listResult.items
         val left = listResult.left
         val operationEmbedded = embedOperationObjects(txCursor.embed)

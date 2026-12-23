@@ -71,7 +71,8 @@ class RestExceptionHandler(private val errorRepository: ErrorRepository) : Respo
             CurrencyController::class.java -> "CURRENCY_NOT_FOUND"
             TransactionController::class.java -> "TRANSACTION_NOT_FOUND"
             ReportController::class.java -> "BUDGET_NOT_FOUND" // budget_id is its only path variable
-            BudgetController::class.java -> if (ex.name == "entryId") "BUDGETENTRY_NOT_FOUND" else "BUDGET_NOT_FOUND"
+            BudgetController::class.java if ex.name == "entryId" -> "BUDGETENTRY_NOT_FOUND"
+            BudgetController::class.java -> "BUDGET_NOT_FOUND"
             else -> null // RateController: ts is a moment in time, not a resource id
         }
     }
