@@ -27,7 +27,7 @@ class Operation(
 
     @ManyToOne
     @JoinColumn(name = "account_id", nullable = false)
-    @field:JsonInclude(JsonInclude.Include.NON_NULL)
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     var account: Account? = null,
 

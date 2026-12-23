@@ -34,22 +34,22 @@ class BudgetEntry(
 
     @ManyToOne
     @JoinColumn(name = "account_id", nullable = false)
-    @field:JsonInclude(JsonInclude.Include.NON_NULL)
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     var account: Account? = null,
 
     @JsonProperty("category_id")
     @Formula("(select a.category_id from account as a where a.id=account_id)")
-    @field:JsonInclude(JsonInclude.Include.NON_NULL)
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     var categoryId: Long? = null,
 
     @Transient
-    @field:JsonInclude(JsonInclude.Include.NON_NULL)
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     var category: Category? = null,
 
     @Column(name = "dt")
-    @field:JsonInclude(JsonInclude.Include.NON_NULL)
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     var dt: LocalDate? = null,
 
     @Convert(converter = BudgetEntryModeConverter::class)

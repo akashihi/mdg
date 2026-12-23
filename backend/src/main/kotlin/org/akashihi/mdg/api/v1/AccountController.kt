@@ -22,8 +22,8 @@ import tools.jackson.databind.ObjectMapper
 import java.util.*
 
 data class CategoryTreeEntry(
-    @field:JsonInclude(JsonInclude.Include.NON_NULL) val id: Long?,
-    @field:JsonInclude(JsonInclude.Include.NON_NULL) val name: String?,
+    @JsonInclude(JsonInclude.Include.NON_NULL) val id: Long?,
+    @JsonInclude(JsonInclude.Include.NON_NULL) val name: String?,
     val accounts: Collection<Account>,
     val categories: Collection<CategoryTreeEntry>
 )

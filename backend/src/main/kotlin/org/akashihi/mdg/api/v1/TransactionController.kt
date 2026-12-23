@@ -26,12 +26,12 @@ import java.time.format.DateTimeParseException
 import java.util.*
 
 data class TransactionCursor(
-    @field:JsonInclude(JsonInclude.Include.NON_NULL) val filter: Map<String, String>?,
-    @field:JsonInclude(JsonInclude.Include.NON_NULL) val sort: Collection<String>?,
-    @field:JsonInclude(JsonInclude.Include.NON_NULL) val embed: Collection<String>?,
-    @field:JsonInclude(JsonInclude.Include.NON_NULL) val limit: Int?,
-    @field:JsonInclude(JsonInclude.Include.NON_NULL) val pointer: Long?,
-    @field:JsonInclude(JsonInclude.Include.NON_NULL) val pointerTs: String? = null
+    @JsonInclude(JsonInclude.Include.NON_NULL) val filter: Map<String, String>?,
+    @JsonInclude(JsonInclude.Include.NON_NULL) val sort: Collection<String>?,
+    @JsonInclude(JsonInclude.Include.NON_NULL) val embed: Collection<String>?,
+    @JsonInclude(JsonInclude.Include.NON_NULL) val limit: Int?,
+    @JsonInclude(JsonInclude.Include.NON_NULL) val pointer: Long?,
+    @JsonInclude(JsonInclude.Include.NON_NULL) val pointerTs: String? = null
 )
 
 data class Transactions(val transactions: Collection<Transaction>, val self: String, val first: String, val next: String, val left: Long)

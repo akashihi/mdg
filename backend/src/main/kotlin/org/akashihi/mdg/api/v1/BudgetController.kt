@@ -29,16 +29,16 @@ import java.math.BigDecimal
 import java.util.*
 
 data class BudgetCursor(
-    @field:JsonInclude(JsonInclude.Include.NON_NULL) val limit: Int?,
-    @field:JsonInclude(JsonInclude.Include.NON_NULL) val pointer: Long?
+    @JsonInclude(JsonInclude.Include.NON_NULL) val limit: Int?,
+    @JsonInclude(JsonInclude.Include.NON_NULL) val pointer: Long?
 )
 data class BudgetEntryTreeEntry(
-    @field:JsonInclude(JsonInclude.Include.NON_NULL) val id: Long?,
-    @field:JsonInclude(JsonInclude.Include.NON_NULL) val name: String?,
-    @field:JsonProperty("actual_amount") val actualAmount: BigDecimal,
-    @field:JsonProperty("expected_amount") val expectedAmount: BigDecimal,
-    @field:JsonProperty("allowed_spendings") val allowedSpendings: BigDecimal,
-    @field:JsonProperty("spending_percent") val spendingPercent: BigDecimal,
+    @JsonInclude(JsonInclude.Include.NON_NULL) val id: Long?,
+    @JsonInclude(JsonInclude.Include.NON_NULL) val name: String?,
+    @JsonProperty("actual_amount") val actualAmount: BigDecimal,
+    @JsonProperty("expected_amount") val expectedAmount: BigDecimal,
+    @JsonProperty("allowed_spendings") val allowedSpendings: BigDecimal,
+    @JsonProperty("spending_percent") val spendingPercent: BigDecimal,
     val entries: Collection<BudgetEntry>,
     val categories: Collection<BudgetEntryTreeEntry>
 )
@@ -47,7 +47,7 @@ data class BudgetEntryTree(val expense: BudgetEntryTreeEntry, val income: Budget
 
 data class Budgets(val budgets: Collection<Budget>, val self: String, val first: String, val next: String, val left: Long)
 
-data class BudgetEntries(@field:JsonProperty("budget_entries") val budgetEntries: Collection<BudgetEntry>)
+data class BudgetEntries(@JsonProperty("budget_entries") val budgetEntries: Collection<BudgetEntry>)
 
 @RestController
 class BudgetController(private val budgetService: BudgetService, private val categoryService: CategoryService, private val rateService: RateService, private val settingService: SettingService, private val cursorHelper: CursorHelper) {

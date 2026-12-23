@@ -20,7 +20,7 @@ class Category(
 
     @Transient
     @JsonProperty("parent_id")
-    @field:JsonInclude(JsonInclude.Include.NON_NULL)
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     var parentId: Long? = null,
 
     @Transient

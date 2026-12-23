@@ -15,11 +15,11 @@ import java.time.LocalDateTime
 @Table(name = "rates")
 class Rate(
     @Column(name = "rate_beginning")
-    @field:JsonSerialize(using = TsSerializer::class)
+    @JsonSerialize(using = TsSerializer::class)
     var beginning: LocalDateTime,
 
     @Column(name = "rate_end")
-    @field:JsonSerialize(using = TsSerializer::class)
+    @JsonSerialize(using = TsSerializer::class)
     var end: LocalDateTime,
 
     @Column(name = "from_id")
