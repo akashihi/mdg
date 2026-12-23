@@ -129,12 +129,9 @@ open class ReportService(
 
     @Transactional
     open fun eventsByAccountReport(from: LocalDate, to: LocalDate, granularity: Int, type: AccountType): SimpleReport<ReportSeries> {
-        val dates = expandPeriod(from, to, granularity)
-        val amounts = (0..dates.size - 2)
-            .map { dates.subList(it, it + 2) }
-            .flatMap { accountRepository.getTotalByAccountTypeForRange(type.toDbValue(), it[0], it[1]) }
-            .map { amountInvertForIncome(it, type) }
-        return SimpleReport(dates, amountToSeries(amounts, "column"))
+        val report = accountRepository.getTotalByAccountTypeReport(type.toDbValue(), from, to, effectiveGranularity(from, to, granularity))
+        val dates = report.map { it.dt }.distinct()
+        return SimpleReport(dates, amountToSeries(report.map { amountInvertForIncome(it, type) }, "column"))
     }
 
     @Transactional
@@ -331,13 +328,6 @@ open class ReportService(
             }
             val span = ChronoUnit.DAYS.between(from, to).coerceIn(1L, Int.MAX_VALUE.toLong()) // A single day range is still a day long
             return if (granularity == 0 || granularity > span) span.toInt() else granularity
-        }
-
-        fun expandPeriod(from: LocalDate, to: LocalDate, granularity: Int): List<LocalDate> {
-            val step = effectiveGranularity(from, to, granularity)
-            val numberOfDays = ChronoUnit.DAYS.between(from, to) / step
-            val days = (0 until numberOfDays).map { from.plusDays(it * step) }
-            return days + to
         }
 
         @Suppress("JAVA_CLASS_ON_COMPANION")

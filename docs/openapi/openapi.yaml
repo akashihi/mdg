@@ -1617,7 +1617,15 @@ paths:
     get:
       tags: [Reports]
       summary: Income events over time
-      description: One series per income account, of the amounts received in each bucket.
+      description: |
+        One series per income account, of the amounts received in each bucket. A
+        bucket starts on its date and lasts until the next one; the last bucket is
+        the day of `endDate`. An account with nothing in a bucket has a zero there,
+        and an account with nothing in the whole range has no series.
+
+        Dates before the bucket of the first recorded transaction, and dates after
+        both today and the last recorded transaction, are left out, except for
+        `endDate`, which is always the last date.
       operationId: getIncomeEventsReport
       parameters:
         - $ref: './components/parameters.yaml#/StartDate'
@@ -1632,7 +1640,15 @@ paths:
     get:
       tags: [Reports]
       summary: Expense events over time
-      description: One series per expense account, of the amounts spent in each bucket.
+      description: |
+        One series per expense account, of the amounts spent in each bucket. A
+        bucket starts on its date and lasts until the next one; the last bucket is
+        the day of `endDate`. An account with nothing in a bucket has a zero there,
+        and an account with nothing in the whole range has no series.
+
+        Dates before the bucket of the first recorded transaction, and dates after
+        both today and the last recorded transaction, are left out, except for
+        `endDate`, which is always the last date.
       operationId: getExpenseEventsReport
       parameters:
         - $ref: './components/parameters.yaml#/StartDate'

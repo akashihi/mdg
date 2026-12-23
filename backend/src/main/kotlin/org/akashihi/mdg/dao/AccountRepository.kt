@@ -60,6 +60,41 @@ interface AccountRepository : JpaRepository<Account, Long>, JpaSpecificationExec
         value = "select sum(o.amount) as amount, sum(to_current_default_currency(a.currency_id, o.amount)) as primaryAmount, a.name as name, a.category_id as categoryId from operation as o left outer join account as a on(o.account_id = a.id) inner join tx on (o.tx_id=tx.id) where a.account_type=?1 and tx.ts between ?2 and ?3 group by a.category_id,a.name order by a.name"
     )
     fun getTotalByAccountTypeForRange(type: String, from: LocalDate, to: LocalDate): List<AmountNameCategory>
+
+    /**
+     * Turnover of every account of the given type, one row per account and report date.
+     *
+     * Report dates are placed every [interval] days from [from], limited to the recorded history, and [to] always closes
+     * the list. A row covers the days up to the next report date, the last one covers the day of [to]. Accounts without
+     * any operations in the range are skipped; if that leaves none, dates are returned with an empty name and zero amounts.
+     */
+    @Query(
+        nativeQuery = true,
+        value = """
+            with history as (select min(ts)\:\:date as first, greatest(max(ts)\:\:date, current_date) as last from tx),
+                 dates as (select gs.dt\:\:date as dt
+                           from generate_series(?2\:\:timestamp, ?3\:\:timestamp, make_interval(days \:= ?4)) gs(dt)
+                                    join history as h on gs.dt + make_interval(days \:= ?4) > h.first and gs.dt <= h.last
+                           union
+                           select ?3\:\:date),
+                 totals as (select a.name as name,
+                                   case when tx.ts >= ?3\:\:date then ?3\:\:date
+                                        else ?2\:\:date + (tx.ts\:\:date - ?2\:\:date) / ?4 * ?4 end as dt,
+                                   sum(o.amount) as amount,
+                                   sum(to_current_default_currency(a.currency_id, o.amount)) as primaryamount
+                            from operation as o
+                                     inner join account as a on o.account_id = a.id
+                                     inner join tx on o.tx_id = tx.id
+                            where a.account_type = ?1 and tx.ts >= ?2\:\:date and tx.ts < ?3\:\:date + 1
+                            group by 1, 2)
+            select coalesce(t.amount, 0) as amount, coalesce(t.primaryamount, 0) as primaryAmount, coalesce(n.name, '') as name, d.dt as dt
+            from dates as d
+                     left join (select distinct name from totals) as n on true
+                     left join totals as t on t.name = n.name and t.dt = d.dt
+            order by d.dt, n.name"""
+    )
+    fun getTotalByAccountTypeReport(type: String, from: LocalDate, to: LocalDate, interval: Int): List<AmountDateName>
+
     fun findAllByAccountType(type: AccountType): Collection<Account>
 
     @Query(
