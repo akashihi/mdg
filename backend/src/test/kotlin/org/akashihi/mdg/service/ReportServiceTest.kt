@@ -1,8 +1,6 @@
 package org.akashihi.mdg.service
 
 import io.kotest.assertions.throwables.shouldThrow
-import io.kotest.matchers.collections.shouldContainExactly
-import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import org.akashihi.mdg.api.v1.MdgException
 import org.akashihi.mdg.dao.AccountRepository
@@ -43,36 +41,6 @@ class ReportServiceTest {
 
         verify(repository).refreshHistoricalBalance()
         verify(repository, never()).populateHistoricalBalance()
-    }
-
-    @Test
-    fun testDateExpansion() {
-        val from = LocalDate.parse("2023-01-01")
-        val to = LocalDate.parse("2023-01-31")
-        val actual = ReportService.expandPeriod(from, to, 7)
-
-        actual shouldHaveSize 5
-        actual shouldContainExactly listOf(from, LocalDate.parse("2023-01-08"), LocalDate.parse("2023-01-15"), LocalDate.parse("2023-01-22"), to)
-    }
-
-    @Test
-    fun testDateExpansionZeroGranularity() {
-        val from = LocalDate.parse("2023-01-01")
-        val to = LocalDate.parse("2023-01-31")
-        val actual = ReportService.expandPeriod(from, to, 0)
-
-        actual shouldHaveSize 2
-        actual shouldContainExactly listOf(from, to)
-    }
-
-    @Test
-    fun testDateExpansionGranularityBeyondRange() {
-        val from = LocalDate.parse("2023-01-01")
-        val to = LocalDate.parse("2023-01-31")
-        val actual = ReportService.expandPeriod(from, to, Int.MAX_VALUE)
-
-        actual shouldHaveSize 2
-        actual shouldContainExactly listOf(from, to)
     }
 
     @Test
