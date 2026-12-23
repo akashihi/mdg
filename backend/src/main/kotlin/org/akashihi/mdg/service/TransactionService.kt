@@ -217,18 +217,14 @@ class TransactionService(
         tx.operations.removeAll(untouchedOps)
         operationRepository.deleteAll(tx.operations)
         val defaultCurrency = untouchedOps
-            .filter { o: Operation -> o.rate == null || o.rate == BigDecimal.ONE }
-            .map { o: Operation -> o.account!!.currency }.firstOrNull() ?: newCurrency
+            .firstOrNull { o: Operation -> o.rate == null || o.rate == BigDecimal.ONE }
+            ?.account?.currency ?: newCurrency
         val rebalanceEverything = untouchedOps
             .none { o: Operation -> o.rate == null || o.rate == BigDecimal.ONE }
         if (rebalanceEverything) {
             untouchedOps.forEach { o: Operation ->
-                if (o.account!!.currency!! == newCurrency) {
-                    o.rate = BigDecimal.ONE
-                } else {
-                    val rateToNew = rateService.getPair(tx.ts, o.account!!.currency!!, newCurrency)
-                    o.rate = rateToNew.rate
-                }
+                val currency = checkNotNull(o.account?.currency) { "Operation account has no currency" }
+                o.rate = if (currency == newCurrency) BigDecimal.ONE else rateService.getPair(tx.ts, currency, newCurrency).rate
             }
         }
         tx.operations = untouchedOps

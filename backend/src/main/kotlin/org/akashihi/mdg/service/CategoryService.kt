@@ -25,7 +25,7 @@ class CategoryService(private val categoryRepository: CategoryRepository, privat
                 throw MdgException("CATEGORY_INVALID_TYPE")
             }
             categoryRepository.save(category)
-            categoryRepository.addLeaf(parentCategory.id!!, category.id!!)
+            categoryRepository.addLeaf(parentId, category.id!!)
         } else {
             categoryRepository.save(category)
             categoryRepository.addRoot(category.id!!)
@@ -57,7 +57,7 @@ class CategoryService(private val categoryRepository: CategoryRepository, privat
     @Transactional
     operator fun get(id: Long): Category? {
         val category = categoryRepository.findByIdOrNull(id) ?: return null
-        val parent = categoryRepository.findCategoryParent(category.id!!)
+        val parent = categoryRepository.findCategoryParent(id)
         parent?.also { category.parentId = it }
         return enrichWithChildren(category)
     }

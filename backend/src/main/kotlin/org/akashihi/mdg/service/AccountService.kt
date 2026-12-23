@@ -17,6 +17,8 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.util.*
 
+private val log = LoggerFactory.getLogger(AccountService::class.java)
+
 @Service
 class AccountService(private val accountRepository: AccountRepository, private val budgetService: BudgetService, private val categoryRepository: CategoryRepository, private val currencyRepository: CurrencyRepository, private val transactionService: TransactionService, private val operationRepository: OperationRepository, @PersistenceContext private val em: EntityManager) {
     @Transactional
@@ -99,14 +101,15 @@ class AccountService(private val accountRepository: AccountRepository, private v
                 account.category = newCategory
             }
         }
+        val currencyChanged = account.currency?.id != newCurrencyId
         if (account.accountType === AccountType.ASSET) {
             account.favorite = newAccount.favorite
             account.operational = newAccount.operational
-            if (account.currency!!.id != newCurrencyId) {
+            if (currencyChanged) {
                 throw MdgException("ACCOUNT_CURRENCY_ASSET")
             }
         } else {
-            if (account.currency!!.id != newCurrencyId) {
+            if (currencyChanged) {
                 val currencyValue = currencyRepository.findByIdOrNull(newCurrencyId) ?: throw MdgException("CURRENCY_NOT_FOUND")
                 transactionService.updateTransactionsCurrencyForAccount(account, currencyValue)
                 budgetService.updateCurrencyForAccount(account, currencyValue)
@@ -132,13 +135,9 @@ class AccountService(private val accountRepository: AccountRepository, private v
 
     @Transactional(readOnly = true)
     fun isDeletable(id: Long?): Boolean {
-        val account = id?.let { accountRepository.findByIdOrNull(it) } ?: throw MdgException("ACCOUNT_NOT_FOUND")
-        return !(operationRepository.doOperationsExistForAccount(account.id!!) ?: false)
-    }
-
-    companion object {
-        @Suppress("JAVA_CLASS_ON_COMPANION")
-        @JvmStatic
-        private val log = LoggerFactory.getLogger(javaClass.enclosingClass)
+        if (id == null || accountRepository.findByIdOrNull(id) == null) {
+            throw MdgException("ACCOUNT_NOT_FOUND")
+        }
+        return !(operationRepository.doOperationsExistForAccount(id) ?: false)
     }
 }

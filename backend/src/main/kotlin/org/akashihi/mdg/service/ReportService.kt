@@ -28,6 +28,8 @@ import java.math.RoundingMode
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
+private val log = LoggerFactory.getLogger(ReportService::class.java)
+
 @Service
 class ReportService(
     private val accountService: AccountService,
@@ -154,12 +156,13 @@ class ReportService(
         }
         val entries: MutableMap<String, HierarchicalSeriesEntry> = mutableMapOf("root" to HierarchicalSeriesEntry("root", null, type.toString(), null))
         totals.forEach {
-            if (it.categoryId == null) {
+            val categoryId = it.categoryId
+            if (categoryId == null) {
                 entries[it.name] = HierarchicalSeriesEntry(it.name, "root", it.name, it.primaryAmount)
             } else {
-                entries[it.name] = HierarchicalSeriesEntry(it.name, it.categoryId.toString(), it.name, it.primaryAmount)
-                if (!entries.containsKey(it.categoryId.toString())) { // Fill missing hierarchy
-                    var category = categoryService[it.categoryId!!]
+                entries[it.name] = HierarchicalSeriesEntry(it.name, categoryId.toString(), it.name, it.primaryAmount)
+                if (!entries.containsKey(categoryId.toString())) { // Fill missing hierarchy
+                    var category = categoryService[categoryId]
                     while (category != null) {
                         if (!entries.containsKey(category.id.toString())) {
                             entries[category.id.toString()] = HierarchicalSeriesEntry(category.id.toString(), category.parentId?.toString() ?: "root", category.name, null)
@@ -306,9 +309,5 @@ class ReportService(
             val span = ChronoUnit.DAYS.between(from, to).coerceIn(1L, Int.MAX_VALUE.toLong()) // A single day range is still a day long
             return if (granularity == 0 || granularity > span) span.toInt() else granularity
         }
-
-        @Suppress("JAVA_CLASS_ON_COMPANION")
-        @JvmStatic
-        private val log = LoggerFactory.getLogger(javaClass.enclosingClass)
     }
 }

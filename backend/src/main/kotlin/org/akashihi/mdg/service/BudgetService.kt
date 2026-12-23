@@ -26,6 +26,8 @@ import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import java.time.temporal.ChronoUnit
 
+private val log = LoggerFactory.getLogger(BudgetService::class.java)
+
 data class ListResult<T>(val items: List<T>, val left: Long)
 
 internal fun validatePageLimit(limit: Int) {
@@ -238,12 +240,14 @@ class BudgetService(private val accountRepository: AccountRepository, private va
         }
         entry.distribution = newEntry.distribution
         if (entry.distribution == BudgetEntryMode.SINGLE || entry.account?.accountType == AccountType.INCOME) {
-            if (newEntry.dt != null) {
-                if (entry.budget!!.beginning > newEntry.dt || entry.budget!!.end < newEntry.dt) {
+            val dt = newEntry.dt
+            if (dt != null) {
+                val budget = entry.budget!!
+                if (dt < budget.beginning || dt > budget.end) {
                     throw MdgException("BUDGETENTRY_DT_OUT_OF_BUDGET")
                 }
             }
-            entry.dt = newEntry.dt
+            entry.dt = dt
         } else {
             entry.dt = null // Payment dates are only valid for non-distributed entries or income entries
         }
@@ -284,7 +288,7 @@ class BudgetService(private val accountRepository: AccountRepository, private va
         val source = sourceEntries
             .filter { it.expectedAmount.compareTo(BigDecimal.ZERO) != 0 || it.actualAmount.compareTo(BigDecimal.ZERO) != 0 }
             .map { if (it.expectedAmount.compareTo(BigDecimal.ZERO) == 0) { it.expectedAmount = it.actualAmount }; it }
-            .associate { Pair(it.account?.id, Triple(it.expectedAmount, it.distribution, it.dt?.let { dt -> ChronoUnit.DAYS.between(it.budget!!.beginning, dt) })) }
+            .associate { Pair(it.account?.id, Triple(it.expectedAmount, it.distribution, it.dt?.let { dt -> ChronoUnit.DAYS.between(sourceBudget.beginning, dt) })) }
 
         targetEntries.filter { overwrite || it.expectedAmount.compareTo(BigDecimal.ZERO) == 0 }
             .forEach {
@@ -294,11 +298,8 @@ class BudgetService(private val accountRepository: AccountRepository, private va
                     it.distribution = value.second
                     if (it.distribution == BudgetEntryMode.SINGLE) {
                         it.dt = value.third?.let { dt ->
-                            val adjustedDate = it.budget!!.beginning.plusDays(dt)
-                            if (adjustedDate > it.budget!!.end) {
-                                return@let it.budget!!.end
-                            }
-                            return@let adjustedDate
+                            val adjustedDate = targetBudget.beginning.plusDays(dt)
+                            if (adjustedDate > targetBudget.end) targetBudget.end else adjustedDate
                         }
                     }
                     budgetEntryRepository.save(it)
@@ -343,14 +344,9 @@ class BudgetService(private val accountRepository: AccountRepository, private va
 
         fun analyzeSpendings(entry: BudgetEntry, forDay: LocalDate): BudgetEntry {
             entry.spendingPercent = getSpendingPercent(entry.actualAmount, entry.expectedAmount)
-            val from = entry.budget!!.beginning
-            val to = entry.budget!!.end
-            entry.allowedSpendings = getAllowedSpendings(entry, from, to, forDay)
+            val budget = entry.budget!!
+            entry.allowedSpendings = getAllowedSpendings(entry, budget.beginning, budget.end, forDay)
             return entry
         }
-
-        @Suppress("JAVA_CLASS_ON_COMPANION")
-        @JvmStatic
-        private val log = LoggerFactory.getLogger(javaClass.enclosingClass)
     }
 }

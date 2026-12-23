@@ -20,6 +20,8 @@ import java.time.LocalDateTime
 import java.util.*
 import java.util.concurrent.TimeUnit
 
+private val log = LoggerFactory.getLogger(RateService::class.java)
+
 @Service
 class RateService(private val currencyService: CurrencyService, private val rateRepository: RateRepository, private val settingService: SettingService, private val restClient: RestClient) {
     fun listForTs(dt: LocalDateTime): Collection<Rate> = rateRepository.findByBeginningLessThanEqualAndEndGreaterThanOrderByFromAscToAsc(dt, dt)
@@ -131,9 +133,6 @@ class RateService(private val currencyService: CurrencyService, private val rate
     }
 
     companion object {
-        @Suppress("JAVA_CLASS_ON_COMPANION")
-        @JvmStatic
-        private val log = LoggerFactory.getLogger(javaClass.enclosingClass)
         private const val YF_URL = "https://query1.finance.yahoo.com/v7/finance/spark?range=1d&interval=60m&indicators=close&includeTimestamps=true&includePrePost=false&corsDomain=finance.yahoo.com&.tsrc=finance&symbols={symbols}"
     }
 }

@@ -44,10 +44,8 @@ object Embedding {
         val accounts = embed?.contains("account") ?: false
         val categories = embed?.contains("category") ?: false
         return { entry: BudgetEntry ->
-            if (entry.account?.category != null) {
-                if (categories) {
-                    entry.category = entry.account!!.category
-                }
+            if (categories) {
+                entry.account?.category?.also { entry.category = it }
             }
             if (!accounts) {
                 entry.account = null

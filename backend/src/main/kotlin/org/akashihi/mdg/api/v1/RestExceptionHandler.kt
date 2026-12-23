@@ -24,6 +24,8 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.multipart.support.MissingServletRequestPartException
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler
 
+private val log = LoggerFactory.getLogger(RestExceptionHandler::class.java)
+
 data class Problem(val title: String, val status: Int, val instance: String?, val code: String, val detail: String)
 
 @ControllerAdvice
@@ -104,11 +106,5 @@ class RestExceptionHandler(private val errorRepository: ErrorRepository) : Respo
         responseHeaders.putAll(headers)
         responseHeaders["Content-Type"] = "application/vnd.mdg+json;version=1"
         return super.handleExceptionInternal(ex, problemFor(error, request), responseHeaders, HttpStatus.valueOf(error.status), request)
-    }
-
-    companion object {
-        @Suppress("JAVA_CLASS_ON_COMPANION")
-        @JvmStatic
-        private val log = LoggerFactory.getLogger(javaClass.enclosingClass)
     }
 }

@@ -43,15 +43,10 @@ object TransactionSpecification {
                 sub.select(tags.get("id")).where(tags.get<Long>("id").`in`(tagIds))
                 predicates.add(criteriaBuilder.exists(sub))
             }
-            if (filter.containsKey("notEarlier")) {
-                predicates.add(criteriaBuilder.greaterThanOrEqualTo(root.get("ts"), LocalDateTime.parse(filter["notEarlier"])))
-            }
-            if (filter.containsKey("notLater")) {
-                predicates.add(criteriaBuilder.lessThanOrEqualTo(root.get("ts"), LocalDateTime.parse(filter["notLater"])))
-            }
-            if (filter.containsKey("account_id")) {
-                val accountsString = filter["account_id"]!!.replace("[", "").replace("]", "")
-                val accounts = accountsString.split(",").dropLastWhile { it.isEmpty() }.map { it.toLong() }
+            filter["notEarlier"]?.also { predicates.add(criteriaBuilder.greaterThanOrEqualTo(root.get("ts"), LocalDateTime.parse(it))) }
+            filter["notLater"]?.also { predicates.add(criteriaBuilder.lessThanOrEqualTo(root.get("ts"), LocalDateTime.parse(it))) }
+            filter["account_id"]?.also { accountIds ->
+                val accounts = accountIds.replace("[", "").replace("]", "").split(",").dropLastWhile { it.isEmpty() }.map { it.toLong() }
                 predicates.add(root.join<Any, Any>("operations").get<String>("account").get<String>("id").`in`(accounts))
             }
             pointer?.also { (pointerId, pointerTs) ->

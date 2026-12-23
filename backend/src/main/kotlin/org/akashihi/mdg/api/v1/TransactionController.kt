@@ -84,8 +84,10 @@ class TransactionController(private val objectMapper: ObjectMapper, private val 
         val operationEmbedded = embedOperationObjects(txCursor.embed)
         transactions.forEach {
             it.operations = it.operations.map { o: Operation ->
-                o.account!!.balance = BigDecimal.ZERO
-                o.account!!.primaryBalance = BigDecimal.ZERO
+                o.account?.apply {
+                    balance = BigDecimal.ZERO
+                    primaryBalance = BigDecimal.ZERO
+                }
                 operationEmbedded(o)
             }.toMutableList()
         }
