@@ -35,23 +35,12 @@ class CategoryService(private val categoryRepository: CategoryRepository, privat
 
     @Transactional
     fun list(): Collection<Category> {
+
+        val TYPE_ORDER = listOf(AccountType.ASSET, AccountType.INCOME, AccountType.EXPENSE)
+
         val roots = categoryRepository.findTopCategories()
         roots.forEach { enrichWithChildren(it) }
-        roots.sortedWith { l: Category, r: Category ->
-            if (l.accountType == r.accountType) {
-                return@sortedWith 0
-            }
-            if (l.accountType == AccountType.ASSET) {
-                return@sortedWith -1
-            } else if (r.accountType == AccountType.ASSET) {
-                return@sortedWith 1
-            } else if (l.accountType == AccountType.INCOME) {
-                return@sortedWith -1
-            } else {
-                return@sortedWith 1
-            }
-        }
-        return roots
+        return roots.sortedBy { TYPE_ORDER.indexOf(it.accountType) }
     }
 
     @Transactional

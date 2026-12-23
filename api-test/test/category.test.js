@@ -1,3 +1,4 @@
+const assert = require('assert');
 const pactum = require('pactum');
 const { int, expression } = require('pactum-matchers');
 
@@ -46,6 +47,21 @@ describe('Category operations', () => {
         await e2e.step('Read updated category')
             .spec('Get Category Tree', '$S{CategoryID}')
             .expectJson('name', 'Salary');
+    });
+
+    it('Categories are listed by type: asset, income, expense', async () => {
+        const create = overrides => pactum.spec('Create Category', { '@DATA:TEMPLATE@': 'Category:Basic:V1', '@OVERRIDES@': overrides }).returns('id');
+        // The expense category has the better priority, but still goes after the income one
+        const expense = await create({ account_type: 'EXPENSE', name: 'Order expense', priority: 1 });
+        const income = await create({ account_type: 'INCOME', name: 'Order income', priority: 100 });
+
+        const types = await pactum.spec('read').get('/categories').returns('categories[*].account_type');
+
+        await pactum.spec('delete').delete(`/categories/${expense}`);
+        await pactum.spec('delete').delete(`/categories/${income}`);
+        const order = ['ASSET', 'INCOME', 'EXPENSE'];
+        assert.deepStrictEqual([...new Set(types)], order);
+        assert.deepStrictEqual(types, [...types].sort((l, r) => order.indexOf(l) - order.indexOf(r)));
     });
 
     it('Delete non-existent category', async () => {
