@@ -56,14 +56,14 @@ class BudgetController(private val budgetService: BudgetService, private val cat
 
     private fun getEntryTotals(f: (BudgetEntry) -> BigDecimal, entries: Collection<BudgetEntry>): BigDecimal {
         val currentPrimaryCurrency = settingService.currentCurrencyPrimary()
-        return entries.map { e: BudgetEntry ->
+        return entries.sumOf { e: BudgetEntry ->
             var amount = f(e)
             if (currentPrimaryCurrency?.let { it == e.account?.currency } == false) {
                 val rate = e.account?.currency?.let { rateService.getCurrentRateForPair(it, currentPrimaryCurrency) }
                 rate?.also { amount = amount.multiply(it.rate) }
             }
             amount
-        }.fold(BigDecimal.ZERO) { acc: BigDecimal, v: BigDecimal? -> acc.add(v) }
+        }
     }
 
     private fun convertTopCategory(accountType: AccountType, categories: Collection<Category>, entries: Collection<BudgetEntry>, embed: Collection<String>?): BudgetEntryTreeEntry {
@@ -217,7 +217,7 @@ class BudgetController(private val budgetService: BudgetService, private val cat
 
     companion object {
         protected fun getCategoryTotals(f: (BudgetEntryTreeEntry) -> BigDecimal, entries: Collection<BudgetEntryTreeEntry>): BigDecimal {
-            return entries.map { f(it) }.fold(BigDecimal.ZERO) { obj: BigDecimal, augend: BigDecimal? -> obj.add(augend) }
+            return entries.sumOf { f(it) }
         }
     }
 }

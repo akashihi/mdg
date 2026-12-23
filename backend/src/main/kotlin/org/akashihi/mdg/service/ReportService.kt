@@ -66,14 +66,14 @@ class ReportService(
         for (totalsCategory in orderedCategories) {
             val currencyGroups = totalsCategory.value.groupBy { it.currency ?: primaryCurrency }
             var currencyTotals = currencyGroups.map { (key, value) ->
-                val totalAmount = value.map { v -> v.balance }.fold(BigDecimal.ZERO) { obj: BigDecimal, augend: BigDecimal -> obj.add(augend) }
+                val totalAmount = value.sumOf { it.balance }
                 Amount(totalAmount, key?.code ?: "", null)
             }.filter { it.amount.compareTo(BigDecimal.ZERO) != 0 }
                 .sortedWith(primaryCurrencyComparator)
             if (currencyTotals.size == 1 && primaryCurrencyCode == currencyTotals[0].name) {
                 currencyTotals = emptyList()
             }
-            val primaryTotal = totalsCategory.value.map { it.primaryBalance }.fold(BigDecimal.ZERO) { obj: BigDecimal, augend: BigDecimal -> obj.add(augend) }
+            val primaryTotal = totalsCategory.value.sumOf { it.primaryBalance }
             if (primaryTotal.compareTo(BigDecimal.ZERO) != 0 || currencyTotals.isNotEmpty()) {
                 totals.add(TotalsReportEntry(totalsCategory.key.name, primaryTotal, currencyTotals))
             }
@@ -222,11 +222,7 @@ class ReportService(
             }
             dailySpendings
         }
-        val expectedSpendings = List(List(dates.size) { BigDecimal.ZERO }.size) { i ->
-            var totals = BigDecimal.ZERO
-            expandedEntries.forEach { e -> totals = totals.add(e[i]) }
-            totals
-        }
+        val expectedSpendings = dates.indices.map { day -> expandedEntries.sumOf { it[day] ?: BigDecimal.ZERO } }
 
         var incomingAmount = accountRepository.getTotalOperationalAssetsForDate(budget.beginning.minusDays(1)) ?: BigDecimal.ZERO
         val expectedBalances = expectedSpendings.map {
@@ -242,58 +238,43 @@ class ReportService(
     @Transactional
     fun evaluationReport(): EvaluationReport {
         // Income evaluation
-        val registeredIncome = accountRepository.getTotalByAccountTypeForRange(AccountType.INCOME.toDbValue(), LocalDate.now().minusMonths(3), LocalDate.now()).map { it.primaryAmount.negate() }.fold(BigDecimal.ZERO) { acc: BigDecimal, r: BigDecimal -> acc.add(r) }
-        val registeredExpense = accountRepository.getTotalByAccountTypeForRange(AccountType.EXPENSE.toDbValue(), LocalDate.now().minusMonths(3), LocalDate.now()).map { it.primaryAmount }.fold(BigDecimal.ZERO) { acc: BigDecimal, r: BigDecimal -> acc.add(r) }
+        val registeredIncome = accountRepository.getTotalByAccountTypeForRange(AccountType.INCOME.toDbValue(), LocalDate.now().minusMonths(3), LocalDate.now()).sumOf { it.primaryAmount.negate() }
+        val registeredExpense = accountRepository.getTotalByAccountTypeForRange(AccountType.EXPENSE.toDbValue(), LocalDate.now().minusMonths(3), LocalDate.now()).sumOf { it.primaryAmount }
         val balance = registeredIncome.subtract(registeredExpense)
-        var balanceRatio = 0L
-        if (registeredIncome.compareTo(BigDecimal.ZERO) != 0) {
-            balanceRatio = balance.divide(registeredIncome, 1, RoundingMode.HALF_UP).multiply(BigDecimal.TEN).toLong()
-        }
-        if (balanceRatio > 3) {
-            balanceRatio = 3
-        } else if (balanceRatio < -3) {
-            balanceRatio = -3
+        val balanceRatio = if (registeredIncome.compareTo(BigDecimal.ZERO) != 0) {
+            balance.divide(registeredIncome, 1, RoundingMode.HALF_UP).multiply(BigDecimal.TEN).toLong().coerceIn(-3L, 3L)
+        } else {
+            0L
         }
 
         // Debt re-payments evaluation
         val debtCategory = categoryService.list().find { it.name == "Debt" } // This is a predefined category, should be always present
-        val totalDebtPayments = debtCategory?.let { c -> accountRepository.getTotalByAccountTypeForRange(AccountType.ASSET.toDbValue(), LocalDate.now().minusMonths(3), LocalDate.now()).filter { it.categoryId == c.id }.map { it.primaryAmount }.fold(BigDecimal.ZERO) { acc: BigDecimal, r: BigDecimal -> acc.add(r) } } ?: BigDecimal.ZERO
+        val totalDebtPayments = debtCategory?.let { c -> accountRepository.getTotalByAccountTypeForRange(AccountType.ASSET.toDbValue(), LocalDate.now().minusMonths(3), LocalDate.now()).filter { it.categoryId == c.id }.sumOf { it.primaryAmount } } ?: BigDecimal.ZERO
         // TODO we should somehow include interest payments
-        var debtRatio = 0L
-        if (registeredIncome.compareTo(BigDecimal.ZERO) != 0) {
-            debtRatio = totalDebtPayments.divide(registeredIncome, 2, RoundingMode.HALF_UP).multiply(BigDecimal("100")).toLong()
-        }
-        if (debtRatio > 100) {
-            debtRatio = 100
-        } else if (debtRatio < 0) {
-            debtRatio = 0
+        val debtRatio = if (registeredIncome.compareTo(BigDecimal.ZERO) != 0) {
+            totalDebtPayments.divide(registeredIncome, 2, RoundingMode.HALF_UP).multiply(BigDecimal("100")).toLong().coerceIn(0L, 100L)
+        } else {
+            0L
         }
 
         // Budget execution evaluation
         val budgets = budgetService.listInRange(LocalDate.now().minusMonths(3), LocalDate.now())
-        val actualExpense = budgets.mapNotNull { it.state?.expense?.actual }.fold(BigDecimal.ZERO) { acc: BigDecimal, r: BigDecimal -> acc.add(r) }
-        val expectedExpense = budgets.mapNotNull { it.state?.expense?.expected }.fold(BigDecimal.ZERO) { acc: BigDecimal, r: BigDecimal -> acc.add(r) }
+        val actualExpense = budgets.sumOf { it.state?.expense?.actual ?: BigDecimal.ZERO }
+        val expectedExpense = budgets.sumOf { it.state?.expense?.expected ?: BigDecimal.ZERO }
         val budgetExecution = expectedExpense.subtract(actualExpense)
-        var budgetExecutionRatio = 0L
-        if (expectedExpense.compareTo(BigDecimal.ZERO) != 0) {
-            budgetExecutionRatio = budgetExecution.divide(expectedExpense, 2, RoundingMode.HALF_UP).multiply(BigDecimal("100")).toLong()
-        }
-        if (budgetExecutionRatio < 0) {
-            budgetExecutionRatio = 0
-        }
-        if (budgetExecutionRatio > 100) {
-            budgetExecutionRatio = 100
+        val budgetExecutionRatio = if (expectedExpense.compareTo(BigDecimal.ZERO) != 0) {
+            budgetExecution.divide(expectedExpense, 2, RoundingMode.HALF_UP).multiply(BigDecimal("100")).toLong().coerceIn(0L, 100L)
+        } else {
+            0L
         }
 
         // Wealth evaluation
         val averageIncome = registeredIncome.divide(BigDecimal("3"), 2, RoundingMode.HALF_UP) // Average for 3 months
         val wealth = accountRepository.getTotalAssetsForDate(LocalDate.now().plusDays(1)) ?: BigDecimal.ZERO // The date itself is not counted
-        var incomeRelation = BigDecimal.ZERO
-        if (averageIncome.compareTo(BigDecimal.ZERO) != 0) {
-            incomeRelation = wealth.divide(averageIncome, 2, RoundingMode.HALF_UP)
-        }
-        if (incomeRelation > BigDecimal("12")) {
-            incomeRelation = BigDecimal("12") // Clamp to 12 month
+        val incomeRelation = if (averageIncome.compareTo(BigDecimal.ZERO) != 0) {
+            wealth.divide(averageIncome, 2, RoundingMode.HALF_UP).coerceAtMost(BigDecimal("12")) // Clamp to 12 month
+        } else {
+            BigDecimal.ZERO
         }
         val incomeRatio = incomeRelation.divide(BigDecimal("12"), 2, RoundingMode.HALF_UP).multiply(BigDecimal("100")).toLong()
 
@@ -313,10 +294,7 @@ class ReportService(
         }
         grade += incomeRelation.toLong() / 2
 
-        var gradeScore = ((grade.toFloat() / 11.0) * 100.0).toLong()
-        if (gradeScore < 0) {
-            gradeScore = 0
-        }
+        val gradeScore = ((grade.toFloat() / 11.0) * 100.0).toLong().coerceAtLeast(0L)
 
         return EvaluationReport(balanceRatio, debtRatio, budgetExecutionRatio, incomeRatio, gradeScore)
     }

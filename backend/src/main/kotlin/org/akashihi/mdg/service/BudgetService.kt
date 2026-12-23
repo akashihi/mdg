@@ -95,10 +95,7 @@ class BudgetService(private val accountRepository: AccountRepository, private va
             val spec = BudgetSpecification.followingBudgets(pointer)
             budgetRepository.findAll(spec, pageLimit)
         }
-        var left = page.totalElements - limit
-        if (left < 0) {
-            left = 0 // Clamp value in case last page is shorter than limit
-        }
+        val left = (page.totalElements - limit).coerceAtLeast(0L) // Last page may be shorter than limit
         return ListResult(page.content, left)
     }
 
@@ -114,30 +111,28 @@ class BudgetService(private val accountRepository: AccountRepository, private va
     private fun getActualExpectedForDate(from: LocalDate, to: LocalDate, entries: Collection<BudgetEntry>, type: AccountType): BudgetPair {
         val actual = entries
             .filter { it.account?.accountType == type }
-            .map { entry ->
+            .sumOf { entry ->
                 @Suppress("MagicNumber")
                 val amount = entry.account?.let { transactionService.spendingOverPeriod(from.atTime(0, 0), to.atTime(23, 59), it) } ?: BigDecimal.ZERO
                 applyRateForEntry(amount, entry)
-            }.fold(BigDecimal.ZERO) { obj: BigDecimal, augend: BigDecimal -> obj.add(augend) }
+            }
         val expected = entries
             .filter { it.account?.accountType == type }
-            .map { applyRateForEntry(it.expectedAmount, it) }
-            .fold(BigDecimal.ZERO) { obj: BigDecimal, augend: BigDecimal? -> obj.add(augend) }
+            .sumOf { applyRateForEntry(it.expectedAmount, it) }
         return BudgetPair(actual, expected)
     }
 
     private fun getActualAndAllowedForDate(from: LocalDate, to: LocalDate, entries: Collection<BudgetEntry>): BudgetPair {
         val actual = entries
             .filter { it.account?.accountType == AccountType.EXPENSE }
-            .map { e: BudgetEntry ->
+            .sumOf { e: BudgetEntry ->
                 @Suppress("MagicNumber")
                 val amount = e.account?.let { transactionService.spendingOverPeriod(from.atTime(0, 0), to.atTime(23, 59), it) } ?: BigDecimal.ZERO
                 applyRateForEntry(amount, e)
-            }.fold(BigDecimal.ZERO) { obj: BigDecimal, augend: BigDecimal? -> obj.add(augend) }
+            }
         val expected = entries
             .filter { it.account?.accountType == AccountType.EXPENSE }
-            .map { applyRateForEntry(it.allowedSpendings ?: BigDecimal.ZERO, it) }
-            .fold(BigDecimal.ZERO) { obj: BigDecimal, augend: BigDecimal? -> obj.add(augend) }
+            .sumOf { applyRateForEntry(it.allowedSpendings ?: BigDecimal.ZERO, it) }
         return BudgetPair(actual, expected)
     }
 
@@ -179,15 +174,13 @@ class BudgetService(private val accountRepository: AccountRepository, private va
         val entries = budgetEntryRepository.findByBudget(budget)
             .map { analyzeSpendings(it, LocalDate.now()) }
             .toList()
-        val outgoingExpected = entries
-            .map {
-                var amount = it.expectedAmount
-                if (it.account?.accountType == AccountType.EXPENSE) {
-                    amount = amount.negate() // Expense account decrease expected performance
-                }
-                applyRateForEntry(amount, it)
+        val outgoingExpected = incomingAmount + entries.sumOf {
+            var amount = it.expectedAmount
+            if (it.account?.accountType == AccountType.EXPENSE) {
+                amount = amount.negate() // Expense account decrease expected performance
             }
-            .fold(incomingAmount) { obj: BigDecimal, augend: BigDecimal -> obj.add(augend) }
+            applyRateForEntry(amount, it)
+        }
         val outgoing = BudgetPair(outgoingActual, outgoingExpected)
         budget.outgoingAmount = outgoing
         var incomeTotals = getActualExpectedForBudget(budget, entries, AccountType.INCOME)
@@ -321,11 +314,8 @@ class BudgetService(private val accountRepository: AccountRepository, private va
             if (expectedAmount.compareTo(BigDecimal.ZERO) == 0) {
                 return BigDecimal.valueOf(100L)
             }
-            var value = actualAmount.setScale(2, RoundingMode.HALF_UP).divide(expectedAmount, RoundingMode.HALF_UP).multiply(BigDecimal.valueOf(100L)).setScale(0, RoundingMode.HALF_UP)
-            if (value > BigDecimal.valueOf(100L)) {
-                value = BigDecimal.valueOf(100L) // Cap overspending to 100%
-            }
-            return value
+            val percent = actualAmount.setScale(2, RoundingMode.HALF_UP).divide(expectedAmount, RoundingMode.HALF_UP).multiply(BigDecimal.valueOf(100L)).setScale(0, RoundingMode.HALF_UP)
+            return percent.coerceAtMost(BigDecimal.valueOf(100L)) // Cap overspending to 100%
         }
 
         @JvmStatic
@@ -351,11 +341,7 @@ class BudgetService(private val accountRepository: AccountRepository, private va
                     allowed = entry.expectedAmount.subtract(entry.actualAmount)
                 }
             }
-            if (allowed < BigDecimal.ZERO) {
-                // Nothing to spend
-                allowed = BigDecimal.ZERO
-            }
-            return allowed.setScale(0, RoundingMode.HALF_DOWN)
+            return allowed.coerceAtLeast(BigDecimal.ZERO).setScale(0, RoundingMode.HALF_DOWN) // Below zero means nothing to spend
         }
 
         fun analyzeSpendings(entry: BudgetEntry, forDay: LocalDate): BudgetEntry {

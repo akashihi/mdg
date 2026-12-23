@@ -78,7 +78,7 @@ class TransactionService(
         // Check that transaction is balanced. Single currency items should be perfectly balanced
         // For multi currency items relatively small disbalance is allowed
         val multicurrency = tx.operations.any { o: Operation -> o.rate != null }
-        val balance = tx.operations.map { it.amount.multiply(it.rate) }.fold(BigDecimal.ZERO) { obj: BigDecimal, augend: BigDecimal -> obj.add(augend) }
+        val balance = tx.operations.sumOf { it.amount.multiply(it.rate) }
         if (balance != BigDecimal.ZERO && !multicurrency || !(balance > BigDecimal.ONE.negate() && balance < BigDecimal.ONE)) {
             throw MdgException("TRANSACTION_NOT_BALANCED")
         }
@@ -148,10 +148,7 @@ class TransactionService(
         }
         val pageLimit = PageRequest.of(0, limit, sorting)
         val page = transactionRepository.findAll(spec, pageLimit)
-        var left = page.totalElements - limit
-        if (left < 0) {
-            left = 0 // Clamp value in case last page is shorter than limit
-        }
+        val left = (page.totalElements - limit).coerceAtLeast(0L) // Last page may be shorter than limit
         return ListResult(page.content, left)
     }
 
@@ -161,8 +158,7 @@ class TransactionService(
         val transactions = transactionRepository.findAll(spec)
         return transactions.flatMap { it.operations }
             .filter { it.account == account }
-            .map(Operation::amount)
-            .fold(BigDecimal.ZERO) { obj: BigDecimal, augend: BigDecimal -> obj.add(augend) }
+            .sumOf { it.amount }
     }
 
     @Transactional
@@ -241,7 +237,7 @@ class TransactionService(
         }
         operationRepository.saveAll(tx.operations)
         val replacementOp = Operation(transaction = tx, account = account, rate = BigDecimal.ZERO, amount = BigDecimal.ZERO)
-        val txSum = untouchedOps.map { it.amount.multiply(it.rate) }.fold(BigDecimal.ZERO) { obj: BigDecimal, augend: BigDecimal? -> obj.add(augend) }.negate()
+        val txSum = untouchedOps.sumOf { it.amount.multiply(it.rate) }.negate()
         if (defaultCurrency.equals(newCurrency)) {
             replacementOp.rate = BigDecimal.ONE
             replacementOp.amount = txSum
