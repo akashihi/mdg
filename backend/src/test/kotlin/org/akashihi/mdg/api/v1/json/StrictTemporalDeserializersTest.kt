@@ -1,9 +1,9 @@
 package org.akashihi.mdg.api.v1.json
 
-import com.fasterxml.jackson.databind.JsonMappingException
-import com.fasterxml.jackson.databind.module.SimpleModule
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
-import com.fasterxml.jackson.module.kotlin.readValue
+import tools.jackson.databind.DatabindException
+import tools.jackson.databind.module.SimpleModule
+import tools.jackson.module.kotlin.jacksonMapperBuilder
+import tools.jackson.module.kotlin.readValue
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import org.junit.jupiter.api.Test
@@ -17,11 +17,12 @@ data class TestTermed(val beginning: LocalDate?, val ts: LocalDateTime?)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class StrictTemporalDeserializersTest {
 
-    private val objectMapper = jacksonObjectMapper().registerModule(
+    private val objectMapper = jacksonMapperBuilder().addModule(
         SimpleModule()
             .addDeserializer(LocalDate::class.java, StrictLocalDateDeserializer())
             .addDeserializer(LocalDateTime::class.java, StrictLocalDateTimeDeserializer())
     )
+        .build()
 
     @Test
     fun isoStringsAreAccepted() {
@@ -37,26 +38,26 @@ class StrictTemporalDeserializersTest {
     @Test
     fun integerIsNotADate() {
         // Jackson's own reader would have taken this as days since the epoch, making it 1851-12-16
-        val e = assertThrows<JsonMappingException> { objectMapper.readValue<TestTermed>("""{"beginning":-43115}""") }
+        val e = assertThrows<DatabindException> { objectMapper.readValue<TestTermed>("""{"beginning":-43115}""") }
         e.message shouldContain "A date is expected as a string"
     }
 
     @Test
     fun arrayIsNotADate() {
-        val e = assertThrows<JsonMappingException> { objectMapper.readValue<TestTermed>("""{"beginning":[1970,1,1]}""") }
+        val e = assertThrows<DatabindException> { objectMapper.readValue<TestTermed>("""{"beginning":[1970,1,1]}""") }
         e.message shouldContain "A date is expected as a string"
     }
 
     @Test
     fun arrayIsNotADateTime() {
-        val e = assertThrows<JsonMappingException> { objectMapper.readValue<TestTermed>("""{"ts":[2020,1,1,0,0]}""") }
+        val e = assertThrows<DatabindException> { objectMapper.readValue<TestTermed>("""{"ts":[2020,1,1,0,0]}""") }
         e.message shouldContain "A date-time is expected as a string"
     }
 
     @Test
     fun malformedStringIsStillRejectedByTheStockParser() {
-        assertThrows<JsonMappingException> { objectMapper.readValue<TestTermed>("""{"beginning":"not-a-date"}""") }
-        assertThrows<JsonMappingException> { objectMapper.readValue<TestTermed>("""{"ts":"2017-02-04T16:45:36+02:00"}""") }
+        assertThrows<DatabindException> { objectMapper.readValue<TestTermed>("""{"beginning":"not-a-date"}""") }
+        assertThrows<DatabindException> { objectMapper.readValue<TestTermed>("""{"ts":"2017-02-04T16:45:36+02:00"}""") }
     }
 
     @Test

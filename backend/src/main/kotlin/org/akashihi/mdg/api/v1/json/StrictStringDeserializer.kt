@@ -1,11 +1,11 @@
 package org.akashihi.mdg.api.v1.json
 
-import com.fasterxml.jackson.core.JsonParser
-import com.fasterxml.jackson.core.JsonToken
-import com.fasterxml.jackson.databind.DeserializationContext
-import com.fasterxml.jackson.databind.deser.std.StdScalarDeserializer
-import com.fasterxml.jackson.databind.deser.std.StringDeserializer
-import org.springframework.boot.jackson.JsonComponent
+import org.springframework.boot.jackson.JacksonComponent
+import tools.jackson.core.JsonParser
+import tools.jackson.core.JsonToken
+import tools.jackson.databind.DeserializationContext
+import tools.jackson.databind.deser.jdk.StringDeserializer
+import tools.jackson.databind.deser.std.StdScalarDeserializer
 import java.io.IOException
 
 // Jackson's own StringDeserializer ends with "if the token is any scalar, take its textual form", so
@@ -15,7 +15,7 @@ import java.io.IOException
 //
 // And PostgreSQL refuses U+0000 in text columns. Rejecting it while the body is read makes it a
 // 400 REQUEST_BODY_INVALID instead of a 500 from the insert.
-@JsonComponent
+@JacksonComponent
 open class StrictStringDeserializer : StdScalarDeserializer<String>(String::class.java) {
     @Throws(IOException::class)
     override fun deserialize(jsonParser: JsonParser, deserializationContext: DeserializationContext): String {

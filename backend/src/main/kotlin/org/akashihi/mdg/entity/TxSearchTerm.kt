@@ -1,11 +1,11 @@
 package org.akashihi.mdg.entity
 
+import jakarta.persistence.Column
+import jakarta.persistence.Entity
+import jakarta.persistence.Id
+import jakarta.persistence.IdClass
+import jakarta.persistence.Table
 import java.io.Serializable
-import javax.persistence.Column
-import javax.persistence.Entity
-import javax.persistence.Id
-import javax.persistence.IdClass
-import javax.persistence.Table
 
 data class TxSearchTermId(var txId: Long = 0, var termId: Long = 0) : Serializable
 

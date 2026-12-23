@@ -1,8 +1,8 @@
 package org.akashihi.mdg.api.v1.json
 
-import com.fasterxml.jackson.databind.JsonMappingException
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
-import com.fasterxml.jackson.module.kotlin.readValue
+import tools.jackson.databind.DatabindException
+import tools.jackson.module.kotlin.jacksonMapperBuilder
+import tools.jackson.module.kotlin.readValue
 import io.kotest.matchers.shouldBe
 import org.akashihi.mdg.entity.Account
 import org.akashihi.mdg.entity.Budget
@@ -16,7 +16,7 @@ import org.junit.jupiter.api.assertThrows
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class StrictNullsTest {
-    private val objectMapper = jacksonObjectMapper().findAndRegisterModules().also { applyStrictCoercions(it) }
+    private val objectMapper = jacksonMapperBuilder().also { applyStrictCoercions(it) }.build()
 
     @Test
     fun absentOptionalPropertyIsAccepted() {
@@ -28,27 +28,27 @@ class StrictNullsTest {
     @Test
     fun budgetEntryUpdateWithoutAccountIsAccepted() {
         objectMapper.readValue<BudgetEntry>("""{"distribution":"EVEN","expected_amount":100}""").expectedAmount shouldBe 100.toBigDecimal()
-        assertThrows<JsonMappingException> {
+        assertThrows<DatabindException> {
             objectMapper.readValue<BudgetEntry>("""{"account_id":null,"distribution":"EVEN","expected_amount":100}""")
         }
     }
 
     @Test
     fun explicitNullOnNonNullableIdIsRejected() {
-        assertThrows<JsonMappingException> {
+        assertThrows<DatabindException> {
             objectMapper.readValue<Category>("""{"account_type":"EXPENSE","name":"Bonuses","priority":1,"parent_id":null}""")
         }
-        assertThrows<JsonMappingException> {
+        assertThrows<DatabindException> {
             objectMapper.readValue<Budget>("""{"id":null,"term_beginning":"2017-02-04","term_end":"2017-02-26"}""")
         }
     }
 
     @Test
     fun explicitNullOnPrimitiveIsRejected() {
-        assertThrows<JsonMappingException> {
+        assertThrows<DatabindException> {
             objectMapper.readValue<Category>("""{"account_type":"EXPENSE","name":"Pet expenses","priority":null}""")
         }
-        assertThrows<JsonMappingException> {
+        assertThrows<DatabindException> {
             objectMapper.readValue<Currency>("""{"active":null,"code":"EUR","id":978,"name":"x"}""")
         }
     }
@@ -74,5 +74,20 @@ class StrictNullsTest {
         )
         entry.allowedSpendings shouldBe null
         entry.spendingPercent shouldBe null
+    }
+
+    // The service turns these into 422 TRANSACTION_DATA_INVALID, so they have to survive the reading of the body
+    @Test
+    fun nullListEntriesReachTheService() {
+        val transaction = objectMapper.readValue<Transaction>("""{"timestamp":"2017-02-05T16:45:36","tags":[null],"operations":[null]}""")
+        (transaction.tags as Set<Any?>) shouldBe setOf(null)
+        (transaction.operations as Collection<Any?>).toList() shouldBe listOf(null)
+    }
+
+    @Test
+    fun tagsAreReadAndWrittenAsPlainStrings() {
+        val transaction = objectMapper.readValue<Transaction>("""{"timestamp":"2017-02-05T16:45:36","tags":["food"],"operations":[]}""")
+        transaction.tags.map { it.tag } shouldBe listOf("food")
+        objectMapper.writeValueAsString(transaction.tags) shouldBe """["food"]"""
     }
 }

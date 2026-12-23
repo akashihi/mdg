@@ -33,12 +33,12 @@ import java.util.Optional
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @ExtendWith(MockitoExtension::class)
-internal class TransactionServiceTest(@Mock private val accountRepository: AccountRepository,
-                                      @Mock private val transactionRepository: TransactionRepository,
-                                      @Mock private val tagRepository: TagRepository,
-                                      @Mock private val operationRepository: OperationRepository,
-                                      @Mock private val searchService: SearchService,
-                                      @Mock private val rateService: RateService) {
+internal class TransactionServiceTest(@param:Mock private val accountRepository: AccountRepository,
+                                      @param:Mock private val transactionRepository: TransactionRepository,
+                                      @param:Mock private val tagRepository: TagRepository,
+                                      @param:Mock private val operationRepository: OperationRepository,
+                                      @param:Mock private val searchService: SearchService,
+                                      @param:Mock private val rateService: RateService) {
 
     private val transactionService: TransactionService = TransactionService(accountRepository, transactionRepository, tagRepository, operationRepository, searchService, rateService)
 

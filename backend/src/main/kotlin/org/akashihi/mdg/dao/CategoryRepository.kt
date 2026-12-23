@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import java.util.*
 
-interface CategoryRepository : JpaRepository<Category?, Long?> {
+interface CategoryRepository : JpaRepository<Category, Long> {
     fun findByNameAndAccountType(name: String?, type: AccountType?): Category?
 
     @Modifying

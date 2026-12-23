@@ -7,4 +7,4 @@ import org.springframework.stereotype.Repository
 
 @Repository
 @Component
-interface SettingRepository : JpaRepository<Setting?, String?>
+interface SettingRepository : JpaRepository<Setting, String>

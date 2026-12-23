@@ -1,12 +1,12 @@
 package org.akashihi.mdg.service
 
+import jakarta.transaction.Transactional
 import org.akashihi.mdg.dao.CurrencyRepository
 import org.akashihi.mdg.entity.Currency
 import org.springframework.data.domain.Sort
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import java.util.*
-import javax.transaction.Transactional
 
 @Service
 open class CurrencyService(private val currencyRepository: CurrencyRepository) {

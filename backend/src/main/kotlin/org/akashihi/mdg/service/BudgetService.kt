@@ -1,5 +1,6 @@
 package org.akashihi.mdg.service
 
+import jakarta.transaction.Transactional
 import org.akashihi.mdg.api.v1.MdgException
 import org.akashihi.mdg.dao.AccountRepository
 import org.akashihi.mdg.dao.BudgetEntryRepository
@@ -25,7 +26,6 @@ import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import java.time.temporal.ChronoUnit
 import java.util.*
-import javax.transaction.Transactional
 
 data class ListResult<T>(val items: List<T>, val left: Long)
 

@@ -1,7 +1,6 @@
 package org.akashihi.mdg.api.v1
 
 import com.fasterxml.jackson.annotation.JsonInclude
-import com.fasterxml.jackson.databind.ObjectMapper
 import org.akashihi.mdg.api.util.FilterConverter
 import org.akashihi.mdg.api.v1.filtering.Embedding
 import org.akashihi.mdg.entity.Account
@@ -19,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
+import tools.jackson.databind.ObjectMapper
 import java.util.*
 
 data class CategoryTreeEntry(

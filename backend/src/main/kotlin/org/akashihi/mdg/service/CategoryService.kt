@@ -1,5 +1,6 @@
 package org.akashihi.mdg.service
 
+import jakarta.transaction.Transactional
 import org.akashihi.mdg.api.v1.MdgException
 import org.akashihi.mdg.dao.AccountRepository
 import org.akashihi.mdg.dao.CategoryRepository
@@ -8,7 +9,6 @@ import org.akashihi.mdg.entity.Category
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import java.util.*
-import javax.transaction.Transactional
 
 @Service
 open class CategoryService(private val categoryRepository: CategoryRepository, private val accountRepository: AccountRepository) {
@@ -17,8 +17,10 @@ open class CategoryService(private val categoryRepository: CategoryRepository, p
         if (category.accountType == AccountType.ASSET) {
             throw MdgException("CATEGORY_INVALID_TYPE")
         }
-        if (category.parentId != null) {
-            val parentCategory = categoryRepository.findByIdOrNull(category.parentId) ?: throw MdgException("CATEGORY_DATA_INVALID")
+        category.id = null // The server assigns ids, whatever the client sent
+        val parentId = category.parentId
+        if (parentId != null) {
+            val parentCategory = categoryRepository.findByIdOrNull(parentId) ?: throw MdgException("CATEGORY_DATA_INVALID")
             if (parentCategory.accountType != category.accountType) {
                 throw MdgException("CATEGORY_INVALID_TYPE")
             }
@@ -72,15 +74,16 @@ open class CategoryService(private val categoryRepository: CategoryRepository, p
         val category = categoryRepository.findByIdOrNull(id) ?: return null
         category.name = newCategory.name
         category.priority = newCategory.priority
-        if (newCategory.parentId != null) {
-            val parentValue = categoryRepository.findByIdOrNull(newCategory.parentId)
-            if (parentValue == null && newCategory.parentId != id) {
+        val newParentId = newCategory.parentId
+        if (newParentId != null) {
+            val parentValue = categoryRepository.findByIdOrNull(newParentId)
+            if (parentValue == null && newParentId != id) {
                 throw MdgException("CATEGORY_DATA_INVALID")
             }
             if (parentValue?.let(Category::accountType)?.let { it != category.accountType } == true) {
                 throw MdgException("CATEGORY_INVALID_TYPE")
             }
-            var nextParent = parentValue?.let(Category::id) ?: newCategory.parentId!!
+            var nextParent = parentValue?.let(Category::id) ?: newParentId
             if (nextParent != id) {
                 // Check tree for cycle
                 if (!categoryRepository.findInvertedParent(category.id, nextParent).isEmpty()) {

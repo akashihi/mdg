@@ -20,7 +20,6 @@ import org.springframework.web.bind.annotation.RestController
 import java.security.MessageDigest
 import java.time.LocalDate
 import java.util.*
-import javax.xml.bind.DatatypeConverter
 
 @RestController
 class ReportController(private val reportService: ReportService) {
@@ -34,8 +33,7 @@ class ReportController(private val reportService: ReportService) {
         val md = MessageDigest.getInstance("MD5")
         md.update(today.encodeToByteArray())
         val digest: ByteArray = md.digest()
-        val etag = DatatypeConverter
-            .printHexBinary(digest).uppercase(Locale.getDefault())
+        val etag = HexFormat.of().withUpperCase().formatHex(digest)
 
         return if (strippedEtagMatch == etag) {
             ResponseEntity.status(HttpStatus.NOT_MODIFIED).eTag(etag).build()

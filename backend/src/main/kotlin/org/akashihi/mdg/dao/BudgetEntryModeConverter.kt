@@ -1,8 +1,8 @@
 package org.akashihi.mdg.dao
 
+import jakarta.persistence.AttributeConverter
+import jakarta.persistence.Converter
 import org.akashihi.mdg.entity.BudgetEntryMode
-import javax.persistence.AttributeConverter
-import javax.persistence.Converter
 
 @Converter
 class BudgetEntryModeConverter : AttributeConverter<BudgetEntryMode, String> {

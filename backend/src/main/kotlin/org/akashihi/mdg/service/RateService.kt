@@ -1,6 +1,7 @@
 package org.akashihi.mdg.service
 
 import com.jayway.jsonpath.JsonPath
+import jakarta.transaction.Transactional
 import org.akashihi.mdg.api.v1.MdgException
 import org.akashihi.mdg.dao.RateRepository
 import org.akashihi.mdg.entity.Currency
@@ -18,7 +19,6 @@ import java.math.BigDecimal
 import java.time.LocalDateTime
 import java.util.*
 import java.util.concurrent.TimeUnit
-import javax.transaction.Transactional
 
 @Service
 open class RateService(private val currencyService: CurrencyService, private val rateRepository: RateRepository, private val settingService: SettingService) {

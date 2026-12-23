@@ -1,4 +1,4 @@
-FROM openjdk:18-slim
+FROM eclipse-temurin:25-jre
 LABEL Description="MDG server image"
 ADD target/mdg.jar /srv
 EXPOSE 8080

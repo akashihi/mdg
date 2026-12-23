@@ -1,7 +1,7 @@
 package org.akashihi.mdg.api.util
 
-import com.fasterxml.jackson.core.JsonProcessingException
-import com.fasterxml.jackson.databind.ObjectMapper
+import tools.jackson.core.JacksonException
+import tools.jackson.databind.ObjectMapper
 import java.util.Collections
 import kotlin.collections.HashMap
 
@@ -12,7 +12,7 @@ object FilterConverter {
         }
         val parsedQuery = try {
             objectMapper.readValue(query, Map::class.java)
-        } catch (_: JsonProcessingException) {
+        } catch (_: JacksonException) {
             null
         } ?: return Collections.emptyMap()
         val queryMap = HashMap<String, String>()

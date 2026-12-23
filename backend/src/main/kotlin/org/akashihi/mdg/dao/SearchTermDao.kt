@@ -63,7 +63,7 @@ class SearchTermDao(private val jdbc: NamedParameterJdbcTemplate) {
     }
 
     fun exactTermIds(forms: Collection<String>): Set<Long> =
-        jdbc.queryForList("SELECT id FROM search_term WHERE term = ANY (:forms)", mapOf("forms" to forms.toTypedArray()), Long::class.java).toSet()
+        jdbc.queryForList("SELECT id FROM search_term WHERE term = ANY (:forms)", mapOf("forms" to forms.toTypedArray()), Long::class.java).filterNotNull().toSet()
 
     fun fuzzyCandidates(word: String, maxEdits: Int): Map<Long, String> {
         val bounds = FuzzyBounds.of(maxEdits)

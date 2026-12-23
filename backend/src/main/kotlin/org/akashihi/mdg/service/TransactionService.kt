@@ -1,5 +1,6 @@
 package org.akashihi.mdg.service
 
+import jakarta.transaction.Transactional
 import org.akashihi.mdg.api.v1.MdgException
 import org.akashihi.mdg.dao.AccountRepository
 import org.akashihi.mdg.dao.OperationRepository
@@ -19,7 +20,6 @@ import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.LocalDateTime
 import java.util.stream.Collectors
-import javax.transaction.Transactional
 
 @Service
 open class TransactionService(
@@ -118,6 +118,7 @@ open class TransactionService(
         tx = enrichOperations(tx)
         tx = validateTransaction(tx)
         tx = loadTags(tx)
+        tx.id = null // The server assigns ids, whatever the client sent
         val savedTransaction = transactionRepository.save(tx)
         tx.operations.forEach {
             it.transaction = savedTransaction

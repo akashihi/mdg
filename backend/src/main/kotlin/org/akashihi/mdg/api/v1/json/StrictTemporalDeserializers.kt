@@ -1,17 +1,17 @@
 package org.akashihi.mdg.api.v1.json
 
-import com.fasterxml.jackson.core.JsonParser
-import com.fasterxml.jackson.core.JsonToken
-import com.fasterxml.jackson.databind.DeserializationContext
-import com.fasterxml.jackson.databind.deser.std.StdScalarDeserializer
-import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateDeserializer
-import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer
-import org.springframework.boot.jackson.JsonComponent
+import org.springframework.boot.jackson.JacksonComponent
+import tools.jackson.core.JsonParser
+import tools.jackson.core.JsonToken
+import tools.jackson.databind.DeserializationContext
+import tools.jackson.databind.deser.std.StdScalarDeserializer
+import tools.jackson.databind.ext.javatime.deser.LocalDateDeserializer
+import tools.jackson.databind.ext.javatime.deser.LocalDateTimeDeserializer
 import java.io.IOException
 import java.time.LocalDate
 import java.time.LocalDateTime
 
-@JsonComponent
+@JacksonComponent
 open class StrictLocalDateDeserializer : StdScalarDeserializer<LocalDate>(LocalDate::class.java) {
     @Throws(IOException::class)
     override fun deserialize(jsonParser: JsonParser, deserializationContext: DeserializationContext): LocalDate {
@@ -26,7 +26,7 @@ open class StrictLocalDateDeserializer : StdScalarDeserializer<LocalDate>(LocalD
     }
 }
 
-@JsonComponent
+@JacksonComponent
 open class StrictLocalDateTimeDeserializer : StdScalarDeserializer<LocalDateTime>(LocalDateTime::class.java) {
     @Throws(IOException::class)
     override fun deserialize(jsonParser: JsonParser, deserializationContext: DeserializationContext): LocalDateTime {

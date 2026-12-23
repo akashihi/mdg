@@ -1,5 +1,7 @@
 package org.akashihi.mdg.service
 
+import jakarta.persistence.EntityManager
+import jakarta.persistence.PersistenceContext
 import org.akashihi.mdg.api.v1.MdgException
 import org.akashihi.mdg.dao.AccountRepository
 import org.akashihi.mdg.dao.AccountSpecification
@@ -14,8 +16,6 @@ import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.util.*
-import javax.persistence.EntityManager
-import javax.persistence.PersistenceContext
 
 @Service
 open class AccountService(private val accountRepository: AccountRepository, private val budgetService: BudgetService, private val categoryRepository: CategoryRepository, private val currencyRepository: CurrencyRepository, private val transactionService: TransactionService, private val operationRepository: OperationRepository, @PersistenceContext private val em: EntityManager) {
@@ -41,13 +41,14 @@ open class AccountService(private val accountRepository: AccountRepository, priv
         val currency = currencyRepository.findByIdOrNull(currencyId) ?: throw MdgException("CURRENCY_NOT_FOUND")
         account.currency = currency
         account.categoryId?.also {
-            val category = categoryRepository.findByIdOrNull(account.categoryId) ?: throw MdgException("CATEGORY_NOT_FOUND")
+            val category = categoryRepository.findByIdOrNull(it) ?: throw MdgException("CATEGORY_NOT_FOUND")
             if (category.accountType != account.accountType) {
                 throw MdgException("CATEGORY_INVALID_TYPE")
             }
             account.category = category
         }
         account.hidden = false
+        account.id = null // The server assigns ids, whatever the client sent
         accountRepository.save(account)
         log.info("Created account {}", account)
         return account
@@ -85,12 +86,13 @@ open class AccountService(private val accountRepository: AccountRepository, priv
             }
             account.name = it
         }
-        if (newAccount.categoryId == null) {
+        val newCategoryId = newAccount.categoryId
+        if (newCategoryId == null) {
             account.category = null
         } else {
             val currentCategoryId = account.category?.id
-            if (newAccount.categoryId != currentCategoryId) {
-                val newCategory = categoryRepository.findByIdOrNull(newAccount.categoryId) ?: throw MdgException("CATEGORY_NOT_FOUND")
+            if (newCategoryId != currentCategoryId) {
+                val newCategory = categoryRepository.findByIdOrNull(newCategoryId) ?: throw MdgException("CATEGORY_NOT_FOUND")
                 if (newCategory.accountType != account.accountType) {
                     throw MdgException("CATEGORY_INVALID_TYPE")
                 }
@@ -130,7 +132,7 @@ open class AccountService(private val accountRepository: AccountRepository, priv
 
     @Transactional(readOnly = true)
     open fun isDeletable(id: Long?): Boolean {
-        val account = accountRepository.findByIdOrNull(id) ?: throw MdgException("ACCOUNT_NOT_FOUND")
+        val account = id?.let { accountRepository.findByIdOrNull(it) } ?: throw MdgException("ACCOUNT_NOT_FOUND")
         return !(operationRepository.doOperationsExistForAccount(account.id!!) ?: false)
     }
 

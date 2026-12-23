@@ -1,15 +1,15 @@
 package org.akashihi.mdg.entity
 
-import com.fasterxml.jackson.databind.annotation.JsonSerialize
+import jakarta.persistence.Column
+import jakarta.persistence.Entity
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.Table
 import org.akashihi.mdg.api.v1.json.TsSerializer
+import tools.jackson.databind.annotation.JsonSerialize
 import java.math.BigDecimal
 import java.time.LocalDateTime
-import javax.persistence.Column
-import javax.persistence.Entity
-import javax.persistence.GeneratedValue
-import javax.persistence.GenerationType
-import javax.persistence.Id
-import javax.persistence.Table
 
 @Entity
 @Table(name = "rates")

@@ -1,5 +1,9 @@
 package org.akashihi.mdg.dao
 
+import jakarta.persistence.criteria.CriteriaBuilder
+import jakarta.persistence.criteria.CriteriaQuery
+import jakarta.persistence.criteria.Predicate
+import jakarta.persistence.criteria.Root
 import org.akashihi.mdg.entity.Account
 import org.akashihi.mdg.entity.Transaction
 import org.akashihi.mdg.entity.TxSearchTerm
@@ -7,10 +11,6 @@ import org.akashihi.mdg.service.SearchCriteria
 import org.springframework.data.jpa.domain.Specification
 import java.time.LocalDateTime
 import java.util.*
-import javax.persistence.criteria.CriteriaBuilder
-import javax.persistence.criteria.CriteriaQuery
-import javax.persistence.criteria.Predicate
-import javax.persistence.criteria.Root
 
 object TransactionSpecification {
     fun transactionsForAccount(account: Account): Specification<Transaction> {

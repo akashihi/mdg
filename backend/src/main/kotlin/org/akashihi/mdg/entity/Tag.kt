@@ -1,13 +1,13 @@
 package org.akashihi.mdg.entity
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize
-import com.fasterxml.jackson.databind.annotation.JsonSerialize
+import jakarta.persistence.Entity
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
 import org.akashihi.mdg.api.v1.json.TagDeserializer
 import org.akashihi.mdg.api.v1.json.TagSerializer
-import javax.persistence.Entity
-import javax.persistence.GeneratedValue
-import javax.persistence.GenerationType
-import javax.persistence.Id
+import tools.jackson.databind.annotation.JsonDeserialize
+import tools.jackson.databind.annotation.JsonSerialize
 
 @Entity
 @JsonSerialize(using = TagSerializer::class)

@@ -1,8 +1,8 @@
 package org.akashihi.mdg.entity
 
+import jakarta.persistence.Entity
+import jakarta.persistence.Id
 import org.hibernate.Hibernate
-import javax.persistence.Entity
-import javax.persistence.Id
 
 @Entity
 class Currency(

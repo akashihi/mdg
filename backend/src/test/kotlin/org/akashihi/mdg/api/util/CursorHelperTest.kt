@@ -1,6 +1,6 @@
 package org.akashihi.mdg.api.util
 
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import tools.jackson.module.kotlin.jacksonObjectMapper
 import io.kotest.matchers.shouldBe
 import org.akashihi.mdg.api.v1.MdgException
 import org.junit.jupiter.api.Test

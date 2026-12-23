@@ -105,7 +105,8 @@ Deployment from the source code is the most complex, but may be useful in case y
 
 Building:
 
-* [Java 17](https://jdk.java.net/)
+* [Java 25](https://adoptium.net/temurin/releases/?version=25)
+* [Maven 3.6.3 or newer](https://maven.apache.org/)
 * [NPM version 8](https://www.npmjs.com/)
 
 Other (and newer) versions should work too.
