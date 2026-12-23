@@ -16,7 +16,7 @@
     <properties>
         <java.version>25</java.version>
         <liquibase.version>4.33.0</liquibase.version>
-        <lucene.version>9.12.3</lucene.version>
+        <lucene.version>10.6.1</lucene.version>
     </properties>
     <dependencies>
         <dependency>
