@@ -12,8 +12,8 @@ import org.springframework.data.domain.Sort
 import org.springframework.http.HttpStatus
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Service
-import org.springframework.web.reactive.function.client.WebClient
-import org.springframework.web.reactive.function.client.WebClientResponseException
+import org.springframework.web.client.HttpClientErrorException
+import org.springframework.web.client.RestClient
 import org.springframework.web.util.UriTemplate
 import java.math.BigDecimal
 import java.time.LocalDateTime
@@ -21,7 +21,7 @@ import java.util.*
 import java.util.concurrent.TimeUnit
 
 @Service
-open class RateService(private val currencyService: CurrencyService, private val rateRepository: RateRepository, private val settingService: SettingService) {
+open class RateService(private val currencyService: CurrencyService, private val rateRepository: RateRepository, private val settingService: SettingService, private val restClient: RestClient) {
     open fun listForTs(dt: LocalDateTime): Collection<Rate> = rateRepository.findByBeginningLessThanEqualAndEndGreaterThanOrderByFromAscToAsc(dt, dt)
 
     private fun findPair(dt: LocalDateTime, from: Long, to: Long): Rate = rateRepository.findByBeginningLessThanEqualAndEndGreaterThanAndFromEqualsAndToEquals(dt, dt, from, to) ?: Rate(dt, dt, from, to, BigDecimal.ONE, -1L)
@@ -68,15 +68,14 @@ open class RateService(private val currencyService: CurrencyService, private val
         val symbols = "${from}$to=X"
         val uriTemplate = UriTemplate(YF_URL)
         val uri = uriTemplate.expand(symbols)
-        val client = WebClient.create()
         return try {
-            val response = client.get().uri(uri).retrieve().toEntity(String::class.java).block()
-            if (response != null && response.statusCode == HttpStatus.OK) {
+            val response = restClient.get().uri(uri).retrieve().toEntity(String::class.java)
+            if (response.statusCode == HttpStatus.OK) {
                 val rateValue = JsonPath.parse(response.body).read<Double>("$.spark.result[0].response[0].meta.regularMarketPrice")
                 return rateValue?.let { BigDecimal.valueOf(it) }
             }
             null
-        } catch (ignored: WebClientResponseException.NotFound) {
+        } catch (ignored: HttpClientErrorException.NotFound) {
             log.info("No direct rate for {}/{}", from, to)
             null
         }
