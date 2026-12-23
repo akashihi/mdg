@@ -8,7 +8,7 @@ import java.nio.charset.StandardCharsets
 import java.util.*
 
 @Service
-open class CursorHelper(private val objectMapper: ObjectMapper) {
+class CursorHelper(private val objectMapper: ObjectMapper) {
     fun <T> cursorFromString(cursor: String?, clazz: Class<T>?): T? {
         if (cursor.isNullOrEmpty()) {
             return null // No cursor at all, callers fall back to a fresh first page

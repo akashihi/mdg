@@ -19,7 +19,7 @@ import org.springframework.transaction.support.TransactionTemplate
 data class SearchCriteria(val words: List<Set<Long>> = emptyList(), val tagIds: Set<Long>? = null, val matchesNothing: Boolean = false)
 
 @Service
-open class SearchService(
+class SearchService(
     private val analyzer: SearchAnalyzer,
     private val searchTermDao: SearchTermDao,
     private val tagRepository: TagRepository,
@@ -28,7 +28,7 @@ open class SearchService(
     private val transactions = TransactionTemplate(transactionManager)
 
     /** Replaces the search links of a transaction. Runs in the caller's database transaction. */
-    open fun store(txId: Long, comment: String?) {
+    fun store(txId: Long, comment: String?) {
         searchTermDao.replaceLinks(txId, analyzer.indexTerms(comment))
     }
 
@@ -36,7 +36,7 @@ open class SearchService(
      * Rebuilds the links of every transaction from its current comment, in batches that each commit on their own.
      * A batch reads its rows inside its own transaction and keeps them locked until it commits, see [SearchTermDao.commentsAfter].
      */
-    open fun reindexAll() {
+    fun reindexAll() {
         transactions.executeWithoutResult { searchTermDao.deleteAllLinks() }
         var lastId = 0L
         while (true) {
@@ -55,7 +55,7 @@ open class SearchService(
     }
 
     /** Translates the `comment` and `tag` members of a transaction filter into vocabulary and tag ids. */
-    open fun resolve(filter: Map<String, String>): SearchCriteria {
+    fun resolve(filter: Map<String, String>): SearchCriteria {
         val words = ArrayList<Set<Long>>()
         for (word in analyzer.queryWords(filter["comment"])) {
             val ids = termIds(word.forms, word.typed, word.maxEdits)

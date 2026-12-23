@@ -12,7 +12,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 
 @JacksonComponent
-open class StrictLocalDateDeserializer : StdScalarDeserializer<LocalDate>(LocalDate::class.java) {
+class StrictLocalDateDeserializer : StdScalarDeserializer<LocalDate>(LocalDate::class.java) {
     @Throws(IOException::class)
     override fun deserialize(jsonParser: JsonParser, deserializationContext: DeserializationContext): LocalDate {
         if (!jsonParser.hasToken(JsonToken.VALUE_STRING)) {
@@ -27,7 +27,7 @@ open class StrictLocalDateDeserializer : StdScalarDeserializer<LocalDate>(LocalD
 }
 
 @JacksonComponent
-open class StrictLocalDateTimeDeserializer : StdScalarDeserializer<LocalDateTime>(LocalDateTime::class.java) {
+class StrictLocalDateTimeDeserializer : StdScalarDeserializer<LocalDateTime>(LocalDateTime::class.java) {
     @Throws(IOException::class)
     override fun deserialize(jsonParser: JsonParser, deserializationContext: DeserializationContext): LocalDateTime {
         if (!jsonParser.hasToken(JsonToken.VALUE_STRING)) {

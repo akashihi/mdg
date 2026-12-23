@@ -42,7 +42,7 @@ internal fun pageLimitOf(limit: List<Int?>?): Int? = limit?.let {
 }
 
 @Service
-open class BudgetService(private val accountRepository: AccountRepository, private val budgetRepository: BudgetRepository, private val budgetEntryRepository: BudgetEntryRepository, private val transactionService: TransactionService, private val rateService: RateService) {
+class BudgetService(private val accountRepository: AccountRepository, private val budgetRepository: BudgetRepository, private val budgetEntryRepository: BudgetEntryRepository, private val transactionService: TransactionService, private val rateService: RateService) {
     private fun validateBudget(budget: Budget, selfId: Long? = null): Boolean {
         if (budget.beginning.isAfter(budget.end)) {
             throw MdgException("BUDGET_INVALID_TERM")
@@ -62,7 +62,7 @@ open class BudgetService(private val accountRepository: AccountRepository, priva
         return true
     }
 
-    open fun applyActualAmountForPeriod(entry: BudgetEntry, from: LocalDate, to: LocalDate): BudgetEntry {
+    fun applyActualAmountForPeriod(entry: BudgetEntry, from: LocalDate, to: LocalDate): BudgetEntry {
         // Find actual spendings
         entry.actualAmount = entry.account?.let { transactionService.spendingOverPeriod(from.atTime(0, 0), to.atTime(23, 59), it) } ?: BigDecimal.ZERO
         if (entry.account?.accountType === AccountType.INCOME) {
@@ -72,7 +72,7 @@ open class BudgetService(private val accountRepository: AccountRepository, priva
     }
 
     @Transactional
-    open fun create(budget: Budget): Budget {
+    fun create(budget: Budget): Budget {
         validateBudget(budget)
         val id = budget.beginning.format(DateTimeFormatter.BASIC_ISO_DATE)
         budget.id = id.toLong()
@@ -82,7 +82,7 @@ open class BudgetService(private val accountRepository: AccountRepository, priva
     }
 
     @Transactional
-    open fun list(limit: Int?, pointer: Long?): ListResult<Budget> {
+    fun list(limit: Int?, pointer: Long?): ListResult<Budget> {
         val sorting = Sort.by("id").descending()
         if (limit == null) {
             return ListResult(budgetRepository.findAll(sorting), 0L)
@@ -103,7 +103,7 @@ open class BudgetService(private val accountRepository: AccountRepository, priva
     }
 
     @Transactional
-    open fun listInRange(from: LocalDate, to: LocalDate): Collection<Budget> {
+    fun listInRange(from: LocalDate, to: LocalDate): Collection<Budget> {
         return budgetRepository.findByEndGreaterThanEqualAndBeginningLessThanEqualOrderByBeginningAsc(from, to)
             .map { budget: Budget -> enrichBudget(budget) }
             .toList()
@@ -150,15 +150,15 @@ open class BudgetService(private val accountRepository: AccountRepository, priva
     }
 
     @Transactional
-    open fun simplifiedGet(id: Long): Budget? =
+    fun simplifiedGet(id: Long): Budget? =
         // An exact id goes first, as a budget keeps its id when its term is moved
         budgetRepository.findByIdOrNull(id) ?: budgetDate(id)?.let { budgetRepository.findFirstByBeginningLessThanEqualAndEndGreaterThanEqual(it, it) }
 
     @Transactional
-    open operator fun get(id: Long): Budget? = simplifiedGet(id)?.also { enrichBudget(it) }
+    operator fun get(id: Long): Budget? = simplifiedGet(id)?.also { enrichBudget(it) }
 
     @Transactional
-    open fun getCurrent(): Budget? =
+    fun getCurrent(): Budget? =
         // Between two budgets the last started one stays current until the next one begins
         budgetRepository.findFirstByBeginningLessThanEqualOrderByBeginningDesc(LocalDate.now())?.also { enrichBudget(it) }
 
@@ -204,7 +204,7 @@ open class BudgetService(private val accountRepository: AccountRepository, priva
     }
 
     @Transactional
-    open fun update(id: Long, newBudget: Budget): Budget? {
+    fun update(id: Long, newBudget: Budget): Budget? {
         val budget = simplifiedGet(id) ?: return null
         validateBudget(newBudget, budget.id)
         budget.beginning = newBudget.beginning
@@ -214,7 +214,7 @@ open class BudgetService(private val accountRepository: AccountRepository, priva
     }
 
     @Transactional
-    open fun updateCurrencyForAccount(account: Account, newCurrency: Currency) {
+    fun updateCurrencyForAccount(account: Account, newCurrency: Currency) {
         // We should iterate over all budgets
         // Find their beginning dates
         // Detect the rate between old and new currencies for that date
@@ -232,14 +232,14 @@ open class BudgetService(private val accountRepository: AccountRepository, priva
     }
 
     @Transactional
-    open fun getBudgetEntry(entryId: Long): BudgetEntry? {
+    fun getBudgetEntry(entryId: Long): BudgetEntry? {
         val entry = budgetEntryRepository.findByIdOrNull(entryId) ?: return null
         // Apply spendings analysis
         return analyzeSpendings(entry, LocalDate.now())
     }
 
     @Transactional
-    open fun updateBudgetEntry(entryId: Long, newEntry: BudgetEntry): BudgetEntry? {
+    fun updateBudgetEntry(entryId: Long, newEntry: BudgetEntry): BudgetEntry? {
         val entry = budgetEntryRepository.findByIdOrNull(entryId) ?: return null
         if (newEntry.expectedAmount >= BigDecimal.ZERO) {
             entry.expectedAmount = newEntry.expectedAmount
@@ -263,10 +263,10 @@ open class BudgetService(private val accountRepository: AccountRepository, priva
     }
 
     @Transactional
-    open fun listSimplifiedEntries(budget: Budget): Collection<BudgetEntry> = budgetEntryRepository.findByBudget(budget)
+    fun listSimplifiedEntries(budget: Budget): Collection<BudgetEntry> = budgetEntryRepository.findByBudget(budget)
 
     @Transactional
-    open fun listEntries(budgetId: Long): Collection<BudgetEntry> {
+    fun listEntries(budgetId: Long): Collection<BudgetEntry> {
         val budget = simplifiedGet(budgetId) ?: throw MdgException("BUDGET_NOT_FOUND")
         val today = LocalDate.now()
         val entries = listSimplifiedEntries(budget)
@@ -277,13 +277,13 @@ open class BudgetService(private val accountRepository: AccountRepository, priva
     }
 
     @Transactional
-    open fun delete(id: Long) {
+    fun delete(id: Long) {
         val budget = simplifiedGet(id) ?: throw MdgException("BUDGET_NOT_FOUND")
         budgetRepository.delete(budget)
     }
 
     @Transactional
-    open fun copyEntries(sourceBudgetId: Long, targetBudgetId: Long, overwrite: Boolean): Collection<BudgetEntry>? {
+    fun copyEntries(sourceBudgetId: Long, targetBudgetId: Long, overwrite: Boolean): Collection<BudgetEntry>? {
         val sourceBudget = budgetRepository.findByIdOrNull(sourceBudgetId) ?: return null
         val targetBudget = budgetRepository.findByIdOrNull(targetBudgetId) ?: return null
 

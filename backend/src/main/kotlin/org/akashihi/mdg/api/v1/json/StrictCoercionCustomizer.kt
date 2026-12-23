@@ -48,7 +48,7 @@ internal fun applyStrictCoercions(builder: JsonMapper.Builder) {
 }
 
 @Configuration
-open class StrictCoercionCustomizer : JsonMapperBuilderCustomizer {
+class StrictCoercionCustomizer : JsonMapperBuilderCustomizer {
     override fun customize(builder: JsonMapper.Builder) {
         applyStrictCoercions(builder)
         builder.addModule(strictIntegralModule())

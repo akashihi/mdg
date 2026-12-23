@@ -37,7 +37,7 @@ data class TransactionCursor(
 data class Transactions(val transactions: Collection<Transaction>, val self: String, val first: String, val next: String, val left: Long)
 
 @RestController
-open class TransactionController(private val objectMapper: ObjectMapper, private val transactionService: TransactionService, private val cursorHelper: CursorHelper) {
+class TransactionController(private val objectMapper: ObjectMapper, private val transactionService: TransactionService, private val cursorHelper: CursorHelper) {
     private fun buildCursor(query: String?, sort: Collection<String>?, embed: Collection<String>?, limit: Int?, pointer: Long?): TransactionCursor {
         val filter = buildFilter(query, objectMapper)
         return TransactionCursor(filter, sort, embed, limit, pointer)

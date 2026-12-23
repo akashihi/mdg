@@ -9,7 +9,7 @@ import tools.jackson.databind.deser.std.DelegatingDeserializer
 import tools.jackson.databind.module.SimpleModule
 import java.io.IOException
 
-open class StrictIntegralDeserializer(delegatee: ValueDeserializer<*>) : DelegatingDeserializer(delegatee) {
+class StrictIntegralDeserializer(delegatee: ValueDeserializer<*>) : DelegatingDeserializer(delegatee) {
     override fun newDelegatingInstance(newDelegatee: ValueDeserializer<*>): ValueDeserializer<*> = StrictIntegralDeserializer(newDelegatee)
 
     @Throws(IOException::class)

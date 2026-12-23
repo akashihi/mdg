@@ -16,7 +16,7 @@ import java.io.IOException
 // And PostgreSQL refuses U+0000 in text columns. Rejecting it while the body is read makes it a
 // 400 REQUEST_BODY_INVALID instead of a 500 from the insert.
 @JacksonComponent
-open class StrictStringDeserializer : StdScalarDeserializer<String>(String::class.java) {
+class StrictStringDeserializer : StdScalarDeserializer<String>(String::class.java) {
     @Throws(IOException::class)
     override fun deserialize(jsonParser: JsonParser, deserializationContext: DeserializationContext): String {
         if (!jsonParser.hasToken(JsonToken.VALUE_STRING)) {

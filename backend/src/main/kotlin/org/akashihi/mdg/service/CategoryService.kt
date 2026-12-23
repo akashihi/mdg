@@ -11,9 +11,9 @@ import org.springframework.stereotype.Service
 import java.util.*
 
 @Service
-open class CategoryService(private val categoryRepository: CategoryRepository, private val accountRepository: AccountRepository) {
+class CategoryService(private val categoryRepository: CategoryRepository, private val accountRepository: AccountRepository) {
     @Transactional
-    open fun create(category: Category): Category {
+    fun create(category: Category): Category {
         if (category.accountType == AccountType.ASSET) {
             throw MdgException("CATEGORY_INVALID_TYPE")
         }
@@ -34,7 +34,7 @@ open class CategoryService(private val categoryRepository: CategoryRepository, p
     }
 
     @Transactional
-    open fun list(): Collection<Category> {
+    fun list(): Collection<Category> {
         val roots = categoryRepository.findTopCategories()
         roots.forEach { enrichWithChildren(it) }
         roots.sortedWith { l: Category, r: Category ->
@@ -55,14 +55,14 @@ open class CategoryService(private val categoryRepository: CategoryRepository, p
     }
 
     @Transactional
-    open operator fun get(id: Long): Category? {
+    operator fun get(id: Long): Category? {
         val category = categoryRepository.findByIdOrNull(id) ?: return null
         val parent = categoryRepository.findCategoryParent(category.id!!)
         parent?.also { category.parentId = it }
         return enrichWithChildren(category)
     }
 
-    protected open fun enrichWithChildren(category: Category): Category {
+    protected fun enrichWithChildren(category: Category): Category {
         val children = categoryRepository.findDirectChildren(category.id!!).map { enrichWithChildren(it) }
         children.forEach { it.parentId = category.id }
         category.children = children
@@ -70,7 +70,7 @@ open class CategoryService(private val categoryRepository: CategoryRepository, p
     }
 
     @Transactional
-    open fun update(id: Long, newCategory: Category): Category? {
+    fun update(id: Long, newCategory: Category): Category? {
         val category = categoryRepository.findByIdOrNull(id) ?: return null
         category.name = newCategory.name
         category.priority = newCategory.priority
@@ -101,7 +101,7 @@ open class CategoryService(private val categoryRepository: CategoryRepository, p
     }
 
     @Transactional
-    open fun delete(id: Long) {
+    fun delete(id: Long) {
         val category = categoryRepository.findByIdOrNull(id) ?: throw MdgException("CATEGORY_NOT_FOUND")
         if (category.accountType != AccountType.ASSET) { // Silently ignore deletion request for ASSET categories
             accountRepository.dropCategory(id)

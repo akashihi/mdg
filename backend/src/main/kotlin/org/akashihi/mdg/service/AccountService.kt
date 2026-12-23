@@ -18,9 +18,9 @@ import org.springframework.transaction.annotation.Transactional
 import java.util.*
 
 @Service
-open class AccountService(private val accountRepository: AccountRepository, private val budgetService: BudgetService, private val categoryRepository: CategoryRepository, private val currencyRepository: CurrencyRepository, private val transactionService: TransactionService, private val operationRepository: OperationRepository, @PersistenceContext private val em: EntityManager) {
+class AccountService(private val accountRepository: AccountRepository, private val budgetService: BudgetService, private val categoryRepository: CategoryRepository, private val currencyRepository: CurrencyRepository, private val transactionService: TransactionService, private val operationRepository: OperationRepository, @PersistenceContext private val em: EntityManager) {
     @Transactional
-    open fun create(account: Account): Account {
+    fun create(account: Account): Account {
         if (account.name.isNullOrBlank()) {
             throw MdgException("ACCOUNT_DATA_INVALID")
         }
@@ -55,7 +55,7 @@ open class AccountService(private val accountRepository: AccountRepository, priv
     }
 
     @Transactional(readOnly = true)
-    open fun list(query: Map<String, String>): Collection<Account> {
+    fun list(query: Map<String, String>): Collection<Account> {
         val sort = Sort.by("accountType").ascending().and(Sort.by("name").ascending())
         return if (query.isEmpty()) {
             accountRepository.findAll(sort)
@@ -65,16 +65,16 @@ open class AccountService(private val accountRepository: AccountRepository, priv
     }
 
     @Transactional(readOnly = true)
-    open fun listByType(type: AccountType): Collection<Account> = accountRepository.findAllByAccountType(type)
+    fun listByType(type: AccountType): Collection<Account> = accountRepository.findAllByAccountType(type)
 
     @Transactional(readOnly = true)
-    open fun listPopularByType(type: AccountType): Collection<Account> = accountRepository.getPopularAccountsForType(type.toDbValue()).mapNotNull { this.get(it) }
+    fun listPopularByType(type: AccountType): Collection<Account> = accountRepository.getPopularAccountsForType(type.toDbValue()).mapNotNull { this.get(it) }
 
     @Transactional(readOnly = true)
-    open operator fun get(id: Long): Account? = accountRepository.findByIdOrNull(id)
+    operator fun get(id: Long): Account? = accountRepository.findByIdOrNull(id)
 
     @Transactional
-    open fun update(id: Long, newAccount: Account): Account? {
+    fun update(id: Long, newAccount: Account): Account? {
         val account = accountRepository.findByIdOrNull(id) ?: return null
         val newCurrencyId = newAccount.currencyId ?: throw MdgException("ACCOUNT_DATA_INVALID")
         if (newAccount.hidden != null) {
@@ -122,7 +122,7 @@ open class AccountService(private val accountRepository: AccountRepository, priv
     }
 
     @Transactional
-    open fun delete(id: Long) {
+    fun delete(id: Long) {
         val account = accountRepository.findByIdOrNull(id) ?: throw MdgException("ACCOUNT_NOT_FOUND")
         if (!isDeletable(account.id)) {
             throw MdgException("ACCOUNT_IN_USE")
@@ -131,7 +131,7 @@ open class AccountService(private val accountRepository: AccountRepository, priv
     }
 
     @Transactional(readOnly = true)
-    open fun isDeletable(id: Long?): Boolean {
+    fun isDeletable(id: Long?): Boolean {
         val account = id?.let { accountRepository.findByIdOrNull(it) } ?: throw MdgException("ACCOUNT_NOT_FOUND")
         return !(operationRepository.doOperationsExistForAccount(account.id!!) ?: false)
     }

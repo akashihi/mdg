@@ -50,7 +50,7 @@ data class Budgets(val budgets: Collection<Budget>, val self: String, val first:
 data class BudgetEntries(@field:JsonProperty("budget_entries") val budgetEntries: Collection<BudgetEntry>)
 
 @RestController
-open class BudgetController(private val budgetService: BudgetService, private val categoryService: CategoryService, private val rateService: RateService, private val settingService: SettingService, private val cursorHelper: CursorHelper) {
+class BudgetController(private val budgetService: BudgetService, private val categoryService: CategoryService, private val rateService: RateService, private val settingService: SettingService, private val cursorHelper: CursorHelper) {
     @PersistenceContext
     private lateinit var entityManager: EntityManager
 

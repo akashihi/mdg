@@ -21,22 +21,22 @@ import java.util.*
 import java.util.concurrent.TimeUnit
 
 @Service
-open class RateService(private val currencyService: CurrencyService, private val rateRepository: RateRepository, private val settingService: SettingService, private val restClient: RestClient) {
-    open fun listForTs(dt: LocalDateTime): Collection<Rate> = rateRepository.findByBeginningLessThanEqualAndEndGreaterThanOrderByFromAscToAsc(dt, dt)
+class RateService(private val currencyService: CurrencyService, private val rateRepository: RateRepository, private val settingService: SettingService, private val restClient: RestClient) {
+    fun listForTs(dt: LocalDateTime): Collection<Rate> = rateRepository.findByBeginningLessThanEqualAndEndGreaterThanOrderByFromAscToAsc(dt, dt)
 
     private fun findPair(dt: LocalDateTime, from: Long, to: Long): Rate = rateRepository.findByBeginningLessThanEqualAndEndGreaterThanAndFromEqualsAndToEquals(dt, dt, from, to) ?: Rate(dt, dt, from, to, BigDecimal.ONE, -1L)
 
-    open fun getPair(dt: LocalDateTime, from: Long, to: Long): Rate {
+    fun getPair(dt: LocalDateTime, from: Long, to: Long): Rate {
         currencyService[from] ?: throw MdgException("CURRENCY_NOT_FOUND")
         currencyService[to] ?: throw MdgException("CURRENCY_NOT_FOUND")
         return findPair(dt, from, to)
     }
 
-    open fun getPair(dt: LocalDateTime, from: Currency, to: Currency): Rate = this.findPair(dt, from.id ?: -1, to.id ?: -1)
+    fun getPair(dt: LocalDateTime, from: Currency, to: Currency): Rate = this.findPair(dt, from.id ?: -1, to.id ?: -1)
 
-    open fun getCurrentRateForPair(from: Currency, to: Currency): Rate = this.findPair(LocalDateTime.now(), from.id ?: -1, to.id ?: -1)
+    fun getCurrentRateForPair(from: Currency, to: Currency): Rate = this.findPair(LocalDateTime.now(), from.id ?: -1, to.id ?: -1)
 
-    open fun toCurrentDefaultCurrency(from: Currency, amount: BigDecimal): BigDecimal {
+    fun toCurrentDefaultCurrency(from: Currency, amount: BigDecimal): BigDecimal {
         val primaryCurrency = settingService.currentCurrencyPrimary() ?: return amount
         if (primaryCurrency == from) {
             return amount
@@ -45,7 +45,7 @@ open class RateService(private val currencyService: CurrencyService, private val
         return amount.multiply(currentRate.rate)
     }
 
-    open fun lastUpdate(): LocalDateTime {
+    fun lastUpdate(): LocalDateTime {
         return rateRepository.findAll(PageRequest.of(0, 1, Sort.by(Sort.Direction.DESC, "beginning")))
             .filterNotNull()
             .map { it.beginning }
@@ -54,7 +54,7 @@ open class RateService(private val currencyService: CurrencyService, private val
 
     @Scheduled(fixedRate = 12, timeUnit = TimeUnit.HOURS)
     @Transactional
-    open fun updateRates() {
+    fun updateRates() {
         val currencies = currencyService.listActive()
         currencies.flatMap {
             currencies

@@ -29,7 +29,7 @@ import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
 @Service
-open class ReportService(
+class ReportService(
     private val accountService: AccountService,
     private val settingService: SettingService,
     private val accountRepository: AccountRepository,
@@ -39,7 +39,7 @@ open class ReportService(
 
     @Transactional
     @Scheduled(cron = "0 0 3 * * ?")
-    open fun refreshMQT() {
+    fun refreshMQT() {
         log.info("Refreshing reporting MQTs")
         if (accountRepository.isHistoricalBalancePopulated() == false) {
             // A never populated view can't be refreshed concurrently, e.g. after a dump restore
@@ -50,7 +50,7 @@ open class ReportService(
     }
 
     @Transactional
-    open fun totalsReport(): TotalsReport {
+    fun totalsReport(): TotalsReport {
         val primaryCurrency = settingService.currentCurrencyPrimary()
         val primaryCurrencyCode: String = primaryCurrency?.code ?: ""
         val primaryCurrencyComparator = Comparator { l: Amount, r: Amount ->
@@ -82,7 +82,7 @@ open class ReportService(
     }
 
     @Transactional
-    open fun simpleAssetReport(from: LocalDate, to: LocalDate, granularity: Int): SimpleReport<ReportSeries> {
+    fun simpleAssetReport(from: LocalDate, to: LocalDate, granularity: Int): SimpleReport<ReportSeries> {
         val report = accountRepository.getTotalAssetsReport(from, to, effectiveGranularity(from, to, granularity))
         val dates = report.map { it.dt }
         val amounts = report.map { ReportSeriesEntry(it.amount, it.amount) }
@@ -122,20 +122,20 @@ open class ReportService(
     }
 
     @Transactional
-    open fun assetByCurrencyReport(from: LocalDate, to: LocalDate, granularity: Int): SimpleReport<ReportSeries> = typedAssetReportReport(from, to, granularity, accountRepository::getTotalAssetsReportByCurrency)
+    fun assetByCurrencyReport(from: LocalDate, to: LocalDate, granularity: Int): SimpleReport<ReportSeries> = typedAssetReportReport(from, to, granularity, accountRepository::getTotalAssetsReportByCurrency)
 
     @Transactional
-    open fun assetByTypeReport(from: LocalDate, to: LocalDate, granularity: Int): SimpleReport<ReportSeries> = typedAssetReportReport(from, to, granularity, accountRepository::getTotalAssetsReportByType)
+    fun assetByTypeReport(from: LocalDate, to: LocalDate, granularity: Int): SimpleReport<ReportSeries> = typedAssetReportReport(from, to, granularity, accountRepository::getTotalAssetsReportByType)
 
     @Transactional
-    open fun eventsByAccountReport(from: LocalDate, to: LocalDate, granularity: Int, type: AccountType): SimpleReport<ReportSeries> {
+    fun eventsByAccountReport(from: LocalDate, to: LocalDate, granularity: Int, type: AccountType): SimpleReport<ReportSeries> {
         val report = accountRepository.getTotalByAccountTypeReport(type.toDbValue(), from, to, effectiveGranularity(from, to, granularity))
         val dates = report.map { it.dt }.distinct()
         return SimpleReport(dates, amountToSeries(report.map { amountInvertForIncome(it, type) }, "column"))
     }
 
     @Transactional
-    open fun structureReport(from: LocalDate, to: LocalDate, type: AccountType): SimpleReport<HierarchicalSeriesEntry> {
+    fun structureReport(from: LocalDate, to: LocalDate, type: AccountType): SimpleReport<HierarchicalSeriesEntry> {
         val totals = accountRepository.getTotalByAccountTypeForRange(type.toDbValue(), from, to).map {
             if (type === AccountType.INCOME) {
                 object : AmountNameCategory {
@@ -173,7 +173,7 @@ open class ReportService(
     }
 
     @Transactional
-    open fun budgetExecutionReport(from: LocalDate, to: LocalDate): BudgetExecutionReport {
+    fun budgetExecutionReport(from: LocalDate, to: LocalDate): BudgetExecutionReport {
         val budgets = budgetService.listInRange(from, to)
         val dates = budgets.map(Budget::beginning)
         val actualIncomes: List<BigDecimal> = budgets.mapNotNull { b: Budget -> b.state?.income?.actual }
@@ -185,7 +185,7 @@ open class ReportService(
     }
 
     @Transactional
-    open fun budgetCashflowReport(budgetId: Long): BudgetCashflowReport {
+    fun budgetCashflowReport(budgetId: Long): BudgetCashflowReport {
         val budget = budgetService.simplifiedGet(budgetId) ?: return BudgetCashflowReport(emptyList(), ReportSeries("actual", emptyList(), "line"), ReportSeries("actual", emptyList(), "line"))
 
         val actualBalances = accountRepository.getOperationalAssetsForDateRange(budget.beginning, budget.end)
@@ -240,7 +240,7 @@ open class ReportService(
     }
 
     @Transactional
-    open fun evaluationReport(): EvaluationReport {
+    fun evaluationReport(): EvaluationReport {
         // Income evaluation
         val registeredIncome = accountRepository.getTotalByAccountTypeForRange(AccountType.INCOME.toDbValue(), LocalDate.now().minusMonths(3), LocalDate.now()).map { it.primaryAmount.negate() }.fold(BigDecimal.ZERO) { acc: BigDecimal, r: BigDecimal -> acc.add(r) }
         val registeredExpense = accountRepository.getTotalByAccountTypeForRange(AccountType.EXPENSE.toDbValue(), LocalDate.now().minusMonths(3), LocalDate.now()).map { it.primaryAmount }.fold(BigDecimal.ZERO) { acc: BigDecimal, r: BigDecimal -> acc.add(r) }

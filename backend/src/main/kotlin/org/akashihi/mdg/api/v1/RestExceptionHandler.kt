@@ -27,7 +27,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 data class Problem(val title: String, val status: Int, val instance: String?, val code: String, val detail: String)
 
 @ControllerAdvice
-open class RestExceptionHandler(private val errorRepository: ErrorRepository) : ResponseEntityExceptionHandler() {
+class RestExceptionHandler(private val errorRepository: ErrorRepository) : ResponseEntityExceptionHandler() {
     private fun constructMissingProblem(ex: MdgException): Error {
         return Error(500, "Undocumented error", "An error was emitted, which is not yet documented", ex.code)
     }

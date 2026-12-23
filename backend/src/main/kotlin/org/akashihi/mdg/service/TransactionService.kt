@@ -22,7 +22,7 @@ import java.time.LocalDateTime
 import java.util.stream.Collectors
 
 @Service
-open class TransactionService(
+class TransactionService(
     private val accountRepository: AccountRepository,
     private val transactionRepository: TransactionRepository,
     private val tagRepository: TagRepository,
@@ -112,7 +112,7 @@ open class TransactionService(
     }
 
     @Transactional
-    open fun create(newTx: Transaction): Transaction {
+    fun create(newTx: Transaction): Transaction {
         rejectNullTags(newTx.tags)
         var tx = newTx
         tx = enrichOperations(tx)
@@ -130,7 +130,7 @@ open class TransactionService(
     }
 
     @Transactional
-    open fun list(filter: Map<String, String>, sort: Collection<String>, limit: Int?, pointer: Pair<Long, LocalDateTime>?): ListResult<Transaction> {
+    fun list(filter: Map<String, String>, sort: Collection<String>, limit: Int?, pointer: Pair<Long, LocalDateTime>?): ListResult<Transaction> {
         val ascending = sort.contains("-timestamp")
         limit?.also { validatePageLimit(it) }
         val search = searchService.resolve(filter)
@@ -156,7 +156,7 @@ open class TransactionService(
     }
 
     @Transactional
-    open fun spendingOverPeriod(from: LocalDateTime, to: LocalDateTime, account: Account): BigDecimal {
+    fun spendingOverPeriod(from: LocalDateTime, to: LocalDateTime, account: Account): BigDecimal {
         val spec = TransactionSpecification.filteredTransactions(from, to, account)
         val transactions = transactionRepository.findAll(spec)
         return transactions.flatMap { it.operations }
@@ -166,10 +166,10 @@ open class TransactionService(
     }
 
     @Transactional
-    open operator fun get(id: Long): Transaction? = transactionRepository.findByIdOrNull(id)
+    operator fun get(id: Long): Transaction? = transactionRepository.findByIdOrNull(id)
 
     @Transactional
-    open fun update(id: Long, newTx: Transaction): Transaction? {
+    fun update(id: Long, newTx: Transaction): Transaction? {
         val tx = transactionRepository.findByIdOrNull(id) ?: return null
         rejectNullTags(newTx.tags)
         tx.ts = newTx.ts
@@ -197,7 +197,7 @@ open class TransactionService(
     }
 
     @Transactional
-    open fun updateTransactionsCurrencyForAccount(account: Account, newCurrency: Currency) {
+    fun updateTransactionsCurrencyForAccount(account: Account, newCurrency: Currency) {
         transactionRepository.streamByAccount(TransactionSpecification.transactionsForAccount(account))
             .forEach { tx: Transaction -> replaceCurrency(tx, account, newCurrency) }
     }
@@ -217,7 +217,7 @@ open class TransactionService(
      * @return Updated transaction.
      */
     @Transactional
-    open fun replaceCurrency(tx: Transaction, account: Account, newCurrency: Currency): Transaction {
+    fun replaceCurrency(tx: Transaction, account: Account, newCurrency: Currency): Transaction {
         val untouchedOps = tx.operations.filter { it.account != account }.toMutableList()
         tx.operations.removeAll(untouchedOps)
         operationRepository.deleteAll(tx.operations)
@@ -256,7 +256,7 @@ open class TransactionService(
     }
 
     @Transactional
-    open fun delete(id: Long) {
+    fun delete(id: Long) {
         if (!transactionRepository.existsById(id)) {
             throw MdgException("TRANSACTION_NOT_FOUND")
         }
@@ -265,5 +265,5 @@ open class TransactionService(
     }
 
     @Transactional
-    open fun listTags(): Collection<Tag> = tagRepository.findAll(Sort.by("tag").ascending())
+    fun listTags(): Collection<Tag> = tagRepository.findAll(Sort.by("tag").ascending())
 }

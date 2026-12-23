@@ -9,15 +9,15 @@ import org.springframework.stereotype.Service
 import java.util.*
 
 @Service
-open class CurrencyService(private val currencyRepository: CurrencyRepository) {
-    open fun list(): Collection<Currency> = currencyRepository.findAll(Sort.by("active").descending().and(Sort.by("name").ascending()))
+class CurrencyService(private val currencyRepository: CurrencyRepository) {
+    fun list(): Collection<Currency> = currencyRepository.findAll(Sort.by("active").descending().and(Sort.by("name").ascending()))
 
-    open fun listActive(): Collection<Currency> = currencyRepository.findAllByActiveTrueOrderByNameAsc()
+    fun listActive(): Collection<Currency> = currencyRepository.findAllByActiveTrueOrderByNameAsc()
 
-    open operator fun get(id: Long): Currency? = currencyRepository.findByIdOrNull(id)
+    operator fun get(id: Long): Currency? = currencyRepository.findByIdOrNull(id)
 
     @Transactional
-    open fun update(id: Long, currency: Currency): Currency? {
+    fun update(id: Long, currency: Currency): Currency? {
         return currencyRepository.findByIdOrNull(id)?.let {
             it.active = currency.active
             currencyRepository.save(it)
