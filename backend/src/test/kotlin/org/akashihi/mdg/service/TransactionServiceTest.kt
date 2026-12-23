@@ -176,6 +176,54 @@ internal class TransactionServiceTest(@param:Mock private val accountRepository:
         Operation(rate = BigDecimal.ONE, amount = BigDecimal("-10"), account_id = accountId)
     )
 
+    // BigDecimal equality also compares the scale, so 0.00 is not equal to 0 and 1.00 is not equal to 1
+    @Test
+    fun operationsWithScaledZeroAmountAreDropped() {
+        val operations = mutableListOf(
+            Operation(rate = BigDecimal.ONE, amount = BigDecimal("0.00"), account_id = 11L),
+            Operation(rate = BigDecimal.ONE, amount = BigDecimal("0.0"), account_id = 11L)
+        )
+        val tx = Transaction(ts = LocalDateTime.now(), tags = mutableSetOf(), operations = operations)
+
+        val e = Assertions.assertThrows(MdgException::class.java) { transactionService.create(tx) }
+        Assertions.assertEquals("TRANSACTION_EMPTY", e.code)
+    }
+
+    @Test
+    fun scaledZeroRateIsRejected() {
+        Mockito.`when`(accountRepository.findById(11L)).thenReturn(Optional.of(makeAccount(840L)))
+        val operations = balancedOperations(11L)
+        operations.add(Operation(rate = BigDecimal("0.00"), amount = BigDecimal("5"), account_id = 11L))
+        val tx = Transaction(ts = LocalDateTime.now(), tags = mutableSetOf(), operations = operations)
+
+        val e = Assertions.assertThrows(MdgException::class.java) { transactionService.create(tx) }
+        Assertions.assertEquals("TRANSACTION_ZERO_RATE", e.code)
+    }
+
+    @Test
+    fun scaledOneIsTheDefaultRate() {
+        Mockito.`when`(accountRepository.findById(11L)).thenReturn(Optional.of(makeAccount(840L)))
+        Mockito.`when`(transactionRepository.save(any<Transaction>())).thenAnswer { (it.arguments[0] as Transaction).apply { id = 42L } }
+        val operations = balancedOperations(11L).onEach { it.rate = BigDecimal("1.00") }
+        val tx = Transaction(ts = LocalDateTime.now(), tags = mutableSetOf(), operations = operations)
+
+        Assertions.assertEquals(2, transactionService.create(tx).operations.size)
+    }
+
+    @Test
+    fun scaledOneIsAmbiguousForSeveralCurrencies() {
+        Mockito.`when`(accountRepository.findById(11L)).thenReturn(Optional.of(makeAccount(840L)))
+        Mockito.`when`(accountRepository.findById(12L)).thenReturn(Optional.of(makeAccount(978L)))
+        val operations = mutableListOf(
+            Operation(rate = BigDecimal.ONE, amount = BigDecimal("10"), account_id = 11L),
+            Operation(rate = BigDecimal("1.00"), amount = BigDecimal("-10"), account_id = 12L)
+        )
+        val tx = Transaction(ts = LocalDateTime.now(), tags = mutableSetOf(), operations = operations)
+
+        val e = Assertions.assertThrows(MdgException::class.java) { transactionService.create(tx) }
+        Assertions.assertEquals("TRANSACTION_AMBIGUOUS_RATE", e.code)
+    }
+
     @Test
     fun listReturnsEmptyPageWithoutQueryWhenSearchMatchesNothing() {
         val filter = mapOf("comment" to "nothing like this")

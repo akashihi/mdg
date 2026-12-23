@@ -20,6 +20,10 @@ import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.LocalDateTime
 
+// Equality of BigDecimals takes the scale into account, so 0.00 != 0 and 1.00 != 1
+private fun BigDecimal.isZero(): Boolean = signum() == 0
+private fun BigDecimal?.isDefaultRate(): Boolean = this?.compareTo(BigDecimal.ONE) == 0
+
 @Service
 class TransactionService(
     private val accountRepository: AccountRepository,
@@ -37,7 +41,7 @@ class TransactionService(
         }
 
         // Drop empty operations
-        tx.operations = tx.operations.filter { it.amount != BigDecimal.ZERO }.toMutableList()
+        tx.operations = tx.operations.filterNot { it.amount.isZero() }.toMutableList()
 
         // Propagate accounts
         tx.operations.forEach {
@@ -62,15 +66,15 @@ class TransactionService(
             throw MdgException("TRANSACTION_EMPTY")
         }
         // Check that no operation has rate set to 0
-        if (tx.operations.any { BigDecimal.ZERO == it.rate }) {
+        if (tx.operations.any { it.rate?.isZero() == true }) {
             throw MdgException("TRANSACTION_ZERO_RATE")
         }
         // Check that at least one operation has default rate (no rate set or rate set to 1)
-        if (tx.operations.none { it.rate == BigDecimal.ONE }) {
+        if (tx.operations.none { it.rate.isDefaultRate() }) {
             throw MdgException("TRANSACTION_NO_DEFAULT_RATE")
         }
         // Check that default rate is only used for one currency, even if it is set on multiple operations
-        if (tx.operations.filter { BigDecimal.ONE == it.rate }.map { it.account?.currency }.distinct().count() > 1) {
+        if (tx.operations.filter { it.rate.isDefaultRate() }.map { it.account?.currency }.distinct().count() > 1) {
             throw MdgException("TRANSACTION_AMBIGUOUS_RATE")
         }
 
@@ -78,7 +82,7 @@ class TransactionService(
         // For multi currency items relatively small disbalance is allowed
         val multicurrency = tx.operations.any { o: Operation -> o.rate != null }
         val balance = tx.operations.sumOf { it.amount.multiply(it.rate) }
-        if (balance != BigDecimal.ZERO && !multicurrency || !(balance > BigDecimal.ONE.negate() && balance < BigDecimal.ONE)) {
+        if (!balance.isZero() && !multicurrency || !(balance > BigDecimal.ONE.negate() && balance < BigDecimal.ONE)) {
             throw MdgException("TRANSACTION_NOT_BALANCED")
         }
         return tx
