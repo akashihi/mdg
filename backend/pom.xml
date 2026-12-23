@@ -172,6 +172,10 @@
                     </execution>
                 </executions>
                 <configuration>
+                    <args>
+                        <arg>-progressive</arg>
+                        <arg>-Xreturn-value-checker=check</arg>
+                    </args>
                     <compilerPlugins>
                         <plugin>jpa</plugin>
                         <plugin>spring</plugin>
