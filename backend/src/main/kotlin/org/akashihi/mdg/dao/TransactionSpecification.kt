@@ -1,16 +1,15 @@
 package org.akashihi.mdg.dao
 
+import jakarta.persistence.criteria.CriteriaBuilder
+import jakarta.persistence.criteria.CriteriaQuery
+import jakarta.persistence.criteria.Predicate
+import jakarta.persistence.criteria.Root
 import org.akashihi.mdg.entity.Account
 import org.akashihi.mdg.entity.Transaction
 import org.akashihi.mdg.entity.TxSearchTerm
 import org.akashihi.mdg.service.SearchCriteria
 import org.springframework.data.jpa.domain.Specification
 import java.time.LocalDateTime
-import java.util.*
-import javax.persistence.criteria.CriteriaBuilder
-import javax.persistence.criteria.CriteriaQuery
-import javax.persistence.criteria.Predicate
-import javax.persistence.criteria.Root
 
 object TransactionSpecification {
     fun transactionsForAccount(account: Account): Specification<Transaction> {
@@ -44,15 +43,10 @@ object TransactionSpecification {
                 sub.select(tags.get("id")).where(tags.get<Long>("id").`in`(tagIds))
                 predicates.add(criteriaBuilder.exists(sub))
             }
-            if (filter.containsKey("notEarlier")) {
-                predicates.add(criteriaBuilder.greaterThanOrEqualTo(root.get("ts"), LocalDateTime.parse(filter["notEarlier"])))
-            }
-            if (filter.containsKey("notLater")) {
-                predicates.add(criteriaBuilder.lessThanOrEqualTo(root.get("ts"), LocalDateTime.parse(filter["notLater"])))
-            }
-            if (filter.containsKey("account_id")) {
-                val accountsString = filter["account_id"]!!.replace("[", "").replace("]", "")
-                val accounts = Arrays.stream(accountsString.split(",".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()).map { s: String -> s.toLong() }.toList()
+            filter["notEarlier"]?.also { predicates.add(criteriaBuilder.greaterThanOrEqualTo(root.get("ts"), LocalDateTime.parse(it))) }
+            filter["notLater"]?.also { predicates.add(criteriaBuilder.lessThanOrEqualTo(root.get("ts"), LocalDateTime.parse(it))) }
+            filter["account_id"]?.also { accountIds ->
+                val accounts = accountIds.replace("[", "").replace("]", "").split(",").dropLastWhile { it.isEmpty() }.map { it.toLong() }
                 predicates.add(root.join<Any, Any>("operations").get<String>("account").get<String>("id").`in`(accounts))
             }
             pointer?.also { (pointerId, pointerTs) ->

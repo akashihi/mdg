@@ -2,13 +2,13 @@ package org.akashihi.mdg.entity
 
 import com.fasterxml.jackson.annotation.JsonInclude
 import com.fasterxml.jackson.annotation.JsonProperty
+import jakarta.persistence.Convert
+import jakarta.persistence.Entity
+import jakarta.persistence.GeneratedValue
+import jakarta.persistence.GenerationType
+import jakarta.persistence.Id
+import jakarta.persistence.Transient
 import org.akashihi.mdg.dao.AccountTypeConverter
-import javax.persistence.Convert
-import javax.persistence.Entity
-import javax.persistence.GeneratedValue
-import javax.persistence.GenerationType
-import javax.persistence.Id
-import javax.persistence.Transient
 
 @Entity
 class Category(
@@ -20,7 +20,7 @@ class Category(
 
     @Transient
     @JsonProperty("parent_id")
-    @field:JsonInclude(JsonInclude.Include.NON_NULL)
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     var parentId: Long? = null,
 
     @Transient
@@ -28,5 +28,5 @@ class Category(
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    val id: Long? = null
+    var id: Long? = null
 )

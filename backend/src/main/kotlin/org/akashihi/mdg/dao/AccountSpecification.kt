@@ -1,13 +1,13 @@
 package org.akashihi.mdg.dao
 
+import jakarta.persistence.criteria.CriteriaBuilder
+import jakarta.persistence.criteria.CriteriaQuery
+import jakarta.persistence.criteria.Predicate
+import jakarta.persistence.criteria.Root
 import org.akashihi.mdg.entity.Account
 import org.akashihi.mdg.entity.AccountType.Companion.from
 import org.akashihi.mdg.entity.Currency
 import org.springframework.data.jpa.domain.Specification
-import javax.persistence.criteria.CriteriaBuilder
-import javax.persistence.criteria.CriteriaQuery
-import javax.persistence.criteria.Predicate
-import javax.persistence.criteria.Root
 import kotlin.Any
 import kotlin.String
 

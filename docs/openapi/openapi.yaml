@@ -401,7 +401,10 @@ paths:
     get:
       tags: [Categories]
       summary: List all categories
-      description: The full category forest — root categories with nested `children`.
+      description: |
+        The full category forest — root categories with nested `children`. Root
+        categories are ordered by `account_type` (`ASSET`, `INCOME`, `EXPENSE`),
+        then by `priority`.
       operationId: listCategories
       responses:
         '200':

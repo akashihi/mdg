@@ -309,3 +309,35 @@ it('A null tag is not allowed on update', async () => {
             ]
         });
 });
+
+// JSON.stringify() drops trailing zeros, so numbers like 0.00 and 1.00 have to be sent as raw text
+function rawTransaction (first, second) {
+    return `{"timestamp": "2017-02-04T16:45:36", "comment": "Test transaction", "tags": [], "operations": [
+        {"account_id": $S{AssetAccountID}, ${first}}, {"account_id": $S{ExpenseAccountID}, ${second}}]}`;
+}
+
+it('Operations with 0.00 amount are ignored', async () => {
+    await prepareAccounts(false);
+
+    await pactum.spec('expect error', { statusCode: 412, code: 'TRANSACTION_EMPTY' })
+        .post('/transactions')
+        .withBody(rawTransaction('"amount": 0.00', '"amount": 0.0'));
+});
+
+it('0.00 rate is not allowed', async () => {
+    await prepareAccounts(false);
+
+    await pactum.spec('expect error', { statusCode: 412, code: 'TRANSACTION_ZERO_RATE' })
+        .post('/transactions')
+        .withBody(rawTransaction('"amount": -100', '"amount": 100, "rate": 0.00'));
+});
+
+it('1.00 is the default rate', async () => {
+    await prepareAccounts(false);
+
+    tracker.transaction(await pactum.spec('create')
+        .post('/transactions')
+        .withHeaders('Content-Type', 'application/vnd.mdg+json;version=1')
+        .withBody(rawTransaction('"amount": -100, "rate": 1.00', '"amount": 100, "rate": 1.00'))
+        .returns('id'));
+});

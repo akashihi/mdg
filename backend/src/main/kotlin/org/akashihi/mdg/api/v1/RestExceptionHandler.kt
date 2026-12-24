@@ -7,6 +7,7 @@ import org.springframework.beans.TypeMismatchException
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
+import org.springframework.http.HttpStatusCode
 import org.springframework.http.ResponseEntity
 import org.springframework.http.converter.HttpMessageNotReadableException
 import org.springframework.validation.BindException
@@ -23,10 +24,12 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.multipart.support.MissingServletRequestPartException
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler
 
+private val log = LoggerFactory.getLogger(RestExceptionHandler::class.java)
+
 data class Problem(val title: String, val status: Int, val instance: String?, val code: String, val detail: String)
 
 @ControllerAdvice
-open class RestExceptionHandler(private val errorRepository: ErrorRepository) : ResponseEntityExceptionHandler() {
+class RestExceptionHandler(private val errorRepository: ErrorRepository) : ResponseEntityExceptionHandler() {
     private fun constructMissingProblem(ex: MdgException): Error {
         return Error(500, "Undocumented error", "An error was emitted, which is not yet documented", ex.code)
     }
@@ -70,7 +73,8 @@ open class RestExceptionHandler(private val errorRepository: ErrorRepository) : 
             CurrencyController::class.java -> "CURRENCY_NOT_FOUND"
             TransactionController::class.java -> "TRANSACTION_NOT_FOUND"
             ReportController::class.java -> "BUDGET_NOT_FOUND" // budget_id is its only path variable
-            BudgetController::class.java -> if (ex.name == "entryId") "BUDGETENTRY_NOT_FOUND" else "BUDGET_NOT_FOUND"
+            BudgetController::class.java if ex.name == "entryId" -> "BUDGETENTRY_NOT_FOUND"
+            BudgetController::class.java -> "BUDGET_NOT_FOUND"
             else -> null // RateController: ts is a moment in time, not a resource id
         }
     }
@@ -92,19 +96,15 @@ open class RestExceptionHandler(private val errorRepository: ErrorRepository) : 
         ex: Exception,
         body: Any?,
         headers: HttpHeaders,
-        status: HttpStatus,
+        status: HttpStatusCode,
         request: WebRequest
-    ): ResponseEntity<Any> {
+    ): ResponseEntity<Any>? {
         val code = errorCodeFor(ex)
         val error = code?.let { errorRepository.findByIdOrNull(it) }
             ?: Error(status.value(), "Request could not be processed", "The request was rejected before it reached the application", code ?: "REQUEST_INVALID")
-        headers["Content-Type"] = "application/vnd.mdg+json;version=1"
-        return super.handleExceptionInternal(ex, problemFor(error, request), headers, HttpStatus.valueOf(error.status), request)
-    }
-
-    companion object {
-        @Suppress("JAVA_CLASS_ON_COMPANION")
-        @JvmStatic
-        private val log = LoggerFactory.getLogger(javaClass.enclosingClass)
+        val responseHeaders = HttpHeaders() // The given headers may be read-only
+        responseHeaders.putAll(headers)
+        responseHeaders["Content-Type"] = "application/vnd.mdg+json;version=1"
+        return super.handleExceptionInternal(ex, problemFor(error, request), responseHeaders, HttpStatus.valueOf(error.status), request)
     }
 }

@@ -1,12 +1,12 @@
 package org.akashihi.mdg.api.v1.json
 
-import com.fasterxml.jackson.core.JsonParser
-import com.fasterxml.jackson.databind.DeserializationContext
-import com.fasterxml.jackson.databind.deser.std.StdDeserializer
 import org.akashihi.mdg.entity.Tag
+import tools.jackson.core.JsonParser
+import tools.jackson.databind.DeserializationContext
+import tools.jackson.databind.deser.std.StdDeserializer
 import java.io.IOException
 
-open class TagDeserializer protected constructor(vc: Class<*>? = null) : StdDeserializer<Tag>(vc) {
+class TagDeserializer : StdDeserializer<Tag>(Tag::class.java) {
     @Throws(IOException::class)
     override fun deserialize(jsonParser: JsonParser, deserializationContext: DeserializationContext): Tag {
         val tagString = deserializationContext.readValue(jsonParser, String::class.java)

@@ -1,7 +1,6 @@
 package org.akashihi.mdg.api.v1
 
 import com.fasterxml.jackson.annotation.JsonInclude
-import com.fasterxml.jackson.databind.ObjectMapper
 import org.akashihi.mdg.api.util.FilterConverter
 import org.akashihi.mdg.api.v1.filtering.Embedding
 import org.akashihi.mdg.entity.Account
@@ -19,11 +18,11 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
-import java.util.*
+import tools.jackson.databind.ObjectMapper
 
 data class CategoryTreeEntry(
-    @field:JsonInclude(JsonInclude.Include.NON_NULL) val id: Long?,
-    @field:JsonInclude(JsonInclude.Include.NON_NULL) val name: String?,
+    @JsonInclude(JsonInclude.Include.NON_NULL) val id: Long?,
+    @JsonInclude(JsonInclude.Include.NON_NULL) val name: String?,
     val accounts: Collection<Account>,
     val categories: Collection<CategoryTreeEntry>
 )
@@ -81,7 +80,7 @@ class AccountController(private val accountService: AccountService, private val 
     @GetMapping(value = ["/accounts/tree"], produces = ["application/vnd.mdg+json;version=1"])
     fun tree(@RequestParam("q") query: String?, @RequestParam("embed") embed: Collection<String>?): CategoryTree {
         val categories = categoryService.list()
-        val accounts = accountService.list(FilterConverter.buildFilter(query, objectMapper)).stream().map(Embedding.embedAccountObjects(embed)).toList()
+        val accounts = accountService.list(FilterConverter.buildFilter(query, objectMapper)).map(Embedding.embedAccountObjects(embed))
         val assetEntry = convertTopCategory(AccountType.ASSET, categories, accounts)
         val expenseEntry = convertTopCategory(AccountType.EXPENSE, categories, accounts)
         val incomeEntry = convertTopCategory(AccountType.INCOME, categories, accounts)

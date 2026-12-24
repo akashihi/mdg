@@ -14,6 +14,7 @@ import org.mockito.kotlin.times
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 import org.springframework.transaction.PlatformTransactionManager
+import org.springframework.transaction.support.SimpleTransactionStatus
 
 internal class SearchServiceTest {
     @Test
@@ -49,6 +50,7 @@ internal class SearchServiceTest {
         val dao = mock<SearchTermDao>()
         val analyzer = mock<SearchAnalyzer>()
         val manager = mock<PlatformTransactionManager>()
+        whenever(manager.getTransaction(anyOrNull())).thenReturn(SimpleTransactionStatus())
         whenever(analyzer.indexTerms(anyOrNull())).thenReturn(mapOf("a" to true))
         whenever(dao.commentsAfter(0L, SearchService.REINDEX_BATCH)).thenReturn(listOf(TxComment(1, "x"), TxComment(2, null)))
         whenever(dao.commentsAfter(2L, SearchService.REINDEX_BATCH)).thenReturn(emptyList())

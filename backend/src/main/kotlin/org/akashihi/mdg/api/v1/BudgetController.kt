@@ -2,6 +2,8 @@ package org.akashihi.mdg.api.v1
 
 import com.fasterxml.jackson.annotation.JsonInclude
 import com.fasterxml.jackson.annotation.JsonProperty
+import jakarta.persistence.EntityManager
+import jakarta.persistence.PersistenceContext
 import org.akashihi.mdg.api.util.CursorHelper
 import org.akashihi.mdg.api.v1.filtering.Embedding
 import org.akashihi.mdg.entity.AccountType
@@ -24,21 +26,18 @@ import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 import java.math.BigDecimal
-import java.util.*
-import javax.persistence.EntityManager
-import javax.persistence.PersistenceContext
 
 data class BudgetCursor(
-    @field:JsonInclude(JsonInclude.Include.NON_NULL) val limit: Int?,
-    @field:JsonInclude(JsonInclude.Include.NON_NULL) val pointer: Long?
+    @JsonInclude(JsonInclude.Include.NON_NULL) val limit: Int?,
+    @JsonInclude(JsonInclude.Include.NON_NULL) val pointer: Long?
 )
 data class BudgetEntryTreeEntry(
-    @field:JsonInclude(JsonInclude.Include.NON_NULL) val id: Long?,
-    @field:JsonInclude(JsonInclude.Include.NON_NULL) val name: String?,
-    @field:JsonProperty("actual_amount") val actualAmount: BigDecimal,
-    @field:JsonProperty("expected_amount") val expectedAmount: BigDecimal,
-    @field:JsonProperty("allowed_spendings") val allowedSpendings: BigDecimal,
-    @field:JsonProperty("spending_percent") val spendingPercent: BigDecimal,
+    @JsonInclude(JsonInclude.Include.NON_NULL) val id: Long?,
+    @JsonInclude(JsonInclude.Include.NON_NULL) val name: String?,
+    @JsonProperty("actual_amount") val actualAmount: BigDecimal,
+    @JsonProperty("expected_amount") val expectedAmount: BigDecimal,
+    @JsonProperty("allowed_spendings") val allowedSpendings: BigDecimal,
+    @JsonProperty("spending_percent") val spendingPercent: BigDecimal,
     val entries: Collection<BudgetEntry>,
     val categories: Collection<BudgetEntryTreeEntry>
 )
@@ -47,23 +46,23 @@ data class BudgetEntryTree(val expense: BudgetEntryTreeEntry, val income: Budget
 
 data class Budgets(val budgets: Collection<Budget>, val self: String, val first: String, val next: String, val left: Long)
 
-data class BudgetEntries(@field:JsonProperty("budget_entries") val budgetEntries: Collection<BudgetEntry>)
+data class BudgetEntries(@JsonProperty("budget_entries") val budgetEntries: Collection<BudgetEntry>)
 
 @RestController
-open class BudgetController(private val budgetService: BudgetService, private val categoryService: CategoryService, private val rateService: RateService, private val settingService: SettingService, private val cursorHelper: CursorHelper) {
+class BudgetController(private val budgetService: BudgetService, private val categoryService: CategoryService, private val rateService: RateService, private val settingService: SettingService, private val cursorHelper: CursorHelper) {
     @PersistenceContext
     private lateinit var entityManager: EntityManager
 
     private fun getEntryTotals(f: (BudgetEntry) -> BigDecimal, entries: Collection<BudgetEntry>): BigDecimal {
         val currentPrimaryCurrency = settingService.currentCurrencyPrimary()
-        return entries.map { e: BudgetEntry ->
+        return entries.sumOf { e: BudgetEntry ->
             var amount = f(e)
             if (currentPrimaryCurrency?.let { it == e.account?.currency } == false) {
                 val rate = e.account?.currency?.let { rateService.getCurrentRateForPair(it, currentPrimaryCurrency) }
                 rate?.also { amount = amount.multiply(it.rate) }
             }
             amount
-        }.fold(BigDecimal.ZERO) { acc: BigDecimal, v: BigDecimal? -> acc.add(v) }
+        }
     }
 
     private fun convertTopCategory(accountType: AccountType, categories: Collection<Category>, entries: Collection<BudgetEntry>, embed: Collection<String>?): BudgetEntryTreeEntry {
@@ -73,14 +72,12 @@ open class BudgetController(private val budgetService: BudgetService, private va
                 this.primaryBalance = BigDecimal.ZERO
             }
             it
-        }.toList()
+        }
         val topEntries = enrichedEntries.filter { it.account?.accountType == accountType }
             .filter { it.account?.category == null }
             .map(Embedding.embedBudgetEntryObject(embed))
-            .toList()
         val topCategories = categories.filter { it.accountType == accountType }
             .mapNotNull { convertCategory(it, enrichedEntries, embed) }
-            .toList()
         val actualSpendingsCategories = getEntryTotals({ obj: BudgetEntry -> obj.actualAmount }, topEntries).add(getCategoryTotals(BudgetEntryTreeEntry::actualAmount, topCategories))
         val expectedSpendingsCategories = getEntryTotals({ obj: BudgetEntry -> obj.expectedAmount }, topEntries).add(getCategoryTotals(BudgetEntryTreeEntry::expectedAmount, topCategories))
         val allowedSpendingsCategories = getEntryTotals({ obj: BudgetEntry -> obj.allowedSpendings ?: BigDecimal.ZERO }, topEntries).add(getCategoryTotals(BudgetEntryTreeEntry::allowedSpendings, topCategories))
@@ -98,8 +95,8 @@ open class BudgetController(private val budgetService: BudgetService, private va
     }
 
     private fun convertCategory(category: Category, entries: Collection<BudgetEntry>, embed: Collection<String>?): BudgetEntryTreeEntry? {
-        val categoryEntries = entries.filter { it.account?.category != null }.filter { it.account?.category == category }.map(Embedding.embedBudgetEntryObject(embed)).toList()
-        val subCategories = category.children.mapNotNull { c: Category -> convertCategory(c, entries, embed) }.toList()
+        val categoryEntries = entries.filter { it.account?.category != null }.filter { it.account?.category == category }.map(Embedding.embedBudgetEntryObject(embed))
+        val subCategories = category.children.mapNotNull { c: Category -> convertCategory(c, entries, embed) }
         if (categoryEntries.isEmpty() && subCategories.isEmpty()) {
             return null
         }
@@ -172,7 +169,7 @@ open class BudgetController(private val budgetService: BudgetService, private va
         entityManager.clear()
         val leaveEmpty = filter?.let { "all".equals(it, ignoreCase = true) } ?: false
         if (!leaveEmpty) {
-            entries = entries.filter { e: BudgetEntry -> !(e.actualAmount.compareTo(BigDecimal.ZERO) == 0 && e.expectedAmount.compareTo(BigDecimal.ZERO) == 0) }.toList()
+            entries = entries.filter { e: BudgetEntry -> !(e.actualAmount.compareTo(BigDecimal.ZERO) == 0 && e.expectedAmount.compareTo(BigDecimal.ZERO) == 0) }
         }
         val expenseEntry = convertTopCategory(AccountType.EXPENSE, categories, entries, embed)
         val incomeEntry = convertTopCategory(AccountType.INCOME, categories, entries, embed)
@@ -217,7 +214,7 @@ open class BudgetController(private val budgetService: BudgetService, private va
 
     companion object {
         protected fun getCategoryTotals(f: (BudgetEntryTreeEntry) -> BigDecimal, entries: Collection<BudgetEntryTreeEntry>): BigDecimal {
-            return entries.map { f(it) }.fold(BigDecimal.ZERO) { obj: BigDecimal, augend: BigDecimal? -> obj.add(augend) }
+            return entries.sumOf { f(it) }
         }
     }
 }

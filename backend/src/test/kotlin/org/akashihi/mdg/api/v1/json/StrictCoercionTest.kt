@@ -1,10 +1,8 @@
 package org.akashihi.mdg.api.v1.json
 
-import com.fasterxml.jackson.databind.JsonDeserializer
-import com.fasterxml.jackson.databind.JsonMappingException
-import com.fasterxml.jackson.databind.module.SimpleModule
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
-import com.fasterxml.jackson.module.kotlin.readValue
+import tools.jackson.databind.DatabindException
+import tools.jackson.module.kotlin.jacksonMapperBuilder
+import tools.jackson.module.kotlin.readValue
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
@@ -18,16 +16,12 @@ data class TestPrimitive(val name: String, val priority: Int)
 data class TestScalars(val id: Long?, val amount: BigDecimal?, val favorite: Boolean?, val kind: TestKind?, val priority: Int? = null)
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-@Suppress("UNCHECKED_CAST")
 class StrictCoercionTest {
 
-    private val objectMapper = jacksonObjectMapper()
+    private val objectMapper = jacksonMapperBuilder()
         .also { applyStrictCoercions(it) }
-        .registerModule(
-            SimpleModule().also { module ->
-                INTEGRAL_TYPES.forEach { module.addDeserializer(it as Class<Any>, strictIntegralDeserializerFor(it) as JsonDeserializer<Any>) }
-            }
-        )
+        .addModule(strictIntegralModule())
+        .build()
 
     @Test
     fun scalarsOfTheRightTypeAreAccepted() {
@@ -42,13 +36,13 @@ class StrictCoercionTest {
 
     @Test
     fun stringIsNotAnInteger() {
-        assertThrows<JsonMappingException> { objectMapper.readValue<TestScalars>("""{"id":"840"}""") }
+        assertThrows<DatabindException> { objectMapper.readValue<TestScalars>("""{"id":"840"}""") }
     }
 
     @Test
     fun fractionalFloatIsNotAnInteger() {
-        assertThrows<JsonMappingException> { objectMapper.readValue<TestScalars>("""{"id":840.5}""") }
-        assertThrows<JsonMappingException> { objectMapper.readValue<TestScalars>("""{"priority":3.5}""") }
+        assertThrows<DatabindException> { objectMapper.readValue<TestScalars>("""{"id":840.5}""") }
+        assertThrows<DatabindException> { objectMapper.readValue<TestScalars>("""{"priority":3.5}""") }
     }
 
     @Test
@@ -57,7 +51,7 @@ class StrictCoercionTest {
         // absent one through the same null provider as an explicit null. With nulls failing by default
         // that is a rejection, not Jackson's 0 - which suits every such property the specification has,
         // since each of them is required.
-        assertThrows<JsonMappingException> { objectMapper.readValue<TestPrimitive>("""{"name":"x"}""") }
+        assertThrows<DatabindException> { objectMapper.readValue<TestPrimitive>("""{"name":"x"}""") }
     }
 
     @Test
@@ -70,26 +64,26 @@ class StrictCoercionTest {
     @Test
     fun emptyStringIsNotAnInteger() {
         // It used to deserialize to null, which on category_id means "drop the category"
-        assertThrows<JsonMappingException> { objectMapper.readValue<TestScalars>("""{"id":""}""") }
+        assertThrows<DatabindException> { objectMapper.readValue<TestScalars>("""{"id":""}""") }
     }
 
     @Test
     fun stringIsNotAnAmount() {
-        assertThrows<JsonMappingException> { objectMapper.readValue<TestScalars>("""{"amount":"100"}""") }
+        assertThrows<DatabindException> { objectMapper.readValue<TestScalars>("""{"amount":"100"}""") }
     }
 
     @Test
     fun stringIsNotABoolean() {
-        assertThrows<JsonMappingException> { objectMapper.readValue<TestScalars>("""{"favorite":"true"}""") }
+        assertThrows<DatabindException> { objectMapper.readValue<TestScalars>("""{"favorite":"true"}""") }
     }
 
     @Test
     fun integerIsNotABoolean() {
-        assertThrows<JsonMappingException> { objectMapper.readValue<TestScalars>("""{"favorite":1}""") }
+        assertThrows<DatabindException> { objectMapper.readValue<TestScalars>("""{"favorite":1}""") }
     }
 
     @Test
     fun integerIsNotAnEnumOrdinal() {
-        assertThrows<JsonMappingException> { objectMapper.readValue<TestScalars>("""{"kind":0}""") }
+        assertThrows<DatabindException> { objectMapper.readValue<TestScalars>("""{"kind":0}""") }
     }
 }

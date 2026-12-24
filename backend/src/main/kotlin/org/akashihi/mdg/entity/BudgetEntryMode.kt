@@ -13,23 +13,18 @@ enum class BudgetEntryMode {
         }
 
         fun from(even: Boolean, prorated: Boolean): BudgetEntryMode {
-            return if (even && prorated) {
-                PRORATED
-            } else if (even) {
-                EVEN
-            } else {
-                SINGLE
+            return when {
+                even && prorated -> PRORATED
+                even -> EVEN
+                else -> SINGLE
             }
         }
 
-        fun flatten(modes: Collection<BudgetEntryMode>?): BudgetEntryMode {
-            val presence = HashSet(modes)
-            return if (!presence.contains(EVEN) && !presence.contains(SINGLE)) {
-                PRORATED
-            } else if (!presence.contains(SINGLE)) {
-                EVEN
-            } else {
-                SINGLE
+        fun flatten(modes: Collection<BudgetEntryMode>): BudgetEntryMode {
+            return when {
+                SINGLE in modes -> SINGLE
+                EVEN in modes -> EVEN
+                else -> PRORATED
             }
         }
     }

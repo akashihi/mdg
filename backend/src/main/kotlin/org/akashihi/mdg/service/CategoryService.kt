@@ -1,5 +1,6 @@
 package org.akashihi.mdg.service
 
+import jakarta.transaction.Transactional
 import org.akashihi.mdg.api.v1.MdgException
 import org.akashihi.mdg.dao.AccountRepository
 import org.akashihi.mdg.dao.CategoryRepository
@@ -8,22 +9,23 @@ import org.akashihi.mdg.entity.Category
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import java.util.*
-import javax.transaction.Transactional
 
 @Service
-open class CategoryService(private val categoryRepository: CategoryRepository, private val accountRepository: AccountRepository) {
+class CategoryService(private val categoryRepository: CategoryRepository, private val accountRepository: AccountRepository) {
     @Transactional
-    open fun create(category: Category): Category {
+    fun create(category: Category): Category {
         if (category.accountType == AccountType.ASSET) {
             throw MdgException("CATEGORY_INVALID_TYPE")
         }
-        if (category.parentId != null) {
-            val parentCategory = categoryRepository.findByIdOrNull(category.parentId) ?: throw MdgException("CATEGORY_DATA_INVALID")
+        category.id = null // The server assigns ids, whatever the client sent
+        val parentId = category.parentId
+        if (parentId != null) {
+            val parentCategory = categoryRepository.findByIdOrNull(parentId) ?: throw MdgException("CATEGORY_DATA_INVALID")
             if (parentCategory.accountType != category.accountType) {
                 throw MdgException("CATEGORY_INVALID_TYPE")
             }
             categoryRepository.save(category)
-            categoryRepository.addLeaf(parentCategory.id!!, category.id!!)
+            categoryRepository.addLeaf(parentId, category.id!!)
         } else {
             categoryRepository.save(category)
             categoryRepository.addRoot(category.id!!)
@@ -32,35 +34,23 @@ open class CategoryService(private val categoryRepository: CategoryRepository, p
     }
 
     @Transactional
-    open fun list(): Collection<Category> {
+    fun list(): Collection<Category> {
+        val typeOrder = listOf(AccountType.ASSET, AccountType.INCOME, AccountType.EXPENSE)
+
         val roots = categoryRepository.findTopCategories()
         roots.forEach { enrichWithChildren(it) }
-        roots.sortedWith { l: Category, r: Category ->
-            if (l.accountType == r.accountType) {
-                return@sortedWith 0
-            }
-            if (l.accountType == AccountType.ASSET) {
-                return@sortedWith -1
-            } else if (r.accountType == AccountType.ASSET) {
-                return@sortedWith 1
-            } else if (l.accountType == AccountType.INCOME) {
-                return@sortedWith -1
-            } else {
-                return@sortedWith 1
-            }
-        }
-        return roots
+        return roots.sortedBy { typeOrder.indexOf(it.accountType) }
     }
 
     @Transactional
-    open operator fun get(id: Long): Category? {
+    operator fun get(id: Long): Category? {
         val category = categoryRepository.findByIdOrNull(id) ?: return null
-        val parent = categoryRepository.findCategoryParent(category.id!!)
+        val parent = categoryRepository.findCategoryParent(id)
         parent?.also { category.parentId = it }
         return enrichWithChildren(category)
     }
 
-    protected open fun enrichWithChildren(category: Category): Category {
+    protected fun enrichWithChildren(category: Category): Category {
         val children = categoryRepository.findDirectChildren(category.id!!).map { enrichWithChildren(it) }
         children.forEach { it.parentId = category.id }
         category.children = children
@@ -68,19 +58,20 @@ open class CategoryService(private val categoryRepository: CategoryRepository, p
     }
 
     @Transactional
-    open fun update(id: Long, newCategory: Category): Category? {
+    fun update(id: Long, newCategory: Category): Category? {
         val category = categoryRepository.findByIdOrNull(id) ?: return null
         category.name = newCategory.name
         category.priority = newCategory.priority
-        if (newCategory.parentId != null) {
-            val parentValue = categoryRepository.findByIdOrNull(newCategory.parentId)
-            if (parentValue == null && newCategory.parentId != id) {
+        val newParentId = newCategory.parentId
+        if (newParentId != null) {
+            val parentValue = categoryRepository.findByIdOrNull(newParentId)
+            if (parentValue == null && newParentId != id) {
                 throw MdgException("CATEGORY_DATA_INVALID")
             }
             if (parentValue?.let(Category::accountType)?.let { it != category.accountType } == true) {
                 throw MdgException("CATEGORY_INVALID_TYPE")
             }
-            var nextParent = parentValue?.let(Category::id) ?: newCategory.parentId!!
+            var nextParent = parentValue?.let(Category::id) ?: newParentId
             if (nextParent != id) {
                 // Check tree for cycle
                 if (!categoryRepository.findInvertedParent(category.id, nextParent).isEmpty()) {
@@ -98,7 +89,7 @@ open class CategoryService(private val categoryRepository: CategoryRepository, p
     }
 
     @Transactional
-    open fun delete(id: Long) {
+    fun delete(id: Long) {
         val category = categoryRepository.findByIdOrNull(id) ?: throw MdgException("CATEGORY_NOT_FOUND")
         if (category.accountType != AccountType.ASSET) { // Silently ignore deletion request for ASSET categories
             accountRepository.dropCategory(id)

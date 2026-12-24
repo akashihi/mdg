@@ -8,7 +8,7 @@ import org.springframework.transaction.annotation.EnableTransactionManagement
 @SpringBootApplication
 @EnableTransactionManagement
 @EnableScheduling
-open class Application
+class Application
 fun main(args: Array<String>) {
     @Suppress("SpreadOperator")
     runApplication<Application>(*args)

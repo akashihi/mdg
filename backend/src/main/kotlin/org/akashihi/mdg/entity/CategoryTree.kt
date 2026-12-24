@@ -1,11 +1,11 @@
 package org.akashihi.mdg.entity
 
+import jakarta.persistence.Entity
+import jakarta.persistence.Id
+import jakarta.persistence.IdClass
+import jakarta.persistence.Table
 import org.akashihi.mdg.entity.CategoryTree.CategoryTreePK
 import java.io.Serializable
-import javax.persistence.Entity
-import javax.persistence.Id
-import javax.persistence.IdClass
-import javax.persistence.Table
 
 @Entity
 @Table(name = "category_tree")

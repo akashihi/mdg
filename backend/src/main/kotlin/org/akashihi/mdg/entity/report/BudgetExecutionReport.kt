@@ -6,9 +6,9 @@ import java.time.LocalDate
 
 data class BudgetExecutionReport(
     val dates: Collection<LocalDate>,
-    @field:JsonProperty("actual_income") val actualIncome: Collection<BigDecimal>,
-    @field:JsonProperty("actual_expense") val actualExpense: Collection<BigDecimal>,
-    @field:JsonProperty("expected_income") val expectedIncome: Collection<BigDecimal>,
-    @field:JsonProperty("expected_expense") val expectedExpense: Collection<BigDecimal>,
+    @JsonProperty("actual_income") val actualIncome: Collection<BigDecimal>,
+    @JsonProperty("actual_expense") val actualExpense: Collection<BigDecimal>,
+    @JsonProperty("expected_income") val expectedIncome: Collection<BigDecimal>,
+    @JsonProperty("expected_expense") val expectedExpense: Collection<BigDecimal>,
     val profit: Collection<BigDecimal>
 )

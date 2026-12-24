@@ -1,5 +1,6 @@
 package org.akashihi.mdg.service
 
+import jakarta.transaction.Transactional
 import org.akashihi.mdg.api.v1.MdgException
 import org.akashihi.mdg.dao.AccountRepository
 import org.akashihi.mdg.dao.OperationRepository
@@ -18,11 +19,13 @@ import org.springframework.stereotype.Service
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.LocalDateTime
-import java.util.stream.Collectors
-import javax.transaction.Transactional
+
+// Equality of BigDecimals takes the scale into account, so 0.00 != 0 and 1.00 != 1
+private fun BigDecimal.isZero(): Boolean = signum() == 0
+private fun BigDecimal?.isDefaultRate(): Boolean = this?.compareTo(BigDecimal.ONE) == 0
 
 @Service
-open class TransactionService(
+class TransactionService(
     private val accountRepository: AccountRepository,
     private val transactionRepository: TransactionRepository,
     private val tagRepository: TagRepository,
@@ -38,7 +41,7 @@ open class TransactionService(
         }
 
         // Drop empty operations
-        tx.operations = tx.operations.filter { it.amount != BigDecimal.ZERO }.toMutableList()
+        tx.operations = tx.operations.filterNot { it.amount.isZero() }.toMutableList()
 
         // Propagate accounts
         tx.operations.forEach {
@@ -63,23 +66,23 @@ open class TransactionService(
             throw MdgException("TRANSACTION_EMPTY")
         }
         // Check that no operation has rate set to 0
-        if (tx.operations.any { BigDecimal.ZERO == it.rate }) {
+        if (tx.operations.any { it.rate?.isZero() == true }) {
             throw MdgException("TRANSACTION_ZERO_RATE")
         }
         // Check that at least one operation has default rate (no rate set or rate set to 1)
-        if (tx.operations.none { it.rate == BigDecimal.ONE }) {
+        if (tx.operations.none { it.rate.isDefaultRate() }) {
             throw MdgException("TRANSACTION_NO_DEFAULT_RATE")
         }
         // Check that default rate is only used for one currency, even if it is set on multiple operations
-        if (tx.operations.filter { BigDecimal.ONE == it.rate }.map { it.account?.currency }.distinct().count() > 1) {
+        if (tx.operations.filter { it.rate.isDefaultRate() }.map { it.account?.currency }.distinct().count() > 1) {
             throw MdgException("TRANSACTION_AMBIGUOUS_RATE")
         }
 
         // Check that transaction is balanced. Single currency items should be perfectly balanced
         // For multi currency items relatively small disbalance is allowed
         val multicurrency = tx.operations.any { o: Operation -> o.rate != null }
-        val balance = tx.operations.map { it.amount.multiply(it.rate) }.fold(BigDecimal.ZERO) { obj: BigDecimal, augend: BigDecimal -> obj.add(augend) }
-        if (balance != BigDecimal.ZERO && !multicurrency || !(balance > BigDecimal.ONE.negate() && balance < BigDecimal.ONE)) {
+        val balance = tx.operations.sumOf { it.amount.multiply(it.rate) }
+        if (!balance.isZero() && !multicurrency || !(balance > BigDecimal.ONE.negate() && balance < BigDecimal.ONE)) {
             throw MdgException("TRANSACTION_NOT_BALANCED")
         }
         return tx
@@ -112,12 +115,13 @@ open class TransactionService(
     }
 
     @Transactional
-    open fun create(newTx: Transaction): Transaction {
+    fun create(newTx: Transaction): Transaction {
         rejectNullTags(newTx.tags)
         var tx = newTx
         tx = enrichOperations(tx)
         tx = validateTransaction(tx)
         tx = loadTags(tx)
+        tx.id = null // The server assigns ids, whatever the client sent
         val savedTransaction = transactionRepository.save(tx)
         tx.operations.forEach {
             it.transaction = savedTransaction
@@ -129,7 +133,7 @@ open class TransactionService(
     }
 
     @Transactional
-    open fun list(filter: Map<String, String>, sort: Collection<String>, limit: Int?, pointer: Pair<Long, LocalDateTime>?): ListResult<Transaction> {
+    fun list(filter: Map<String, String>, sort: Collection<String>, limit: Int?, pointer: Pair<Long, LocalDateTime>?): ListResult<Transaction> {
         val ascending = sort.contains("-timestamp")
         limit?.also { validatePageLimit(it) }
         val search = searchService.resolve(filter)
@@ -147,28 +151,24 @@ open class TransactionService(
         }
         val pageLimit = PageRequest.of(0, limit, sorting)
         val page = transactionRepository.findAll(spec, pageLimit)
-        var left = page.totalElements - limit
-        if (left < 0) {
-            left = 0 // Clamp value in case last page is shorter than limit
-        }
+        val left = (page.totalElements - limit).coerceAtLeast(0L) // Last page may be shorter than limit
         return ListResult(page.content, left)
     }
 
     @Transactional
-    open fun spendingOverPeriod(from: LocalDateTime, to: LocalDateTime, account: Account): BigDecimal {
+    fun spendingOverPeriod(from: LocalDateTime, to: LocalDateTime, account: Account): BigDecimal {
         val spec = TransactionSpecification.filteredTransactions(from, to, account)
         val transactions = transactionRepository.findAll(spec)
         return transactions.flatMap { it.operations }
             .filter { it.account == account }
-            .map(Operation::amount)
-            .fold(BigDecimal.ZERO) { obj: BigDecimal, augend: BigDecimal -> obj.add(augend) }
+            .sumOf { it.amount }
     }
 
     @Transactional
-    open operator fun get(id: Long): Transaction? = transactionRepository.findByIdOrNull(id)
+    operator fun get(id: Long): Transaction? = transactionRepository.findByIdOrNull(id)
 
     @Transactional
-    open fun update(id: Long, newTx: Transaction): Transaction? {
+    fun update(id: Long, newTx: Transaction): Transaction? {
         val tx = transactionRepository.findByIdOrNull(id) ?: return null
         rejectNullTags(newTx.tags)
         tx.ts = newTx.ts
@@ -196,7 +196,7 @@ open class TransactionService(
     }
 
     @Transactional
-    open fun updateTransactionsCurrencyForAccount(account: Account, newCurrency: Currency) {
+    fun updateTransactionsCurrencyForAccount(account: Account, newCurrency: Currency) {
         transactionRepository.streamByAccount(TransactionSpecification.transactionsForAccount(account))
             .forEach { tx: Transaction -> replaceCurrency(tx, account, newCurrency) }
     }
@@ -216,31 +216,25 @@ open class TransactionService(
      * @return Updated transaction.
      */
     @Transactional
-    open fun replaceCurrency(tx: Transaction, account: Account, newCurrency: Currency): Transaction {
+    fun replaceCurrency(tx: Transaction, account: Account, newCurrency: Currency): Transaction {
         val untouchedOps = tx.operations.filter { it.account != account }.toMutableList()
         tx.operations.removeAll(untouchedOps)
         operationRepository.deleteAll(tx.operations)
         val defaultCurrency = untouchedOps
-            .filter { o: Operation -> o.rate == null || o.rate == BigDecimal.ONE }
-            .map { o: Operation -> o.account!!.currency }.firstOrNull() ?: newCurrency
+            .firstOrNull { o: Operation -> o.rate == null || o.rate == BigDecimal.ONE }
+            ?.account?.currency ?: newCurrency
         val rebalanceEverything = untouchedOps
             .none { o: Operation -> o.rate == null || o.rate == BigDecimal.ONE }
         if (rebalanceEverything) {
-            val replaced = untouchedOps.stream().peek { o: Operation ->
-                if (o.account!!.currency!! == newCurrency) {
-                    o.rate = BigDecimal.ONE
-                } else {
-                    val rateToNew = rateService.getPair(tx.ts, o.account!!.currency!!, newCurrency)
-                    o.rate = rateToNew.rate
-                }
-            }.collect(Collectors.toList())
-            tx.operations = replaced
-        } else {
-            tx.operations = untouchedOps
+            untouchedOps.forEach { o: Operation ->
+                val currency = checkNotNull(o.account?.currency) { "Operation account has no currency" }
+                o.rate = if (currency == newCurrency) BigDecimal.ONE else rateService.getPair(tx.ts, currency, newCurrency).rate
+            }
         }
+        tx.operations = untouchedOps
         operationRepository.saveAll(tx.operations)
         val replacementOp = Operation(transaction = tx, account = account, rate = BigDecimal.ZERO, amount = BigDecimal.ZERO)
-        val txSum = untouchedOps.map { it.amount.multiply(it.rate) }.fold(BigDecimal.ZERO) { obj: BigDecimal, augend: BigDecimal? -> obj.add(augend) }.negate()
+        val txSum = untouchedOps.sumOf { it.amount.multiply(it.rate) }.negate()
         if (defaultCurrency.equals(newCurrency)) {
             replacementOp.rate = BigDecimal.ONE
             replacementOp.amount = txSum
@@ -255,7 +249,7 @@ open class TransactionService(
     }
 
     @Transactional
-    open fun delete(id: Long) {
+    fun delete(id: Long) {
         if (!transactionRepository.existsById(id)) {
             throw MdgException("TRANSACTION_NOT_FOUND")
         }
@@ -264,5 +258,5 @@ open class TransactionService(
     }
 
     @Transactional
-    open fun listTags(): Collection<Tag> = tagRepository.findAll(Sort.by("tag").ascending())
+    fun listTags(): Collection<Tag> = tagRepository.findAll(Sort.by("tag").ascending())
 }

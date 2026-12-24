@@ -24,11 +24,11 @@ import java.time.LocalDate
 import java.util.Optional
 
 @ExtendWith(MockitoExtension::class)
-internal class BudgetServiceTest(@Mock private val accountRepository: AccountRepository,
-                                 @Mock private val budgetRepository: BudgetRepository,
-                                 @Mock private val budgetEntryRepository: BudgetEntryRepository,
-                                 @Mock private val transactionService: TransactionService,
-                                 @Mock private val rateService: RateService) {
+internal class BudgetServiceTest(@param:Mock private val accountRepository: AccountRepository,
+                                 @param:Mock private val budgetRepository: BudgetRepository,
+                                 @param:Mock private val budgetEntryRepository: BudgetEntryRepository,
+                                 @param:Mock private val transactionService: TransactionService,
+                                 @param:Mock private val rateService: RateService) {
 
     private val budgetService = BudgetService(accountRepository, budgetRepository, budgetEntryRepository, transactionService, rateService)
 

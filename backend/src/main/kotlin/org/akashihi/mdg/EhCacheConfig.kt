@@ -5,4 +5,4 @@ import org.springframework.context.annotation.Configuration
 
 @Configuration
 @EnableCaching
-open class EhCacheConfig
+class EhCacheConfig

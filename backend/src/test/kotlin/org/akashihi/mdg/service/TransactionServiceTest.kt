@@ -33,12 +33,12 @@ import java.util.Optional
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @ExtendWith(MockitoExtension::class)
-internal class TransactionServiceTest(@Mock private val accountRepository: AccountRepository,
-                                      @Mock private val transactionRepository: TransactionRepository,
-                                      @Mock private val tagRepository: TagRepository,
-                                      @Mock private val operationRepository: OperationRepository,
-                                      @Mock private val searchService: SearchService,
-                                      @Mock private val rateService: RateService) {
+internal class TransactionServiceTest(@param:Mock private val accountRepository: AccountRepository,
+                                      @param:Mock private val transactionRepository: TransactionRepository,
+                                      @param:Mock private val tagRepository: TagRepository,
+                                      @param:Mock private val operationRepository: OperationRepository,
+                                      @param:Mock private val searchService: SearchService,
+                                      @param:Mock private val rateService: RateService) {
 
     private val transactionService: TransactionService = TransactionService(accountRepository, transactionRepository, tagRepository, operationRepository, searchService, rateService)
 
@@ -175,6 +175,54 @@ internal class TransactionServiceTest(@Mock private val accountRepository: Accou
         Operation(rate = BigDecimal.ONE, amount = BigDecimal("10"), account_id = accountId),
         Operation(rate = BigDecimal.ONE, amount = BigDecimal("-10"), account_id = accountId)
     )
+
+    // BigDecimal equality also compares the scale, so 0.00 is not equal to 0 and 1.00 is not equal to 1
+    @Test
+    fun operationsWithScaledZeroAmountAreDropped() {
+        val operations = mutableListOf(
+            Operation(rate = BigDecimal.ONE, amount = BigDecimal("0.00"), account_id = 11L),
+            Operation(rate = BigDecimal.ONE, amount = BigDecimal("0.0"), account_id = 11L)
+        )
+        val tx = Transaction(ts = LocalDateTime.now(), tags = mutableSetOf(), operations = operations)
+
+        val e = Assertions.assertThrows(MdgException::class.java) { transactionService.create(tx) }
+        Assertions.assertEquals("TRANSACTION_EMPTY", e.code)
+    }
+
+    @Test
+    fun scaledZeroRateIsRejected() {
+        Mockito.`when`(accountRepository.findById(11L)).thenReturn(Optional.of(makeAccount(840L)))
+        val operations = balancedOperations(11L)
+        operations.add(Operation(rate = BigDecimal("0.00"), amount = BigDecimal("5"), account_id = 11L))
+        val tx = Transaction(ts = LocalDateTime.now(), tags = mutableSetOf(), operations = operations)
+
+        val e = Assertions.assertThrows(MdgException::class.java) { transactionService.create(tx) }
+        Assertions.assertEquals("TRANSACTION_ZERO_RATE", e.code)
+    }
+
+    @Test
+    fun scaledOneIsTheDefaultRate() {
+        Mockito.`when`(accountRepository.findById(11L)).thenReturn(Optional.of(makeAccount(840L)))
+        Mockito.`when`(transactionRepository.save(any<Transaction>())).thenAnswer { (it.arguments[0] as Transaction).apply { id = 42L } }
+        val operations = balancedOperations(11L).onEach { it.rate = BigDecimal("1.00") }
+        val tx = Transaction(ts = LocalDateTime.now(), tags = mutableSetOf(), operations = operations)
+
+        Assertions.assertEquals(2, transactionService.create(tx).operations.size)
+    }
+
+    @Test
+    fun scaledOneIsAmbiguousForSeveralCurrencies() {
+        Mockito.`when`(accountRepository.findById(11L)).thenReturn(Optional.of(makeAccount(840L)))
+        Mockito.`when`(accountRepository.findById(12L)).thenReturn(Optional.of(makeAccount(978L)))
+        val operations = mutableListOf(
+            Operation(rate = BigDecimal.ONE, amount = BigDecimal("10"), account_id = 11L),
+            Operation(rate = BigDecimal("1.00"), amount = BigDecimal("-10"), account_id = 12L)
+        )
+        val tx = Transaction(ts = LocalDateTime.now(), tags = mutableSetOf(), operations = operations)
+
+        val e = Assertions.assertThrows(MdgException::class.java) { transactionService.create(tx) }
+        Assertions.assertEquals("TRANSACTION_AMBIGUOUS_RATE", e.code)
+    }
 
     @Test
     fun listReturnsEmptyPageWithoutQueryWhenSearchMatchesNothing() {

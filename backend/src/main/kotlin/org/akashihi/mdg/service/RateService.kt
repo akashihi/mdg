@@ -1,6 +1,7 @@
 package org.akashihi.mdg.service
 
 import com.jayway.jsonpath.JsonPath
+import jakarta.transaction.Transactional
 import org.akashihi.mdg.api.v1.MdgException
 import org.akashihi.mdg.dao.RateRepository
 import org.akashihi.mdg.entity.Currency
@@ -11,32 +12,33 @@ import org.springframework.data.domain.Sort
 import org.springframework.http.HttpStatus
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Service
-import org.springframework.web.reactive.function.client.WebClient
-import org.springframework.web.reactive.function.client.WebClientResponseException
+import org.springframework.web.client.HttpClientErrorException
+import org.springframework.web.client.RestClient
 import org.springframework.web.util.UriTemplate
 import java.math.BigDecimal
 import java.time.LocalDateTime
 import java.util.*
 import java.util.concurrent.TimeUnit
-import javax.transaction.Transactional
+
+private val log = LoggerFactory.getLogger(RateService::class.java)
 
 @Service
-open class RateService(private val currencyService: CurrencyService, private val rateRepository: RateRepository, private val settingService: SettingService) {
-    open fun listForTs(dt: LocalDateTime): Collection<Rate> = rateRepository.findByBeginningLessThanEqualAndEndGreaterThanOrderByFromAscToAsc(dt, dt)
+class RateService(private val currencyService: CurrencyService, private val rateRepository: RateRepository, private val settingService: SettingService, private val restClient: RestClient) {
+    fun listForTs(dt: LocalDateTime): Collection<Rate> = rateRepository.findByBeginningLessThanEqualAndEndGreaterThanOrderByFromAscToAsc(dt, dt)
 
     private fun findPair(dt: LocalDateTime, from: Long, to: Long): Rate = rateRepository.findByBeginningLessThanEqualAndEndGreaterThanAndFromEqualsAndToEquals(dt, dt, from, to) ?: Rate(dt, dt, from, to, BigDecimal.ONE, -1L)
 
-    open fun getPair(dt: LocalDateTime, from: Long, to: Long): Rate {
+    fun getPair(dt: LocalDateTime, from: Long, to: Long): Rate {
         currencyService[from] ?: throw MdgException("CURRENCY_NOT_FOUND")
         currencyService[to] ?: throw MdgException("CURRENCY_NOT_FOUND")
         return findPair(dt, from, to)
     }
 
-    open fun getPair(dt: LocalDateTime, from: Currency, to: Currency): Rate = this.findPair(dt, from.id ?: -1, to.id ?: -1)
+    fun getPair(dt: LocalDateTime, from: Currency, to: Currency): Rate = this.findPair(dt, from.id ?: -1, to.id ?: -1)
 
-    open fun getCurrentRateForPair(from: Currency, to: Currency): Rate = this.findPair(LocalDateTime.now(), from.id ?: -1, to.id ?: -1)
+    fun getCurrentRateForPair(from: Currency, to: Currency): Rate = this.findPair(LocalDateTime.now(), from.id ?: -1, to.id ?: -1)
 
-    open fun toCurrentDefaultCurrency(from: Currency, amount: BigDecimal): BigDecimal {
+    fun toCurrentDefaultCurrency(from: Currency, amount: BigDecimal): BigDecimal {
         val primaryCurrency = settingService.currentCurrencyPrimary() ?: return amount
         if (primaryCurrency == from) {
             return amount
@@ -45,7 +47,7 @@ open class RateService(private val currencyService: CurrencyService, private val
         return amount.multiply(currentRate.rate)
     }
 
-    open fun lastUpdate(): LocalDateTime {
+    fun lastUpdate(): LocalDateTime {
         return rateRepository.findAll(PageRequest.of(0, 1, Sort.by(Sort.Direction.DESC, "beginning")))
             .filterNotNull()
             .map { it.beginning }
@@ -54,7 +56,7 @@ open class RateService(private val currencyService: CurrencyService, private val
 
     @Scheduled(fixedRate = 12, timeUnit = TimeUnit.HOURS)
     @Transactional
-    open fun updateRates() {
+    fun updateRates() {
         val currencies = currencyService.listActive()
         currencies.flatMap {
             currencies
@@ -68,15 +70,14 @@ open class RateService(private val currencyService: CurrencyService, private val
         val symbols = "${from}$to=X"
         val uriTemplate = UriTemplate(YF_URL)
         val uri = uriTemplate.expand(symbols)
-        val client = WebClient.create()
         return try {
-            val response = client.get().uri(uri).retrieve().toEntity(String::class.java).block()
-            if (response != null && response.statusCode == HttpStatus.OK) {
+            val response = restClient.get().uri(uri).retrieve().toEntity(String::class.java)
+            if (response.statusCode == HttpStatus.OK) {
                 val rateValue = JsonPath.parse(response.body).read<Double>("$.spark.result[0].response[0].meta.regularMarketPrice")
                 return rateValue?.let { BigDecimal.valueOf(it) }
             }
             null
-        } catch (ignored: WebClientResponseException.NotFound) {
+        } catch (ignored: HttpClientErrorException.NotFound) {
             log.info("No direct rate for {}/{}", from, to)
             null
         }
@@ -132,9 +133,6 @@ open class RateService(private val currencyService: CurrencyService, private val
     }
 
     companion object {
-        @Suppress("JAVA_CLASS_ON_COMPANION")
-        @JvmStatic
-        private val log = LoggerFactory.getLogger(javaClass.enclosingClass)
         private const val YF_URL = "https://query1.finance.yahoo.com/v7/finance/spark?range=1d&interval=60m&indicators=close&includeTimestamps=true&includePrePost=false&corsDomain=finance.yahoo.com&.tsrc=finance&symbols={symbols}"
     }
 }

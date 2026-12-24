@@ -1,5 +1,6 @@
 package org.akashihi.mdg.service
 
+import jakarta.transaction.Transactional
 import org.akashihi.mdg.api.v1.MdgException
 import org.akashihi.mdg.dao.CurrencyRepository
 import org.akashihi.mdg.dao.SettingRepository
@@ -12,17 +13,16 @@ import org.springframework.data.domain.Sort
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import java.util.*
-import javax.transaction.Transactional
 
 @Service
-open class SettingService(@Autowired private val currencyRepository: CurrencyRepository, @Autowired private val settingRepository: SettingRepository) {
-    open fun list(): Collection<Setting> = settingRepository.findAll(Sort.by("id")).filterNotNull()
+class SettingService(@Autowired private val currencyRepository: CurrencyRepository, @Autowired private val settingRepository: SettingRepository) {
+    fun list(): Collection<Setting> = settingRepository.findAll(Sort.by("id")).filterNotNull()
 
     @Cacheable(value = ["settingsCache"], key = "#result.id", condition = "#result != null")
-    open operator fun get(name: String): Setting? = settingRepository.findByIdOrNull(name)
+    operator fun get(name: String): Setting? = settingRepository.findByIdOrNull(name)
 
     @CacheEvict(value = ["settingsCache"], key = "#result.id")
-    open fun updateUiTransactionCloseDialog(newValue: String): Setting {
+    fun updateUiTransactionCloseDialog(newValue: String): Setting {
         if (!"true".equals(newValue, ignoreCase = true) && !"false".equals(newValue, ignoreCase = true)) {
             throw MdgException("SETTING_DATA_INVALID")
         }
@@ -33,7 +33,7 @@ open class SettingService(@Autowired private val currencyRepository: CurrencyRep
     }
 
     @CacheEvict(value = ["settingsCache"], key = "#result.id")
-    open fun updateCurrencyPrimary(newValue: String): Setting {
+    fun updateCurrencyPrimary(newValue: String): Setting {
         val exists = newValue.toLongOrNull()?.let { currencyRepository.existsById(it) }
         if (exists != true) {
             throw MdgException("SETTING_DATA_INVALID")
@@ -45,7 +45,7 @@ open class SettingService(@Autowired private val currencyRepository: CurrencyRep
     }
 
     @CacheEvict(value = ["settingsCache"], key = "#result.id")
-    open fun updateUiLanguage(newValue: String): Setting {
+    fun updateUiLanguage(newValue: String): Setting {
         val setting = settingRepository.findByIdOrNull("ui.language") ?: throw MdgException("SETTING_NOT_FOUND")
         setting.value = newValue
         settingRepository.save(setting)
@@ -53,7 +53,7 @@ open class SettingService(@Autowired private val currencyRepository: CurrencyRep
     }
 
     @CacheEvict(value = ["settingsCache"], key = "#result.id")
-    open fun updateOverviewPanelWidgets(newValue: String): Setting {
+    fun updateOverviewPanelWidgets(newValue: String): Setting {
         val setting = settingRepository.findByIdOrNull("ui.overviewpanel.widgets") ?: throw MdgException("SETTING_NOT_FOUND")
         setting.value = newValue
         settingRepository.save(setting)
@@ -62,7 +62,7 @@ open class SettingService(@Autowired private val currencyRepository: CurrencyRep
 
     @Cacheable(value = ["settingsCache"], key = "#result.id", condition = "#result != null")
     @Transactional
-    open fun currentCurrencyPrimary(): Currency? {
+    fun currentCurrencyPrimary(): Currency? {
         return this["currency.primary"]?.let { it.value.toLongOrNull() }?.let { currencyRepository.findByIdOrNull(it) }
     }
 }

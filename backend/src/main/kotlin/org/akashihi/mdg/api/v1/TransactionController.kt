@@ -1,7 +1,6 @@
 package org.akashihi.mdg.api.v1
 
 import com.fasterxml.jackson.annotation.JsonInclude
-import com.fasterxml.jackson.databind.ObjectMapper
 import org.akashihi.mdg.api.util.CursorHelper
 import org.akashihi.mdg.api.util.FilterConverter.buildFilter
 import org.akashihi.mdg.api.v1.filtering.Embedding.embedOperationObjects
@@ -19,25 +18,25 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
+import tools.jackson.databind.ObjectMapper
 import java.math.BigDecimal
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
-import java.util.*
 
 data class TransactionCursor(
-    @field:JsonInclude(JsonInclude.Include.NON_NULL) val filter: Map<String, String>?,
-    @field:JsonInclude(JsonInclude.Include.NON_NULL) val sort: Collection<String>?,
-    @field:JsonInclude(JsonInclude.Include.NON_NULL) val embed: Collection<String>?,
-    @field:JsonInclude(JsonInclude.Include.NON_NULL) val limit: Int?,
-    @field:JsonInclude(JsonInclude.Include.NON_NULL) val pointer: Long?,
-    @field:JsonInclude(JsonInclude.Include.NON_NULL) val pointerTs: String? = null
+    @JsonInclude(JsonInclude.Include.NON_NULL) val filter: Map<String, String>?,
+    @JsonInclude(JsonInclude.Include.NON_NULL) val sort: Collection<String>?,
+    @JsonInclude(JsonInclude.Include.NON_NULL) val embed: Collection<String>?,
+    @JsonInclude(JsonInclude.Include.NON_NULL) val limit: Int?,
+    @JsonInclude(JsonInclude.Include.NON_NULL) val pointer: Long?,
+    @JsonInclude(JsonInclude.Include.NON_NULL) val pointerTs: String? = null
 )
 
 data class Transactions(val transactions: Collection<Transaction>, val self: String, val first: String, val next: String, val left: Long)
 
 @RestController
-open class TransactionController(private val objectMapper: ObjectMapper, private val transactionService: TransactionService, private val cursorHelper: CursorHelper) {
+class TransactionController(private val objectMapper: ObjectMapper, private val transactionService: TransactionService, private val cursorHelper: CursorHelper) {
     private fun buildCursor(query: String?, sort: Collection<String>?, embed: Collection<String>?, limit: Int?, pointer: Long?): TransactionCursor {
         val filter = buildFilter(query, objectMapper)
         return TransactionCursor(filter, sort, embed, limit, pointer)
@@ -79,14 +78,16 @@ open class TransactionController(private val objectMapper: ObjectMapper, private
     ): Transactions {
         val limit = pageLimitOf(limits) // A cursor makes the parameter ignored, but not acceptable
         val txCursor = cursor?.let { cursorHelper.cursorFromString(it, TransactionCursor::class.java) } ?: buildCursor(query, sort, embed, limit, null)
-        val listResult = transactionService.list(txCursor.filter ?: Collections.emptyMap(), txCursor.sort ?: Collections.emptyList(), txCursor.limit, cursorPointer(txCursor))
+        val listResult = transactionService.list(txCursor.filter ?: emptyMap(), txCursor.sort ?: emptyList(), txCursor.limit, cursorPointer(txCursor))
         val transactions = listResult.items
         val left = listResult.left
         val operationEmbedded = embedOperationObjects(txCursor.embed)
         transactions.forEach {
             it.operations = it.operations.map { o: Operation ->
-                o.account!!.balance = BigDecimal.ZERO
-                o.account!!.primaryBalance = BigDecimal.ZERO
+                o.account?.apply {
+                    balance = BigDecimal.ZERO
+                    primaryBalance = BigDecimal.ZERO
+                }
                 operationEmbedded(o)
             }.toMutableList()
         }
