@@ -13,6 +13,7 @@ import {
     TransactionDialogClose,
     TransactionEdit,
     TransactionSave,
+    TransactionSaving,
     TransactionShortListLoad,
     TransactionShortListStore,
 } from '../reducers/TransactionReducer';
@@ -47,17 +48,33 @@ export function closeTransactionDialog() {
     return TransactionDialogClose();
 }
 
-export function updateTransaction(tx: Transaction) {
+async function saveTransaction(tx: Transaction, dispatch) {
+    dispatch(TransactionSaving(true));
+    try {
+        return await API.saveTransaction(tx);
+    } finally {
+        dispatch(TransactionSaving(false));
+    }
+}
+
+// The dialog keeps its content until the transaction is stored, so nothing is lost when saving fails
+export function updateTransaction(tx: Transaction, closeDialog: boolean) {
     return wrap(async (dispatch, getState: GetStateFunc) => {
-        const result = await API.saveTransaction(tx);
+        const result = await saveTransaction(tx, dispatch);
         if (result.ok) {
+            if (closeDialog) {
+                dispatch(closeTransactionDialog());
+            } else if (getState().transaction.transactionDialogVisible) {
+                dispatch(createTransaction());
+            }
             await dispatch(loadAccountList());
             await dispatch(loadTotalsReport());
             await dispatch(loadCurrentBudget());
             await dispatch(loadLastTransactions());
             await dispatch(loadSelectedBudget(selectSelectedBudgetId(getState())));
             dispatch(TransactionSave(tx));
-            await dispatch(createTransaction());
+        } else {
+            dispatch(NotifyError(result.val));
         }
     });
 }

@@ -11,6 +11,7 @@ import { AccountTreeNode } from '../api/models/Account';
 export interface TransactionEditorState {
     transaction: EditedTransaction;
     visible: boolean;
+    saving: boolean;
     closeOnExit: boolean;
     tags: string[];
     accountCurrencies: Record<number, number>;
@@ -24,6 +25,7 @@ const mapStateToProps = (state: RootState): TransactionEditorState => {
     return {
         transaction: state.transaction.editedTransaction,
         visible: state.transaction.transactionDialogVisible,
+        saving: state.transaction.saving,
         closeOnExit: selectCloseOnExit(state),
         tags: state.tag.tags,
         accountCurrencies: selectAccountCurrencies(state),

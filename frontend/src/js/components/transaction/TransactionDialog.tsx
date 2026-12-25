@@ -269,7 +269,6 @@ export function TransactionDialog(props: TransactionDialogProps) {
     const [tx, setTx] = useState(props.transaction);
     const [activeTab, setActiveTab] = useState('simple');
     const [transactionValidity, setTransactionValidity] = useState<string | null>(null);
-    const [loading, setLoading] = useState<boolean>(false);
 
     const validationErrorStyle = {
         position: 'relative',
@@ -281,7 +280,6 @@ export function TransactionDialog(props: TransactionDialogProps) {
     } as React.CSSProperties;
 
     useEffect(() => {
-        setLoading(false);
         setTx(props.transaction);
 
         if (validForSimpleEditing(props.transaction)) {
@@ -289,7 +287,14 @@ export function TransactionDialog(props: TransactionDialogProps) {
         } else {
             setActiveTab('multi');
         }
-    }, [props]);
+    }, [props.transaction]);
+
+    useEffect(() => {
+        // Accounts may arrive after the dialog was opened, and only then their currencies are known
+        if (!validForSimpleEditing(tx)) {
+            setActiveTab('multi');
+        }
+    }, [props.accountCurrencies]);
 
     useEffect(() => {
         setAutoClose(props.closeOnExit);
@@ -375,7 +380,6 @@ export function TransactionDialog(props: TransactionDialogProps) {
     };
 
     const save = () => {
-        setLoading(true);
         const txToSave = {
             ...tx,
             operations: tx.editedOperations.map((edited, index) => {
@@ -388,10 +392,7 @@ export function TransactionDialog(props: TransactionDialogProps) {
             }),
         };
         setTx(txToSave);
-        props.updateTransaction(txToSave);
-        if (autoClose) {
-            props.closeTransactionDialog();
-        }
+        props.updateTransaction(txToSave, autoClose);
     };
 
     const validForSimpleEditing = (transaction: EditedTransaction): boolean => {
@@ -436,7 +437,7 @@ export function TransactionDialog(props: TransactionDialogProps) {
             maxWidth={'md'}
             fullWidth={true}
             onClose={props.closeTransactionDialog}>
-            <Backdrop open={loading}>
+            <Backdrop open={props.saving}>
                 <CircularProgress color="inherit" />
             </Backdrop>
             <DialogContent>

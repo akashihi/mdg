@@ -13,7 +13,7 @@ export const categoryDefinition = {
     optionalProperties: {
         id: { type: 'uint32' },
         parent_id: { type: 'uint32' },
-        children: { elements: { ref: 'category' } },
+        children: { elements: { ref: 'category' }, nullable: true },
     },
 };
 const categorySchema: JTDSchemaType<Model.Category, { category: Model.Category }> = {

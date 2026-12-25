@@ -174,17 +174,27 @@ jobs:
 
   web-ui-test:
     runs-on: ubuntu-latest
+    services: *stack-services
     steps:
       - uses: actions/checkout@v3
       - uses: actions/setup-node@v3
         with:
           node-version-file: frontend/.tool-versions
+      - *setup-jdk
+      - *start-backend
       - name: Install dependencies
         working-directory: ./frontend
         run: npm ci
-      - name: Unit tests
+      - name: Unit, API and component tests
         working-directory: ./frontend
         run: npm test
+      - name: Dump docker logs on failure
+        if: failure()
+        uses: jwalton/gh-docker-logs@v1
+      - name: Stop MDG service
+        if: always()
+        working-directory: ./backend
+        run: mvn spring-boot:stop
 
   web-ui-build:
     runs-on: ubuntu-latest

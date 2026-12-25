@@ -8,6 +8,7 @@
         "lint": "node node_modules/eslint/bin/eslint.js --ext .ts,.tsx src/js tests",
         "build": "cross-env NODE_ENV=production webpack --mode production --config webpack.config.js",
         "test": "node node_modules/vitest/vitest.mjs run",
+        "test:unit": "node node_modules/vitest/vitest.mjs run --project node --project dom",
         "format:check": "node node_modules/prettier/bin-prettier.js --check src/ tests/",
         "typecheck": "node node_modules/typescript/bin/tsc --noEmit -p ."
     },
@@ -33,6 +34,7 @@
         "html-webpack-plugin": "^5.5.0",
         "jsdom": "^31.3.0",
         "msw": "^2.15.0",
+        "pg": "^8.23.1",
         "prettier": "^2.7.1",
         "style-loader": "^3.3.1",
         "ts-loader": "^9.3.0",
