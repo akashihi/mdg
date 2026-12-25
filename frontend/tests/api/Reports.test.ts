@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { Result } from 'ts-results';
@@ -41,7 +41,7 @@ const params: ReportParams = {
     primaryCurrencyName: 'EUR',
 };
 
-let fetchSpy: ReturnType<typeof jest.spyOn>;
+let fetchSpy: ReturnType<typeof vi.spyOn>;
 
 function respondWith(body: string | null, status = 200, headers: Record<string, string> = {}): void {
     fetchSpy.mockImplementation(async () => new Response(body, { status, headers }));
@@ -62,7 +62,7 @@ function expectErr<T, E>(result: Result<T, E>): E {
 }
 
 beforeEach(() => {
-    fetchSpy = jest.spyOn(globalThis, 'fetch');
+    fetchSpy = vi.spyOn(globalThis, 'fetch');
     resetEvaluationCache();
 });
 
