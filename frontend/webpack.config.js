@@ -1,6 +1,5 @@
 const path = require('path');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
-const TerserPlugin = require('terser-webpack-plugin');
 const CopyWebpackPlugin = require('copy-webpack-plugin');
 const WebpackFilesArchivePlugin = require('webpack-files-archive-plugin');
 const { merge } = require('webpack-merge');
@@ -73,7 +72,6 @@ const production = {
     ],
     optimization: {
         minimize: true,
-        minimizer: [new TerserPlugin()],
     },
 };
 let config;

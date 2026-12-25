@@ -84,7 +84,7 @@ describe('Budget page', () => {
         renderApp('/budget');
         await screen.findByText(currentTitle);
         await choose(selects()[0], '2031-01-01 - 2031-01-31');
-        await userEvent.click(button('Select budget'));
+        await userEvent.click(screen.getByText('Select budget'));
         expect(await screen.findByText('Budget for: 2031-01-01 - 2031-01-31')).toBeInTheDocument();
     });
 
