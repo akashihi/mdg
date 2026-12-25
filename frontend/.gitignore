@@ -103,3 +103,7 @@ jspm_packages
 
 # Yarn Integrity file
 .yarn-integrity
+
+# Playwright
+test-results
+playwright-report

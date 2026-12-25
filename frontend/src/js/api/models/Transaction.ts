@@ -22,7 +22,7 @@ export interface EditedOperation extends Operation {
 
 export interface Transaction {
     readonly id: number;
-    comment?: string;
+    comment?: string | null;
     tags?: string[];
     timestamp: string;
     readonly operations: Operation[];

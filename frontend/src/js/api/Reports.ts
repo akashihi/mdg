@@ -188,7 +188,7 @@ export async function loadAssetReport(
     type: string,
     params: ReportParams
 ): Promise<Result<Model.Report, Model.Problem>> {
-    const url = `/api/reports/${type}/${reportDatesToParams(params)}`;
+    const url = `/api/reports/${type}${reportDatesToParams(params)}`;
     const response = await fetch(url);
     const parsed = await parseResponse(response, reportParse);
     return parsed.andThen(report => formatDates(report.dates).map(dates => ({ dates: dates, series: report.series })));
@@ -198,7 +198,7 @@ export async function loadEventsReport(
     type: string,
     params: ReportParams
 ): Promise<Result<Model.PieData, Model.Problem>> {
-    const url = `/api/reports/${type}/accounts/${reportDatesToParams(params)}`;
+    const url = `/api/reports/${type}/accounts${reportDatesToParams(params)}`;
     const response = await fetch(url);
     const parsed = await parseResponse(response, hierarchicalReportParse);
     return parsed.andThen(report => formatDates(report.dates).map(dates => ({ dates: dates, data: report.series })));
@@ -207,7 +207,7 @@ export async function loadEventsReport(
 export async function loadBudgetReport(
     params: ReportParams
 ): Promise<Result<Model.BudgetExecutionReport, Model.Problem>> {
-    const url = `/api/reports/budget/execution/${reportDatesToParams(params)}`;
+    const url = `/api/reports/budget/execution${reportDatesToParams(params)}`;
     const response = await fetch(url);
     const parsed = await parseResponse(response, budgetExecutionReportParse);
     return parsed.andThen(report => formatDates(report.dates).map(dates => ({ ...report, dates: dates })));

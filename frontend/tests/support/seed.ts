@@ -29,9 +29,8 @@ export function template(name: string, ids: Record<string, number> = {}): object
     });
 }
 
-// The UI always sends both flags, while the income and expense templates leave them out
 export const createAccount = (name: string, changes: object = {}): Promise<Account> =>
-    api('POST', '/accounts', { favorite: false, operational: false, ...template(name), ...changes });
+    api('POST', '/accounts', { ...template(name), ...changes });
 
 export const createCategory = (changes: object = {}): Promise<Category> =>
     api('POST', '/categories', { ...template('Category:Basic:V1'), ...changes });

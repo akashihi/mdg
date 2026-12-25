@@ -457,7 +457,7 @@ export function TransactionDialog(props: TransactionDialogProps) {
                             fullWidth={true}
                             multiline={true}
                             rows={4}
-                            value={tx.comment}
+                            value={tx.comment ?? ''}
                             variant="outlined"
                             onChange={ev =>
                                 setTx(

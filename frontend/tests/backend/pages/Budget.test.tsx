@@ -98,8 +98,7 @@ describe('Budget page', () => {
         expect(await budgetIds()).toEqual([20310101]);
     });
 
-    // BUG: a stray closing bracket in the template, "Rent (€))"
-    it.fails('names an entry after its account and currency', async () => {
+    it('names an entry after its account and currency', async () => {
         await createCurrentBudget();
         renderApp('/budget');
         expect((await screen.findByText(/^Rent/)).textContent).toMatch(/^Rent\s\(€\)$/);

@@ -103,8 +103,8 @@ describe('Accounts API', () => {
         expect(await names()).toContain('Wallet');
     });
 
-    // BUG: the flags are optional in the API, which answers null for them, and the whole list is then rejected
-    it.fails('lists accounts created without the favorite and operational flags', async () => {
+    // The flags are optional in the API, which answers null for them
+    it('lists accounts created without the favorite and operational flags', async () => {
         await api('POST', '/accounts', { account_type: 'EXPENSE', currency_id: 978, name: 'Food' });
         expect(await names()).toContain('Food');
     });

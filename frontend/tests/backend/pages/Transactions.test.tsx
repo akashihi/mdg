@@ -117,11 +117,25 @@ describe('Transactions page', () => {
         expect(screen.queryByText('Paycheck', { selector: 'td' })).not.toBeInTheDocument();
     });
 
-    // BUG: "left && left > 0 && ..." renders the number itself when it is 0
-    it.fails('shows nothing below the table when there are no further pages', async () => {
+    it('shows nothing below the table when there are no further pages', async () => {
         renderApp('/transactions');
         await screen.findByRole('cell', { name: 'Flat' });
         expect(screen.queryByText('0', { selector: '.MuiGrid-item' })).not.toBeInTheDocument();
+    });
+});
+
+describe('A transaction without a comment', () => {
+    it('is listed and can get one', async () => {
+        const { addTransaction } = await createHousehold();
+        const { id } = await addTransaction('Transaction:Rent:V1', { comment: undefined, timestamp: daysAgo(1) });
+        renderApp('/transactions');
+        await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+        const dialog = await screen.findByRole('dialog');
+        const comment = within(dialog).getByRole('textbox', { name: 'Comment on transaction' });
+        expect(comment).toHaveValue('');
+        await userEvent.type(comment, 'Flat');
+        await userEvent.click(button('Save', dialog));
+        await waitFor(async () => expect((await api('GET', `/transactions/${id}`)).comment).toBe('Flat'));
     });
 });
 

@@ -7,14 +7,14 @@ export interface Account {
     readonly account_type: AccountType;
     readonly currency_id: number;
     readonly currency?: Currency;
-    readonly category_id?: number;
+    readonly category_id?: number | null;
     readonly category?: Category;
     readonly name: string;
     readonly balance: number;
     readonly primary_balance: number;
-    readonly hidden?: boolean;
-    readonly operational: boolean;
-    readonly favorite: boolean;
+    readonly hidden?: boolean | null;
+    readonly operational?: boolean | null;
+    readonly favorite?: boolean | null;
 }
 
 export interface AccountTreeNode {

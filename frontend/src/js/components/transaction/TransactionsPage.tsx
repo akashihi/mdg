@@ -280,7 +280,7 @@ export function TransactionsPage(props: TransactionViewerProps) {
                     </TableBody>
                 </Table>
             </TableContainer>
-            {left && left > 0 && (
+            {left !== undefined && left > 0 && (
                 <Link sx={{ justifyContent: 'center', display: 'flex' }} onClick={loadNextPage}>
                     Load next {limit < left ? limit : left} from remaining {left}
                 </Link>

@@ -42,8 +42,7 @@ describe('CurrencyReducer', () => {
         expect(state.currencies).toEqual([euro, { ...pound, active: true }]);
     });
 
-    // BUG: findIndex() answers -1, not undefined, for a missing currency, so the reducer throws
-    it.fails('ignores a currency that is not in the list', () => {
+    it('ignores a currency that is not in the list', () => {
         expect(CurrencyReducer(loaded, CurrencyStatusUpdate({ ...pound, id: 1 })).currencies).toEqual([euro, pound]);
     });
 });

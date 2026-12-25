@@ -215,7 +215,7 @@ describe('report payload shapes', () => {
         respondWith(fixture('income-accounts.json'));
         await loadEventsReport('income', params);
         expect(fetchSpy.mock.calls[1][0]).toBe(
-            '/api/reports/income/accounts/?startDate=2017-02-01&endDate=2017-02-28&granularity=7'
+            '/api/reports/income/accounts?startDate=2017-02-01&endDate=2017-02-28&granularity=7'
         );
     });
 });

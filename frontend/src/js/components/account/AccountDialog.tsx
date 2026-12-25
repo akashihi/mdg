@@ -62,9 +62,9 @@ function AccountDialog(props: AccountDialogProps) {
         name: props.account.name,
         currency_id: props.account.currency_id,
         category_id: props.account.category_id ? props.account.category_id : -1,
-        favorite: props.account.favorite,
-        operational: props.account.operational,
-        hidden: props.account.hidden,
+        favorite: props.account.favorite ?? false,
+        operational: props.account.operational ?? false,
+        hidden: props.account.hidden ?? false,
     };
 
     const validationSchema = Yup.object().shape({

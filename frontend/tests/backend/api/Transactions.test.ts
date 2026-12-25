@@ -109,9 +109,14 @@ describe('Transactions API', () => {
         expect((await deleteTransaction(id)).some).toBe(false);
     });
 
-    // BUG: the comment is optional in the API, which answers null for it, and the whole list is then rejected
-    it.fails('lists transactions created without a comment', async () => {
-        await household.addTransaction('Transaction:Rent:V1', { comment: undefined });
+    // Both are optional in the API, which answers null for them
+    it('lists transactions created without a comment and rates', async () => {
+        const { wallet, rent } = household;
+        const operations = [
+            { account_id: wallet.id, amount: -10 },
+            { account_id: rent.id, amount: 10 },
+        ];
+        await household.addTransaction('Transaction:Rent:V1', { comment: undefined, operations });
         expect(await comments({})).toHaveLength(1);
     });
 });

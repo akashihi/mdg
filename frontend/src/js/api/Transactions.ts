@@ -16,7 +16,7 @@ const operationDefinition = {
         amount: { type: 'float32' },
     },
     optionalProperties: {
-        rate: { type: 'float32' },
+        rate: { type: 'float32', nullable: true },
         account: { ref: 'account' },
     },
 };
@@ -28,7 +28,7 @@ const transactionDefinition = {
         operations: { elements: { ref: 'operation' } },
     },
     optionalProperties: {
-        comment: { type: 'string' },
+        comment: { type: 'string', nullable: true },
         tags: { elements: { type: 'string' } },
     },
 };
