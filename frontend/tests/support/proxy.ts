@@ -1,4 +1,5 @@
-import { bypass, http } from 'msw';
+import { http } from 'msw/http';
+import { bypass } from 'msw/utils/bypass';
 import { BACKEND_URL } from './backend';
 
 let pending = 0;

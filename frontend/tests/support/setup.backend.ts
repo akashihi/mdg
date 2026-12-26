@@ -1,5 +1,6 @@
 import { cleanup } from '@testing-library/react';
-import { http, passthrough } from 'msw';
+import { http } from 'msw/http';
+import { passthrough } from 'msw/utils/passthrough';
 import type { Client } from 'pg';
 import { afterAll, afterEach, beforeAll, beforeEach } from 'vitest';
 import { applyPreferences, BACKEND_URL, connectDatabase, resetDatabase, TEST_PREFERENCES } from './backend';
@@ -15,7 +16,7 @@ const useRealBackend = () =>
     );
 
 beforeAll(async () => {
-    server.listen({ onUnhandledRequest: 'error' });
+    server.listen({ onUnhandledFrame: 'error' });
     database = await connectDatabase();
 });
 

@@ -1,16 +1,18 @@
 {
     "compilerOptions": {
         "outDir": "./dist/",
+        "rootDir": "./src",
         "sourceMap": true,
+        "strict": false,
         "noImplicitAny": false,
         "module": "es2022",
-        "target": "es5",
-        "lib": ["dom", "dom.iterable", "es2020"],
+        "target": "es2022",
+        "lib": ["dom", "dom.iterable", "es2022"],
         "jsx": "react",
         "allowJs": false,
         "strictNullChecks": true,
         "allowSyntheticDefaultImports": true,
-        "moduleResolution": "Node",
+        "moduleResolution": "bundler",
         "skipLibCheck": true,
         "types": []
     },
