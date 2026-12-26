@@ -35,7 +35,7 @@ export function validateTransaction(tx: EditedTransaction): string | null {
         }
         return acc + item.amount;
     }, 0);
-    const easeForMultiCurrency = ops.map(o => o.rate).some((r: number) => r && r != 1);
+    const easeForMultiCurrency = ops.map(o => o.rate).some(r => r && r != 1);
     if (!Number.isNaN(sum)) {
         const fixedSum = sum.toFixed(2);
         if (

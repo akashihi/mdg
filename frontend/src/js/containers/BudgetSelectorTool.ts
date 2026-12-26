@@ -11,8 +11,8 @@ import { connect } from 'react-redux';
 import BudgetSelector from '../components/budget/BudgetSelector';
 
 export interface BudgetSelectorToolProps {
-    apply?(number): void;
-    onChange?(number): void;
+    apply?(id: number): void;
+    onChange?(id: number): void;
 }
 
 export interface BudgetSelectorState {
@@ -20,8 +20,8 @@ export interface BudgetSelectorState {
     nextAvailable: boolean;
     activeBudgetId: number;
     budget?: Model.Budget;
-    apply?(number): void;
-    onChange?(number): void;
+    apply?(id: number): void;
+    onChange?(id: number): void;
 }
 
 const mapStateToProps = (state: RootState, ownProps: BudgetSelectorToolProps): BudgetSelectorState => {

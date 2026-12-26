@@ -79,7 +79,7 @@ export function TransactionsPageFilter(props: TransactionFilterProps) {
                 <DatePicker
                     format="d/M/yyyy"
                     value={periodBeginning.toDate()}
-                    onChange={v => {
+                    onChange={(v: Date | null) => {
                         if (v !== null) {
                             setPeriodBeginning(moment(v));
                         } else {
@@ -95,7 +95,7 @@ export function TransactionsPageFilter(props: TransactionFilterProps) {
                 <DatePicker
                     format="d/M/yyyy"
                     value={periodEnd.toDate()}
-                    onChange={v => {
+                    onChange={(v: Date | null) => {
                         if (v !== null) {
                             setPeriodEnd(moment(v));
                         } else {

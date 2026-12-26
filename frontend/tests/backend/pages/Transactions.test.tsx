@@ -140,6 +140,33 @@ describe('Transactions page', () => {
         );
     });
 
+    it('keeps earlier changes when both the date and the time are changed', async () => {
+        const yesterday = moment().subtract(1, 'day');
+        const { id } = await household.addTransaction('Transaction:Rent:V1', {
+            comment: 'Dinner',
+            timestamp: yesterday.format('YYYY-MM-DD[T10:20:00]'),
+        });
+        renderApp('/transactions');
+        await screen.findByRole('cell', { name: 'Dinner' });
+        await waitForPendingRequests();
+        await userEvent.click(button('Edit', row('Dinner')));
+        const dialog = await screen.findByRole('dialog');
+        const retype = async (name: string, value: string) => {
+            const input = dialog.querySelector<HTMLInputElement>(`input[name="${name}"]`);
+            await userEvent.clear(input!);
+            await userEvent.type(input!, value);
+        };
+        const day = yesterday.date() === 1 ? 2 : 1;
+        await retype('minute', '45');
+        await retype('day', String(day));
+        await retype('hour12', '11');
+        await userEvent.click(button('Save', dialog));
+        const expected = yesterday.clone().date(day).format('YYYY-MM-DD[T11:45:00]');
+        await waitFor(async () =>
+            expect(await api('GET', `/transactions/${id}`)).toMatchObject({ timestamp: expected })
+        );
+    });
+
     it('shows nothing below the table when there are no further pages', async () => {
         renderApp('/transactions');
         await screen.findByRole('cell', { name: 'Flat' });

@@ -70,7 +70,7 @@ export function BudgetExecutionReport(props: ReportParams) {
             },
         },
         tooltip: {
-            formatter: function () {
+            formatter: function (this: Highcharts.TooltipFormatterContextObject) {
                 const message = `${this.x} You've earned ${chartData.profit[this.point.index]} ${
                     props.primaryCurrencyName
                 }`;

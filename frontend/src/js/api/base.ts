@@ -82,14 +82,14 @@ export async function parseResponse<T>(response: Response, parser: JTDParser<T>)
 }
 
 export function updateRequestParameters<T>(method: string, data?: T): RequestInit {
-    const parameters = {
+    const parameters: RequestInit = {
         method,
         headers: {
             'Content-Type': 'application/vnd.mdg+json;version=1',
         },
     };
     if (data !== undefined) {
-        parameters['body'] = JSON.stringify(data);
+        parameters.body = JSON.stringify(data);
     }
     return parameters;
 }

@@ -17,6 +17,9 @@ export interface Account {
     readonly favorite?: boolean | null;
 }
 
+// The balances are calculated by the backend, so the account editor has none
+export type EditedAccount = Omit<Account, 'balance' | 'primary_balance'>;
+
 export interface AccountTreeNode {
     readonly id?: number;
     readonly name?: string;

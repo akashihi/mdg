@@ -323,7 +323,7 @@ export function TransactionDialog(props: TransactionDialogProps) {
         setTransactionValidity(null);
     }, [tx]);
 
-    const switchTab = (_, value: string) => {
+    const switchTab = (_: React.SyntheticEvent, value: string) => {
         if (!validForSimpleEditing(tx)) {
             value = 'multi';
         }
@@ -334,7 +334,7 @@ export function TransactionDialog(props: TransactionDialogProps) {
         let newDate = moment();
         if (date !== null) {
             newDate = moment(date);
-            const dt = moment(props.transaction.timestamp);
+            const dt = moment(tx.timestamp);
             newDate.set({
                 hour: dt.get('hour'),
                 minute: dt.get('minute'),
@@ -348,7 +348,7 @@ export function TransactionDialog(props: TransactionDialogProps) {
         );
     };
     const setTime = (time: string | null) => {
-        const dt = moment(props.transaction.timestamp);
+        const dt = moment(tx.timestamp);
         if (time !== null) {
             const newTime = moment(time, 'HH:mm');
             dt.set({
@@ -363,7 +363,7 @@ export function TransactionDialog(props: TransactionDialogProps) {
             })(tx)
         );
     };
-    const setTags = (value: { label: string; value: string }[]) => {
+    const setTags = (value: readonly { label: string; value: string }[]) => {
         const tags = value.map(item => item.value);
         setTx(
             produce((draft: EditedTransaction) => {

@@ -12,7 +12,7 @@ import { Formik, Form, Field, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
 import type { AccountDialogProps } from '../../containers/AccountEditor';
 import { mapCategoryListToMenu } from '../../util/CategoryUtils';
-import type { Account } from '../../api/models/Account';
+import type { EditedAccount } from '../../api/models/Account';
 import * as API from '../../api/api';
 
 function AccountDialog(props: AccountDialogProps) {
@@ -38,7 +38,7 @@ function AccountDialog(props: AccountDialogProps) {
         })();
     }, [props.account.id]);
 
-    const onSubmit = (values: Account) => {
+    const onSubmit = (values: EditedAccount) => {
         props.close();
 
         if (values.category_id === -1) {
@@ -56,7 +56,7 @@ function AccountDialog(props: AccountDialogProps) {
         </MenuItem>
     ));
 
-    const initialValues: Partial<Account> = {
+    const initialValues: EditedAccount = {
         id: props.account.id,
         account_type: props.account.account_type,
         name: props.account.name,

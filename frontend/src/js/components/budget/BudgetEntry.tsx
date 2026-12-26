@@ -2,7 +2,7 @@ import { useState, Fragment, useMemo } from 'react';
 import TextField from '@mui/material/TextField';
 import Grid from '@mui/material/Grid';
 import CircularProgressWithLabel from '../../widgets/CircularProgressWithLabel';
-import type { BudgetEntry, BudgetEntryTreeNode } from '../../api/model';
+import type { BudgetEntry, BudgetEntryMode, BudgetEntryTreeNode } from '../../api/model';
 import Divider from '@mui/material/Divider';
 import type { ReactThreeToggleProps } from 'react-three-toggle';
 import ReactThreeToggle from 'react-three-toggle';
@@ -12,7 +12,7 @@ import moment from 'moment/moment';
 export interface BudgetEntryProps {
     entry: BudgetEntry;
     indent: number;
-    save: (BudgetEntry) => void;
+    save: (entry: BudgetEntry) => void;
     budget_start?: string;
     budget_end?: string;
 }
@@ -89,18 +89,15 @@ export function BudgetEntry(props: BudgetEntryProps) {
     const setDistribution = (value: ReactThreeToggleProps['values'][0]) => {
         if (typeof value != 'string') {
             if (props.entry.distribution != value.value) {
-                const newEntry = { ...props.entry, distribution: value.value };
+                // The toggle only offers distributionModes, but its types don't know that
+                const newEntry = { ...props.entry, distribution: value.value as BudgetEntryMode };
                 props.save(newEntry);
             }
         }
     };
 
-    const setDt = (value?: Date) => {
-        let dt: string | null = null;
-        if (value) {
-            dt = moment(value).format('YYYY-MM-DD');
-        }
-        const newEntry = { ...props.entry, dt: dt };
+    const setDt = (value: Date | null) => {
+        const newEntry = { ...props.entry, dt: value ? moment(value).format('YYYY-MM-DD') : undefined };
         props.save(newEntry);
     };
 

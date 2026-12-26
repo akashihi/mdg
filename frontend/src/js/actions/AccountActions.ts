@@ -3,7 +3,7 @@ import * as API from '../api/api';
 import { loadCurrentBudget, loadSelectedBudget } from './BudgetActions';
 import { loadTotalsReport } from './ReportActions';
 
-import type { Account } from '../api/models/Account';
+import type { Account, EditedAccount } from '../api/models/Account';
 import type { AppDispatch } from '../reducers/rootReducer';
 import { selectSelectedBudgetId } from '../selectors/BudgetSelector';
 import { wrap } from './base';
@@ -77,7 +77,7 @@ export function hideAccount(account: Account) {
     return updateHidden(account, true);
 }
 
-export function updateAccount(account: Account) {
+export function updateAccount(account: EditedAccount) {
     return wrap(async (dispatch, getState) => {
         dispatch(AccountsLoad());
 

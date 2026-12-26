@@ -1,7 +1,7 @@
 import { createSelector } from 'reselect';
 
 import { getLastTransactions } from './StateGetters';
-import { sprintf } from 'sprintf-js';
+import moment from 'moment';
 import type {
     EnrichedOperation,
     EnrichedTransaction,
@@ -32,8 +32,7 @@ export function enrichTransaction(transactions: Transaction[]): EnrichedTransact
 }
 
 function timestampToFormattedDate(ts: string): string {
-    const dt = new Date(ts);
-    return sprintf('%d-%02d-%02d', dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
+    return moment(ts).format('YYYY-MM-DD');
 }
 
 const enrichOperation = (op: Operation): EnrichedOperation => {

@@ -151,7 +151,7 @@ export async function getAccountStatus(account: Model.Account): Promise<Result<M
     return parseResponse(response, accountStatusParse);
 }
 
-export async function saveAccount(account: Model.Account): Promise<Result<Model.Account, Model.Problem>> {
+export async function saveAccount(account: Model.EditedAccount): Promise<Result<Model.Account, Model.Problem>> {
     let url = '/api/accounts';
     let method = 'POST';
     if (account.id !== undefined && account.id >= 0) {

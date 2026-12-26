@@ -8,13 +8,13 @@ import type { RootState } from '../reducers/rootReducer';
 
 export interface AccountItemProps {
     account: Account;
-    edit: (Account) => void;
+    edit: (account: Account) => void;
     previewMode?: boolean;
 }
 
 export interface AccountItemState {
     account: Account;
-    edit: (Account) => void;
+    edit: (account: Account) => void;
     previewMode: boolean;
 }
 

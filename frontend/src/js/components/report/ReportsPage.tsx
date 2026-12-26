@@ -31,7 +31,7 @@ export function ReportsPage(props: ReportsViewerProps) {
                     <DatePicker
                         format="d/M/yyyy"
                         value={startDate.toDate()}
-                        onChange={value => setStartDate(moment(value))}
+                        onChange={(value: Date | null) => setStartDate(moment(value))}
                     />
                 </Grid>
                 <Grid item xs={6} sm={6} md={2} lg={2}>
@@ -41,7 +41,7 @@ export function ReportsPage(props: ReportsViewerProps) {
                     <DatePicker
                         format="d/M/yyyy"
                         value={endDate.toDate()}
-                        onChange={value => setEndDate(moment(value))}
+                        onChange={(value: Date | null) => setEndDate(moment(value))}
                     />
                 </Grid>
                 <Grid item xs={6} sm={6} md={2} lg={2}>

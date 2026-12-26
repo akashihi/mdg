@@ -1,4 +1,4 @@
-import { Fragment, useState, useEffect } from 'react';
+import { Fragment, useState, useEffect, type JSX } from 'react';
 import Backdrop from '@mui/material/Backdrop';
 import CircularProgress from '@mui/material/CircularProgress';
 import Card from '@mui/material/Card';
@@ -26,10 +26,10 @@ const cardStyle = {
 const mapEntries = (
     tree: BudgetEntryTreeNode,
     indent: number,
-    saveFunc: (BudgetEntryType) => void,
+    saveFunc: (entry: BudgetEntryType) => void,
     budget_start?: string,
     budget_end?: string
-) => {
+): JSX.Element[] => {
     const subCategories = tree.categories.flatMap(c => mapEntries(c, indent + 1, saveFunc, budget_start, budget_end));
 
     const entries = tree.entries.map(e => (

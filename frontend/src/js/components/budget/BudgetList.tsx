@@ -7,7 +7,7 @@ import { Formik, Form, Field } from 'formik';
 import Button from '@mui/material/Button';
 import Grid from '@mui/material/Grid';
 import type { BudgetOpsProps } from '../../containers/BudgetOps';
-import type { FieldAttributes } from 'formik';
+import type { FieldAttributes, FormikErrors, FormikHelpers } from 'formik';
 import { useFormikContext } from 'formik';
 import Backdrop from '@mui/material/Backdrop';
 import CircularProgress from '@mui/material/CircularProgress';
@@ -24,6 +24,12 @@ import Popper from '@mui/material/Popper';
 import * as API from '../../api/api';
 import BudgetSelectorTool from '../../containers/BudgetSelectorTool';
 
+interface NewBudget {
+    // Empty after the field was cleared
+    begin: Date | null;
+    end: Date | null;
+}
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function FormikDatePicker(props: FieldAttributes<any>) {
     const { setFieldValue } = useFormikContext();
@@ -33,7 +39,7 @@ export function FormikDatePicker(props: FieldAttributes<any>) {
             name={props.field.name}
             value={props.field.value}
             format="d/M/yyyy"
-            onChange={v => setFieldValue(props.field.name, v)}
+            onChange={(v: Date | null) => setFieldValue(props.field.name, v)}
         />
     );
 }
@@ -68,7 +74,7 @@ export function BudgetList(props: BudgetOpsProps) {
         props.deleteBudget(props.activeBudgetId);
         setLoading(false);
     };
-    const onCreateBudget = (values, form) => {
+    const onCreateBudget = (values: NewBudget, form: FormikHelpers<NewBudget>) => {
         setLoading(true);
         const newBudget = {
             id: -1,
@@ -80,8 +86,8 @@ export function BudgetList(props: BudgetOpsProps) {
         form.resetForm();
     };
 
-    const newBudgetValidate = values => {
-        const errors = {};
+    const newBudgetValidate = (values: NewBudget) => {
+        const errors: FormikErrors<NewBudget> = {};
         if (!values.begin || !values.end) {
             return errors;
         }
@@ -90,12 +96,12 @@ export function BudgetList(props: BudgetOpsProps) {
         const e = new Date(values.end);
 
         if (b > e) {
-            errors['end'] = "Budget should begin before it's completion";
+            errors.end = "Budget should begin before it's completion";
         } else {
             const oneDay = 24 * 60 * 60 * 1000;
             const days = Math.round((e.getTime() - b.getTime()) / oneDay);
             if (days < 1) {
-                errors['end'] = 'Budget should be at least one full day long';
+                errors.end = 'Budget should be at least one full day long';
             }
         }
 
@@ -103,13 +109,13 @@ export function BudgetList(props: BudgetOpsProps) {
             const tb = new Date(budget.term_beginning);
             const te = new Date(budget.term_end);
             if (tb <= e && te >= b) {
-                errors['begin'] = 'Budget is overlapping with existing budgets';
+                errors.begin = 'Budget is overlapping with existing budgets';
             }
         });
         return errors;
     };
 
-    const initialValues = {
+    const initialValues: NewBudget = {
         begin: moment().set({ date: 1 }).toDate(),
         end: moment().set({ date: 1 }).add(1, 'month').subtract(1, 'day').toDate(),
     };

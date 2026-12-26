@@ -61,6 +61,19 @@ describe('Budget page', () => {
         expect(budget_entries.find(e => e.account_id === rent.id).expected_amount).toBe(900);
     });
 
+    it('clears the date of an entry', async () => {
+        await createCurrentBudget();
+        const { budget_entries } = await api('GET', `/budgets/${id}/entries`);
+        const planned = budget_entries.find(e => e.account_id === rent.id);
+        const url = `/budgets/${id}/entries/${planned.id}`;
+        await api('PUT', url, { ...planned, distribution: 'SINGLE', dt: beginning });
+        expect((await api('GET', url)).dt).toBe(beginning);
+
+        renderApp('/budget');
+        await userEvent.click((await entry()).querySelector('.react-date-picker__clear-button')!);
+        await waitFor(async () => expect((await api('GET', url)).dt ?? null).toBeNull());
+    });
+
     it('creates a budget, for the current month by default', async () => {
         renderApp('/budget');
         await waitFor(() => expect(selects()[0]).not.toHaveAttribute('aria-disabled'));
