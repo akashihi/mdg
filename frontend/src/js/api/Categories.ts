@@ -17,17 +17,17 @@ export const categoryDefinition = {
         parent_id: { type: 'uint32' },
         children: { elements: { ref: 'category' }, nullable: true },
     },
-};
+} satisfies JTDSchemaType<Model.Category, { category: Model.Category }>;
 const categorySchema: JTDSchemaType<Model.Category, { category: Model.Category }> = {
     definitions: {
-        category: categoryDefinition as JTDSchemaType<Model.Category, { category: Model.Category }>,
+        category: categoryDefinition,
     },
     ref: 'category',
 };
 
 const categoryListSchema: JTDSchemaType<{ categories: Model.Category[] }, { category: Model.Category }> = {
     definitions: {
-        category: categoryDefinition as JTDSchemaType<Model.Category, { category: Model.Category }>,
+        category: categoryDefinition,
     },
     properties: {
         categories: { elements: { ref: 'category' } },

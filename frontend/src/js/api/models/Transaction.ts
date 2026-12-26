@@ -3,7 +3,7 @@ import type { Pageable } from './Pageable';
 
 export interface Operation {
     // Work around over immer non-propagating draft deep enough. Should be `readonly` too
-    rate?: number;
+    rate?: number | null;
     // Work around over immer non-propagating draft deep enough. Should be `readonly` too
     amount: number;
     // Work around over immer non-propagating draft deep enough. Should be `readonly` too

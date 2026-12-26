@@ -17,6 +17,8 @@ export interface ReportParams {
 
 const ajv = new Ajv();
 
+type TotalsReportDefinitions = { amount: Model.ReportAmount; report: Model.TotalsReport };
+
 const reportAmountDefinition = {
     properties: {
         amount: { type: 'float32' },
@@ -25,7 +27,7 @@ const reportAmountDefinition = {
     optionalProperties: {
         date: { type: 'string' },
     },
-};
+} satisfies JTDSchemaType<Model.ReportAmount, TotalsReportDefinitions>;
 
 const totalsReportDefinition = {
     properties: {
@@ -33,20 +35,11 @@ const totalsReportDefinition = {
         primary_balance: { type: 'float32' },
         amounts: { elements: { ref: 'amount' } },
     },
-};
-const totalsReportSchema: JTDSchemaType<
-    { report: Model.TotalsReport[] },
-    { amount: Model.ReportAmount; report: Model.TotalsReport }
-> = {
+} satisfies JTDSchemaType<Model.TotalsReport, TotalsReportDefinitions>;
+const totalsReportSchema: JTDSchemaType<{ report: Model.TotalsReport[] }, TotalsReportDefinitions> = {
     definitions: {
-        amount: reportAmountDefinition as JTDSchemaType<
-            Model.ReportAmount,
-            { amount: Model.ReportAmount; report: Model.TotalsReport }
-        >,
-        report: totalsReportDefinition as JTDSchemaType<
-            Model.TotalsReport,
-            { amount: Model.ReportAmount; report: Model.TotalsReport }
-        >,
+        amount: reportAmountDefinition,
+        report: totalsReportDefinition,
     },
     properties: {
         report: { elements: { ref: 'report' } },

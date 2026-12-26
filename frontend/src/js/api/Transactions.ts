@@ -4,14 +4,18 @@ import type * as Model from './model';
 import { parseError, parsePageableResponse, parseResponse, updateRequestParameters } from './base';
 import type { JTDSchemaType } from 'ajv/dist/jtd';
 import Ajv from 'ajv/dist/jtd';
-import { categoryDefinition } from './Categories';
-import { currencyDefinition } from './Currency';
-import { accountDefinition } from './Accounts';
+import { type AccountDefinitions, accountDefinitions } from './Accounts';
 import type { Moment } from 'moment/moment';
 import jQuery from 'jquery';
 import type { TransactionList } from './model';
 
 const ajv = new Ajv();
+
+type TransactionDefinitions = AccountDefinitions & {
+    operation: Model.Operation;
+    transaction: Model.Transaction;
+};
+
 const operationDefinition = {
     properties: {
         account_id: { type: 'uint32' },
@@ -21,7 +25,7 @@ const operationDefinition = {
         rate: { type: 'float32', nullable: true },
         account: { ref: 'account' },
     },
-};
+} satisfies JTDSchemaType<Model.Operation, TransactionDefinitions>;
 
 const transactionDefinition = {
     properties: {
@@ -33,134 +37,20 @@ const transactionDefinition = {
         comment: { type: 'string', nullable: true },
         tags: { elements: { type: 'string' } },
     },
+} satisfies JTDSchemaType<Model.Transaction, TransactionDefinitions>;
+
+const transactionDefinitions = {
+    ...accountDefinitions,
+    operation: operationDefinition,
+    transaction: transactionDefinition,
 };
 
-const transactionSchema: JTDSchemaType<
-    Model.Transaction,
-    {
-        category: Model.Category;
-        currency: Model.Currency;
-        account: Model.Account;
-        operation: Model.Operation;
-        transaction: Model.Transaction;
-    }
-> = {
-    definitions: {
-        category: categoryDefinition as JTDSchemaType<
-            Model.Category,
-            {
-                category: Model.Category;
-                currency: Model.Currency;
-                account: Model.Account;
-                operation: Model.Operation;
-                transaction: Model.Transaction;
-            }
-        >,
-        currency: currencyDefinition as JTDSchemaType<
-            Model.Currency,
-            {
-                category: Model.Category;
-                currency: Model.Currency;
-                account: Model.Account;
-                operation: Model.Operation;
-                transaction: Model.Transaction;
-            }
-        >,
-        account: accountDefinition as JTDSchemaType<
-            Model.Account,
-            {
-                category: Model.Category;
-                currency: Model.Currency;
-                account: Model.Account;
-                operation: Model.Operation;
-                transaction: Model.Transaction;
-            }
-        >,
-        operation: operationDefinition as JTDSchemaType<
-            Model.Operation,
-            {
-                category: Model.Category;
-                currency: Model.Currency;
-                account: Model.Account;
-                operation: Model.Operation;
-                transaction: Model.Transaction;
-            }
-        >,
-        transaction: transactionDefinition as JTDSchemaType<
-            Model.Transaction,
-            {
-                category: Model.Category;
-                currency: Model.Currency;
-                account: Model.Account;
-                operation: Model.Operation;
-                transaction: Model.Transaction;
-            }
-        >,
-    },
+const transactionSchema: JTDSchemaType<Model.Transaction, TransactionDefinitions> = {
+    definitions: transactionDefinitions,
     ref: 'transaction',
 };
-const transactionListSchema: JTDSchemaType<
-    TransactionList,
-    {
-        category: Model.Category;
-        currency: Model.Currency;
-        account: Model.Account;
-        operation: Model.Operation;
-        transaction: Model.Transaction;
-    }
-> = {
-    definitions: {
-        category: categoryDefinition as JTDSchemaType<
-            Model.Category,
-            {
-                category: Model.Category;
-                currency: Model.Currency;
-                account: Model.Account;
-                operation: Model.Operation;
-                transaction: Model.Transaction;
-            }
-        >,
-        currency: currencyDefinition as JTDSchemaType<
-            Model.Currency,
-            {
-                category: Model.Category;
-                currency: Model.Currency;
-                account: Model.Account;
-                operation: Model.Operation;
-                transaction: Model.Transaction;
-            }
-        >,
-        account: accountDefinition as JTDSchemaType<
-            Model.Account,
-            {
-                category: Model.Category;
-                currency: Model.Currency;
-                account: Model.Account;
-                operation: Model.Operation;
-                transaction: Model.Transaction;
-            }
-        >,
-        operation: operationDefinition as JTDSchemaType<
-            Model.Operation,
-            {
-                category: Model.Category;
-                currency: Model.Currency;
-                account: Model.Account;
-                operation: Model.Operation;
-                transaction: Model.Transaction;
-            }
-        >,
-        transaction: transactionDefinition as JTDSchemaType<
-            Model.Transaction,
-            {
-                category: Model.Category;
-                currency: Model.Currency;
-                account: Model.Account;
-                operation: Model.Operation;
-                transaction: Model.Transaction;
-            }
-        >,
-    },
+const transactionListSchema: JTDSchemaType<TransactionList, TransactionDefinitions> = {
+    definitions: transactionDefinitions,
     properties: {
         transactions: { elements: { ref: 'transaction' } },
         self: { type: 'string' },

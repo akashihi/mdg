@@ -4,19 +4,31 @@ import type * as Model from './model';
 import { parseError, parsePageableResponse, parseResponse, updateRequestParameters } from './base';
 import type { JTDSchemaType } from 'ajv/dist/jtd';
 import Ajv from 'ajv/dist/jtd';
-import { categoryDefinition } from './Categories';
-import { currencyDefinition } from './Currency';
-import { accountDefinition } from './Accounts';
+import { type AccountDefinitions, accountDefinitions } from './Accounts';
 import jQuery from 'jquery';
 
 const ajv = new Ajv();
+
+type BudgetDefinitions = AccountDefinitions & {
+    budgetPair: Model.BudgetPair;
+    budgetState: Model.BudgetState;
+    budget: Model.Budget;
+};
+
+type BudgetEntryDefinitions = AccountDefinitions & {
+    budgetEntry: Model.BudgetEntry;
+};
+
+type BudgetEntryTreeDefinitions = BudgetEntryDefinitions & {
+    budgetEntryTreeNode: Model.BudgetEntryTreeNode;
+};
 
 const budgetPairDefinition = {
     properties: {
         actual: { type: 'float32' },
         expected: { type: 'float32' },
     },
-};
+} satisfies JTDSchemaType<Model.BudgetPair, BudgetDefinitions>;
 
 const budgetStateDefinition = {
     properties: {
@@ -24,7 +36,7 @@ const budgetStateDefinition = {
         expense: { ref: 'budgetPair' },
         allowed: { ref: 'budgetPair' },
     },
-};
+} satisfies JTDSchemaType<Model.BudgetState, BudgetDefinitions>;
 
 const budgetDefinition = {
     properties: {
@@ -35,7 +47,7 @@ const budgetDefinition = {
         incoming_amount: { type: 'float32' },
         outgoing_amount: { ref: 'budgetPair' },
     },
-};
+} satisfies JTDSchemaType<Model.Budget, BudgetDefinitions>;
 
 const budgetEntryDefinition = {
     properties: {
@@ -53,7 +65,7 @@ const budgetEntryDefinition = {
         category_id: { type: 'uint32' },
         category: { ref: 'category' },
     },
-};
+} satisfies JTDSchemaType<Model.BudgetEntry, BudgetEntryDefinitions>;
 
 const budgetEntryTreeNodeDefinition = {
     properties: {
@@ -68,7 +80,7 @@ const budgetEntryTreeNodeDefinition = {
         id: { type: 'uint32' },
         name: { type: 'string' },
     },
-};
+} satisfies JTDSchemaType<Model.BudgetEntryTreeNode, BudgetEntryTreeDefinitions>;
 
 const shortBudgetDefinition = {
     properties: {
@@ -76,145 +88,35 @@ const shortBudgetDefinition = {
         term_beginning: { type: 'string' },
         term_end: { type: 'string' },
     },
-};
+} satisfies JTDSchemaType<Model.ShortBudget>;
 
-const budgetSchema: JTDSchemaType<
-    Model.Budget,
-    {
-        category: Model.Category;
-        currency: Model.Currency;
-        account: Model.Account;
-        budgetPair: Model.BudgetPair;
-        budgetState: Model.BudgetState;
-        budget: Model.Budget;
-    }
-> = {
+const budgetSchema: JTDSchemaType<Model.Budget, BudgetDefinitions> = {
     definitions: {
-        category: categoryDefinition as JTDSchemaType<
-            Model.Category,
-            {
-                category: Model.Category;
-                currency: Model.Currency;
-                account: Model.Account;
-                budgetPair: Model.BudgetPair;
-                budgetState: Model.BudgetState;
-                budget: Model.Budget;
-            }
-        >,
-        currency: currencyDefinition as JTDSchemaType<
-            Model.Currency,
-            {
-                category: Model.Category;
-                currency: Model.Currency;
-                account: Model.Account;
-                budgetPair: Model.BudgetPair;
-                budgetState: Model.BudgetState;
-                budget: Model.Budget;
-            }
-        >,
-        account: accountDefinition as JTDSchemaType<
-            Model.Account,
-            {
-                category: Model.Category;
-                currency: Model.Currency;
-                account: Model.Account;
-                budgetPair: Model.BudgetPair;
-                budgetState: Model.BudgetState;
-                budget: Model.Budget;
-            }
-        >,
-        budgetPair: budgetPairDefinition as JTDSchemaType<
-            Model.BudgetPair,
-            {
-                category: Model.Category;
-                currency: Model.Currency;
-                account: Model.Account;
-                budgetPair: Model.BudgetPair;
-                budgetState: Model.BudgetState;
-                budget: Model.Budget;
-            }
-        >,
-        budgetState: budgetStateDefinition as JTDSchemaType<
-            Model.BudgetState,
-            {
-                category: Model.Category;
-                currency: Model.Currency;
-                account: Model.Account;
-                budgetPair: Model.BudgetPair;
-                budgetState: Model.BudgetState;
-                budget: Model.Budget;
-            }
-        >,
-        budget: budgetDefinition as JTDSchemaType<
-            Model.Budget,
-            {
-                category: Model.Category;
-                currency: Model.Currency;
-                account: Model.Account;
-                budgetPair: Model.BudgetPair;
-                budgetState: Model.BudgetState;
-                budget: Model.Budget;
-            }
-        >,
+        ...accountDefinitions,
+        budgetPair: budgetPairDefinition,
+        budgetState: budgetStateDefinition,
+        budget: budgetDefinition,
     },
     ref: 'budget',
 };
 
-const budgetEntrySchema: JTDSchemaType<
-    Model.BudgetEntry,
-    { category: Model.Category; currency: Model.Currency; account: Model.Account; budgetEntry: Model.BudgetEntry }
-> = {
-    definitions: {
-        category: categoryDefinition as JTDSchemaType<
-            Model.Category,
-            {
-                category: Model.Category;
-                currency: Model.Currency;
-                account: Model.Account;
-                budgetEntry: Model.BudgetEntry;
-            }
-        >,
-        currency: currencyDefinition as JTDSchemaType<
-            Model.Currency,
-            {
-                category: Model.Category;
-                currency: Model.Currency;
-                account: Model.Account;
-                budgetEntry: Model.BudgetEntry;
-            }
-        >,
-        account: accountDefinition as JTDSchemaType<
-            Model.Account,
-            {
-                category: Model.Category;
-                currency: Model.Currency;
-                account: Model.Account;
-                budgetEntry: Model.BudgetEntry;
-            }
-        >,
-        budgetEntry: budgetEntryDefinition as JTDSchemaType<
-            Model.BudgetEntry,
-            {
-                category: Model.Category;
-                currency: Model.Currency;
-                account: Model.Account;
-                budgetEntry: Model.BudgetEntry;
-            }
-        >,
-    },
+const budgetEntryDefinitions = { ...accountDefinitions, budgetEntry: budgetEntryDefinition };
+
+const budgetEntrySchema: JTDSchemaType<Model.BudgetEntry, BudgetEntryDefinitions> = {
+    definitions: budgetEntryDefinitions,
     ref: 'budgetEntry',
 };
 
 const shortBudgetSchema: JTDSchemaType<Model.ShortBudget, { budget: Model.ShortBudget }> = {
     definitions: {
-        budget: shortBudgetDefinition as JTDSchemaType<Model.ShortBudget, { budget: Model.ShortBudget }>,
+        budget: shortBudgetDefinition,
     },
     ref: 'budget',
 };
 
 const shortBudgetListSchema: JTDSchemaType<Model.BudgetList, { budget: Model.ShortBudget }> = {
     definitions: {
-        budget: shortBudgetDefinition as JTDSchemaType<Model.ShortBudget, { budget: Model.ShortBudget }>,
+        budget: shortBudgetDefinition,
     },
     properties: {
         budgets: { elements: { ref: 'budget' } },
@@ -225,67 +127,10 @@ const shortBudgetListSchema: JTDSchemaType<Model.BudgetList, { budget: Model.Sho
     },
 };
 
-const budgetEntryTreeSchema: JTDSchemaType<
-    Model.BudgetEntryTree,
-    {
-        category: Model.Category;
-        currency: Model.Currency;
-        account: Model.Account;
-        budgetEntry: Model.BudgetEntry;
-        budgetEntryTreeNode: Model.BudgetEntryTreeNode;
-    }
-> = {
+const budgetEntryTreeSchema: JTDSchemaType<Model.BudgetEntryTree, BudgetEntryTreeDefinitions> = {
     definitions: {
-        category: categoryDefinition as JTDSchemaType<
-            Model.Category,
-            {
-                category: Model.Category;
-                currency: Model.Currency;
-                account: Model.Account;
-                budgetEntry: Model.BudgetEntry;
-                budgetEntryTreeNode: Model.BudgetEntryTreeNode;
-            }
-        >,
-        currency: currencyDefinition as JTDSchemaType<
-            Model.Currency,
-            {
-                category: Model.Category;
-                currency: Model.Currency;
-                account: Model.Account;
-                budgetEntry: Model.BudgetEntry;
-                budgetEntryTreeNode: Model.BudgetEntryTreeNode;
-            }
-        >,
-        account: accountDefinition as JTDSchemaType<
-            Model.Account,
-            {
-                category: Model.Category;
-                currency: Model.Currency;
-                account: Model.Account;
-                budgetEntry: Model.BudgetEntry;
-                budgetEntryTreeNode: Model.BudgetEntryTreeNode;
-            }
-        >,
-        budgetEntry: budgetEntryDefinition as JTDSchemaType<
-            Model.BudgetEntry,
-            {
-                category: Model.Category;
-                currency: Model.Currency;
-                account: Model.Account;
-                budgetEntry: Model.BudgetEntry;
-                budgetEntryTreeNode: Model.BudgetEntryTreeNode;
-            }
-        >,
-        budgetEntryTreeNode: budgetEntryTreeNodeDefinition as JTDSchemaType<
-            Model.BudgetEntryTreeNode,
-            {
-                category: Model.Category;
-                currency: Model.Currency;
-                account: Model.Account;
-                budgetEntry: Model.BudgetEntry;
-                budgetEntryTreeNode: Model.BudgetEntryTreeNode;
-            }
-        >,
+        ...budgetEntryDefinitions,
+        budgetEntryTreeNode: budgetEntryTreeNodeDefinition,
     },
     properties: {
         income: { ref: 'budgetEntryTreeNode' },
@@ -295,7 +140,7 @@ const budgetEntryTreeSchema: JTDSchemaType<
 
 const budgetParse = ajv.compileParser<Model.Budget>(budgetSchema);
 const budgetEntryParse = ajv.compileParser<Model.BudgetEntry>(budgetEntrySchema);
-const shortBudgetParse = ajv.compileParser<Model.Budget>(shortBudgetSchema);
+const shortBudgetParse = ajv.compileParser<Model.ShortBudget>(shortBudgetSchema);
 const shortBudgetListParse = ajv.compileParser<Model.BudgetList>(shortBudgetListSchema);
 const budgetEntryTreeParse = ajv.compileParser<Model.BudgetEntryTree>(budgetEntryTreeSchema);
 

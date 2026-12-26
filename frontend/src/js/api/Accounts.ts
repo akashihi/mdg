@@ -8,13 +8,20 @@ import { categoryDefinition } from './Categories';
 import { currencyDefinition } from './Currency';
 
 const ajv = new Ajv();
+
+export type AccountDefinitions = {
+    category: Model.Category;
+    currency: Model.Currency;
+    account: Model.Account;
+};
+
 const accountStatusSchema: JTDSchemaType<Model.AccountStatus> = {
     properties: {
         id: { type: 'uint32' },
         deletable: { type: 'boolean' },
     },
 };
-export const accountDefinition = {
+const accountDefinition = {
     properties: {
         id: { type: 'uint32' },
         account_type: { enum: ['ASSET', 'EXPENSE', 'INCOME'] },
@@ -31,46 +38,21 @@ export const accountDefinition = {
         currency: { ref: 'currency' },
         category: { ref: 'category' },
     },
+} satisfies JTDSchemaType<Model.Account, AccountDefinitions>;
+
+// Everything an account refers to, for the schemas that contain accounts
+export const accountDefinitions = {
+    category: categoryDefinition,
+    currency: currencyDefinition,
+    account: accountDefinition,
 };
 
-const accountSchema: JTDSchemaType<
-    Model.Account,
-    { category: Model.Category; currency: Model.Currency; account: Model.Account }
-> = {
-    definitions: {
-        category: categoryDefinition as JTDSchemaType<
-            Model.Category,
-            { category: Model.Category; currency: Model.Currency; account: Model.Account }
-        >,
-        currency: currencyDefinition as JTDSchemaType<
-            Model.Currency,
-            { category: Model.Category; currency: Model.Currency; account: Model.Account }
-        >,
-        account: accountDefinition as JTDSchemaType<
-            Model.Account,
-            { category: Model.Category; currency: Model.Currency; account: Model.Account }
-        >,
-    },
+const accountSchema: JTDSchemaType<Model.Account, AccountDefinitions> = {
+    definitions: accountDefinitions,
     ref: 'account',
 };
-const accountListSchema: JTDSchemaType<
-    { accounts: Model.Account[] },
-    { category: Model.Category; currency: Model.Currency; account: Model.Account }
-> = {
-    definitions: {
-        category: categoryDefinition as JTDSchemaType<
-            Model.Category,
-            { category: Model.Category; currency: Model.Currency; account: Model.Account }
-        >,
-        currency: currencyDefinition as JTDSchemaType<
-            Model.Currency,
-            { category: Model.Category; currency: Model.Currency; account: Model.Account }
-        >,
-        account: accountDefinition as JTDSchemaType<
-            Model.Account,
-            { category: Model.Category; currency: Model.Currency; account: Model.Account }
-        >,
-    },
+const accountListSchema: JTDSchemaType<{ accounts: Model.Account[] }, AccountDefinitions> = {
+    definitions: accountDefinitions,
     properties: {
         accounts: { elements: { ref: 'account' } },
     },
@@ -78,41 +60,10 @@ const accountListSchema: JTDSchemaType<
 
 const accountTreeSchema: JTDSchemaType<
     { asset: Model.AccountTreeNode; expense: Model.AccountTreeNode; income: Model.AccountTreeNode },
-    {
-        category: Model.Category;
-        currency: Model.Currency;
-        account: Model.Account;
-        accountTreeNode: Model.AccountTreeNode;
-    }
+    AccountDefinitions & { accountTreeNode: Model.AccountTreeNode }
 > = {
     definitions: {
-        category: categoryDefinition as JTDSchemaType<
-            Model.Category,
-            {
-                category: Model.Category;
-                currency: Model.Currency;
-                account: Model.Account;
-                accountTreeNode: Model.AccountTreeNode;
-            }
-        >,
-        currency: currencyDefinition as JTDSchemaType<
-            Model.Currency,
-            {
-                category: Model.Category;
-                currency: Model.Currency;
-                account: Model.Account;
-                accountTreeNode: Model.AccountTreeNode;
-            }
-        >,
-        account: accountDefinition as JTDSchemaType<
-            Model.Account,
-            {
-                category: Model.Category;
-                currency: Model.Currency;
-                account: Model.Account;
-                accountTreeNode: Model.AccountTreeNode;
-            }
-        >,
+        ...accountDefinitions,
         accountTreeNode: {
             properties: {
                 accounts: { elements: { ref: 'account' } },

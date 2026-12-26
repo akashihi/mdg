@@ -12,16 +12,16 @@ export const currencyDefinition = {
         name: { type: 'string' },
         active: { type: 'boolean' },
     },
-};
+} satisfies JTDSchemaType<Model.Currency>;
 const currencySchema: JTDSchemaType<Model.Currency, { currency: Model.Currency }> = {
     definitions: {
-        currency: currencyDefinition as JTDSchemaType<Model.Currency, { currency: Model.Currency }>,
+        currency: currencyDefinition,
     },
     ref: 'currency',
 };
 const currencyListSchema: JTDSchemaType<{ currencies: Model.Currency[] }, { currency: Model.Currency }> = {
     definitions: {
-        currency: currencyDefinition as JTDSchemaType<Model.Currency, { currency: Model.Currency }>,
+        currency: currencyDefinition,
     },
     properties: {
         currencies: { elements: { ref: 'currency' } },
