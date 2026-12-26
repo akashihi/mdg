@@ -17,13 +17,13 @@ export function FinanceEvaluationPanel(props: FinanceEvaluationPanelProps) {
         setLoading(true);
         (async () => {
             const result = await API.loadEvaluationReport(window.sessionStorage.getItem('evaluationEtag'));
+            setLoading(false);
             if (result.ok) {
                 const [report, etagResponse] = result.val;
                 window.sessionStorage.setItem('evaluationEtag', etagResponse);
                 if (report.some) {
                     setReport(report.val);
                 }
-                setLoading(false);
             } else {
                 props.reportError(result.val);
             }
