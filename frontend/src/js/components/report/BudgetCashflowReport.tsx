@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import Highcharts from 'highcharts';
 import HighchartsReact from 'highcharts-react-official';
 import * as API from '../../api/api';
+import { fitChartToParent } from '../../util/ChartUtils';
 import type * as Model from '../../api/model';
 import BudgetSelectorTool from '../../containers/BudgetSelectorTool';
 
@@ -14,39 +15,11 @@ export function BudgetCashflowReport(props: { primaryCurrencyName: string }) {
     const chartComponentRef = useRef<HighchartsReact.RefObject>(null);
 
     useEffect(() => {
-        // Compiler is lawfully arguing for the unchecked updates below
-        // However as i'm messing with highcharts internal fields,
-        // there is no way to convince compiler that everything is correct.
-        // eslint-disable-next-line
-        // @ts-ignore
-        const container = chartComponentRef.current.container.current;
-        // eslint-disable-next-line
-        // @ts-ignore
-        container.style.height = '100%';
-        // eslint-disable-next-line
-        // @ts-ignore
-        container.style.width = '100%';
-        // eslint-disable-next-line
-        // @ts-ignore
-        chartComponentRef.current.chart.reflow();
+        fitChartToParent(chartComponentRef.current);
     });
 
     const onBudgetSelect = (id: number | undefined) => {
-        // Compiler is lawfully arguing for the unchecked updates below
-        // However as i'm messing with highcharts internal fields,
-        // there is no way to convince compiler that everything is correct.
-        // eslint-disable-next-line
-        // @ts-ignore
-        const container = chartComponentRef.current.container.current;
-        // eslint-disable-next-line
-        // @ts-ignore
-        container.style.height = '100%';
-        // eslint-disable-next-line
-        // @ts-ignore
-        container.style.width = '100%';
-        // eslint-disable-next-line
-        // @ts-ignore
-        chartComponentRef.current.chart.reflow();
+        fitChartToParent(chartComponentRef.current);
         if (id != undefined && id != -1) {
             (async () => {
                 const result = await API.loadBudgetCashflowReport(id);

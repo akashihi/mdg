@@ -58,17 +58,12 @@ const renderTransactionAccountList = (transaction: Transaction): string => {
     // account.
     // If transaction is built only of asset accounts,
     // they should be used
-    if (transaction.operations.some(o => o.account && o.account.account_type !== 'ASSET')) {
-        //Ok, we have non-asset accounts
-        return (
-            transaction.operations
-                .filter(o => o.account && o.account.account_type !== 'ASSET')
-                // Presence of the account is confirmed by the filter above
-                // eslint-disable-next-line
-                // @ts-ignore
-                .map(o => o.account.name)
-                .join(', ')
-        );
+    const nonAssetAccounts = transaction.operations
+        .map(o => o.account)
+        .filter(a => a !== undefined)
+        .filter(a => a.account_type !== 'ASSET');
+    if (nonAssetAccounts.length > 0) {
+        return nonAssetAccounts.map(a => a.name).join(', ');
     }
     return transaction.operations.map(o => (o.account ? o.account.name : '')).join(', ');
 };
@@ -96,28 +91,12 @@ const calculateTransactionTotals = (tx: Transaction): TransactionSummary => {
             .reduce((partialSum, o) => partialSum + o.amount * (o.rate ? o.rate : 1), 0);
         return { color: 'orange', total: positiveAssetSum };
     }
-    const opsByType: Record<string, number[]> = tx.operations
-        .filter(o => o.account)
-        .map(o => {
-            return { ...o, rate: o.rate ? o.rate : 1 };
-        })
-        .reduce(
-            (groups, item) => ({
-                ...groups,
-                // Presence of the accounts is confirmed by filter above
-                // eslint-disable-next-line
-                // @ts-ignore
-                [item.account.account_type]: [...(groups[item.account.account_type] || []), item.amount * item.rate],
-            }),
-            {}
-        );
-
-    const summary = Object.fromEntries(
-        Object.entries(opsByType).map((group: [string, number[]]) => {
-            const totals = group[1].reduce((partialSum: number, a: number) => partialSum + a, 0);
-            return [group[0], totals];
-        })
-    );
+    const summary: Record<string, number> = {};
+    for (const { account, amount, rate } of tx.operations) {
+        if (account) {
+            summary[account.account_type] = (summary[account.account_type] ?? 0) + amount * (rate ? rate : 1);
+        }
+    }
     if (summary.ASSET > 0 && (summary.INCOME !== 0 || summary.EXPENSE !== 0)) {
         return { color: 'lime', total: summary.ASSET };
     }
