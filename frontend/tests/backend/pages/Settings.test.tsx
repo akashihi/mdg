@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
+import type { Category } from '../../../src/js/api/model';
 import { choose, renderApp, selects } from '../../support/app';
 import { api, readPreferences } from '../../support/backend';
 import { createCategory } from '../../support/seed';
@@ -87,6 +88,6 @@ describe('Settings page', () => {
         await userEvent.click(button('Delete', await screen.findByRole('dialog')));
         await waitFor(() => expect(screen.queryByText(/^Bonuses/)).not.toBeInTheDocument());
         const { categories } = await api('GET', '/categories');
-        expect(categories.map(c => c.name)).not.toContain('Bonuses');
+        expect(categories.map((c: Category) => c.name)).not.toContain('Bonuses');
     });
 });

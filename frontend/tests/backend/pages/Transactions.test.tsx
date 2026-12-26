@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import moment from 'moment';
 import { http, HttpResponse } from 'msw/http';
 import { beforeEach, describe, expect, it } from 'vitest';
+import type { Transaction } from '../../../src/js/api/model';
 import { AccountsStore } from '../../../src/js/reducers/AccountReducer';
 import { TagStore } from '../../../src/js/reducers/TagReducer';
 import { TransactionEdit } from '../../../src/js/reducers/TransactionReducer';
@@ -99,7 +100,7 @@ describe('Transactions page', () => {
 
         await waitFor(() => expect(screen.queryByRole('cell', { name: 'Flat' })).not.toBeInTheDocument());
         const { transactions } = await api('GET', '/transactions');
-        expect(transactions.map(t => t.comment)).toEqual(['Paycheck', 'Long ago']);
+        expect(transactions.map((t: Transaction) => t.comment)).toEqual(['Paycheck', 'Long ago']);
     });
 
     it('edits a transaction', async () => {
@@ -207,7 +208,8 @@ describe('Transaction dialog', () => {
     }
 
     const stored = async () => (await api('GET', '/transactions?embed=account')).transactions;
-    const operations = tx => Object.fromEntries(tx.operations.map(o => [o.account.name, [o.amount, o.rate]]));
+    const operations = (tx: Transaction) =>
+        Object.fromEntries(tx.operations.map(o => [o.account?.name, [o.amount, o.rate]]));
 
     it('saves a simple transaction, calculating the amount', async () => {
         const { dialog } = await openDialog();

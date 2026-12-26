@@ -1,14 +1,11 @@
 {
     "compilerOptions": {
         "noEmit": true,
-        "strict": false,
-        "noImplicitAny": false,
         "module": "es2022",
         "target": "es2022",
         "lib": ["dom", "es2022"],
         "jsx": "react-jsx",
         "allowJs": false,
-        "strictNullChecks": true,
         "moduleResolution": "bundler",
         "verbatimModuleSyntax": true,
         "erasableSyntaxOnly": true,

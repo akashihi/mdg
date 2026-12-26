@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import moment from 'moment';
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { Account } from '../../../src/js/api/model';
+import type { Account, BudgetEntry, ShortBudget } from '../../../src/js/api/model';
 import { choose, renderApp, selects } from '../../support/app';
 import { api } from '../../support/backend';
 import { createBudget, createHousehold } from '../../support/seed';
@@ -15,7 +15,7 @@ const currentTitle = `Budget for: ${beginning} - ${end}`;
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
 // The budget operations are folded, and only the arrow unfolds them
 const unfoldOperations = () => userEvent.click(screen.getAllByTestId('ExpandMoreIcon')[0]);
-const budgetIds = async () => (await api('GET', '/budgets')).budgets.map(b => b.id);
+const budgetIds = async () => (await api('GET', '/budgets')).budgets.map((b: ShortBudget) => b.id);
 
 describe('Budget page', () => {
     let rent: Account;
@@ -58,13 +58,13 @@ describe('Budget page', () => {
 
         expect(await screen.findByText('100 of 900')).toBeInTheDocument();
         const { budget_entries } = await api('GET', `/budgets/${id}/entries`);
-        expect(budget_entries.find(e => e.account_id === rent.id).expected_amount).toBe(900);
+        expect(budget_entries.find((e: BudgetEntry) => e.account_id === rent.id).expected_amount).toBe(900);
     });
 
     it('clears the date of an entry', async () => {
         await createCurrentBudget();
         const { budget_entries } = await api('GET', `/budgets/${id}/entries`);
-        const planned = budget_entries.find(e => e.account_id === rent.id);
+        const planned = budget_entries.find((e: BudgetEntry) => e.account_id === rent.id);
         const url = `/budgets/${id}/entries/${planned.id}`;
         await api('PUT', url, { ...planned, distribution: 'SINGLE', dt: beginning });
         expect((await api('GET', url)).dt).toBe(beginning);

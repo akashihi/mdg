@@ -22,9 +22,10 @@ import { selectActiveRatesWithNames } from '../../src/js/selectors/RateSelector'
 type Changes = { [K in keyof RootState]?: Partial<RootState[K]> };
 
 function stateWith(changes: Changes): RootState {
-    const state = { ...store.getState() };
-    Object.keys(changes).forEach(key => (state[key] = { ...state[key], ...changes[key] }));
-    return state;
+    const slices = Object.entries(store.getState());
+    return Object.fromEntries(
+        slices.map(([key, slice]) => [key, { ...slice, ...changes[key as keyof RootState] }])
+    ) as unknown as RootState;
 }
 
 const account = (id: number, changes: Partial<Account>): Account => ({
