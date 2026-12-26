@@ -9,7 +9,7 @@ import {
     StoreSelectedBudget,
 } from '../reducers/BudgetReducer';
 import { NotifyError } from '../reducers/ErrorReducer';
-import { ShortBudget } from '../api/models/Budget';
+import type { ShortBudget } from '../api/models/Budget';
 
 export function loadCurrentBudget() {
     return wrap(async dispatch => {

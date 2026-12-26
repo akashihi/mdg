@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Budget, ShortBudget, Transaction } from '../../src/js/api/model';
+import type { Budget, ShortBudget, Transaction } from '../../src/js/api/model';
 import BudgetReducer, * as B from '../../src/js/reducers/BudgetReducer';
 import CurrencyReducer, { CurrenciesStore, CurrencyStatusUpdate } from '../../src/js/reducers/CurrencyReducer';
 import SettingReducer, * as S from '../../src/js/reducers/SettingReducer';

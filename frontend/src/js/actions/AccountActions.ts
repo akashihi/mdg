@@ -3,8 +3,8 @@ import * as API from '../api/api';
 import { loadCurrentBudget, loadSelectedBudget } from './BudgetActions';
 import { loadTotalsReport } from './ReportActions';
 
-import { Account } from '../api/models/Account';
-import { GetStateFunc } from '../reducers/rootReducer';
+import type { Account } from '../api/models/Account';
+import type { GetStateFunc } from '../reducers/rootReducer';
 import { selectSelectedBudgetId } from '../selectors/BudgetSelector';
 import { wrap } from './base';
 import { AccountsLoad, AccountsStore, AccountTreeStore } from '../reducers/AccountReducer';

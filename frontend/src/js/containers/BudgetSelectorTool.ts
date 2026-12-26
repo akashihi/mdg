@@ -1,5 +1,5 @@
-import * as Model from '../api/model';
-import { RootState } from '../reducers/rootReducer';
+import type * as Model from '../api/model';
+import type { RootState } from '../reducers/rootReducer';
 import {
     getSelectedBudget,
     selectIsNextBudgetPageAvailable,

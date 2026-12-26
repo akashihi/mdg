@@ -1,7 +1,7 @@
 import { createSelector } from 'reselect';
 import { getRates } from './StateGetters';
 import { selectPrimaryCurrencyId } from './SettingsSelector';
-import { Rate, Currency } from '../api/model';
+import type { Rate, Currency } from '../api/model';
 import { selectActiveCurrencies } from './CurrencySelector';
 import { produce } from 'immer';
 

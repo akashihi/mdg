@@ -14,8 +14,8 @@ import Clear from '@mui/icons-material/Clear';
 import moment from 'moment';
 
 import { accountMenu } from '../../util/AccountUtils';
-import { TransactionFilterProps } from '../../containers/TransactionsFilter';
-import { TransactionFilterParams } from './../../api/api';
+import type { TransactionFilterProps } from '../../containers/TransactionsFilter';
+import type { TransactionFilterParams } from './../../api/api';
 
 export function TransactionsPageFilter(props: TransactionFilterProps) {
     const [periodBeginning, setPeriodBeginning] = useState(moment().subtract(1, 'month'));

@@ -1,7 +1,8 @@
-import { Result } from 'ts-results';
-import * as Model from './model';
+import type { Result } from 'ts-results';
+import type * as Model from './model';
 import { parseListResponse, parseResponse, updateRequestParameters } from './base';
-import Ajv, { JTDSchemaType } from 'ajv/dist/jtd';
+import type { JTDSchemaType } from 'ajv/dist/jtd';
+import Ajv from 'ajv/dist/jtd';
 
 const ajv = new Ajv();
 const settingSchema: JTDSchemaType<Model.Setting> = {

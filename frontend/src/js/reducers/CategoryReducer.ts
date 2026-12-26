@@ -1,6 +1,6 @@
-import { Category } from '../api/model';
+import type { Category } from '../api/model';
 import { createAction, createReducer } from '@reduxjs/toolkit';
-import * as Model from '../api/model';
+import type * as Model from '../api/model';
 
 export const CategoriesLoad = createAction('CategoriesLoad');
 export const CategoriesStore = createAction<Model.Category[]>('CategoriesStore');

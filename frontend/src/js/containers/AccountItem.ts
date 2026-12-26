@@ -2,8 +2,8 @@ import { connect } from 'react-redux';
 
 import AccountWidget from '../components/account/Account';
 import { setFavorite, setOperational, hideAccount, revealAccount } from '../actions/AccountActions';
-import { Account } from '../api/models/Account';
-import { RootState } from '../reducers/rootReducer';
+import type { Account } from '../api/models/Account';
+import type { RootState } from '../reducers/rootReducer';
 
 export interface AccountItemProps {
     account: Account;

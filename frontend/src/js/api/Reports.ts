@@ -1,8 +1,11 @@
-import { Result, Err, Ok, Option, Some } from 'ts-results';
-import * as Model from './model';
+import type { Result, Option } from 'ts-results';
+import { Err, Ok, Some } from 'ts-results';
+import type * as Model from './model';
 import { parseListResponse, parseResponse } from './base';
-import Ajv, { JTDSchemaType } from 'ajv/dist/jtd';
-import moment, { Moment } from 'moment/moment';
+import type { JTDSchemaType } from 'ajv/dist/jtd';
+import Ajv from 'ajv/dist/jtd';
+import type { Moment } from 'moment/moment';
+import moment from 'moment/moment';
 import * as Errors from './errors';
 
 export interface ReportParams {

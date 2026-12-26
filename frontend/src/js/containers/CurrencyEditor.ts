@@ -3,8 +3,8 @@ import { connect } from 'react-redux';
 import { selectActiveCurrencies, selectInactiveCurrencies } from '../selectors/CurrencySelector';
 import ActiveCurrencyEditor from '../components/settings/ActiveCurrencyEditor';
 import { updateCurrency } from '../actions/CurrencyActions';
-import { Currency } from '../api/model';
-import { RootState } from '../reducers/rootReducer';
+import type { Currency } from '../api/model';
+import type { RootState } from '../reducers/rootReducer';
 
 export interface CurrencyEditorState {
     activeCurrencies: Currency[];

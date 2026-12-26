@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import moment from 'moment';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { Account } from '../../../src/js/api/model';
+import type { Account } from '../../../src/js/api/model';
 import { choose, renderApp, selects } from '../../support/app';
 import { api } from '../../support/backend';
 import { createBudget, createHousehold } from '../../support/seed';

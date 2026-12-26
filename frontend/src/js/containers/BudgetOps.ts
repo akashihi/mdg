@@ -1,9 +1,9 @@
 import { connect } from 'react-redux';
 
 import BudgetList from '../components/budget/BudgetList';
-import * as Model from '../api/model';
+import type * as Model from '../api/model';
 import { getSelectedBudget, selectIsNextBudgetPageAvailable } from '../selectors/BudgetSelector';
-import { RootState } from '../reducers/rootReducer';
+import type { RootState } from '../reducers/rootReducer';
 import { loadSelectedBudget, deleteBudget, createBudget } from '../actions/BudgetActions';
 import { selectSelectedBudgetId } from '../selectors/BudgetSelector';
 

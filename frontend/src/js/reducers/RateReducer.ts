@@ -1,4 +1,4 @@
-import { Rate } from '../api/model';
+import type { Rate } from '../api/model';
 import { createAction, createReducer } from '@reduxjs/toolkit';
 
 export const RatesLoad = createAction('RatesLoad');

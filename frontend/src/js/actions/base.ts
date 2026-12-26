@@ -1,4 +1,4 @@
-import { GetStateFunc } from '../reducers/rootReducer';
+import type { GetStateFunc } from '../reducers/rootReducer';
 import { NotifyError } from '../reducers/ErrorReducer';
 
 export function wrap(fn) {

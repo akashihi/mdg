@@ -1,5 +1,5 @@
-import { Account } from './Account';
-import { Pageable } from './Pageable';
+import type { Account } from './Account';
+import type { Pageable } from './Pageable';
 
 export interface Operation {
     // Work around over immer non-propagating draft deep enough. Should be `readonly` too

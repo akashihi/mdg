@@ -1,10 +1,11 @@
-import { Fragment, ReactElement } from 'react';
+import type { ReactElement } from 'react';
+import { Fragment } from 'react';
 import Accordion from '@mui/material/Accordion';
 import AccordionSummary from '@mui/material/AccordionSummary';
 import AccordionDetails from '@mui/material/AccordionDetails';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
-import { ReportParams } from '../../api/api';
+import type { ReportParams } from '../../api/api';
 import BudgetExecutionReport from './BudgetExecutionReport';
 import BudgetCashflowReport from './BudgetCashflowReport';
 

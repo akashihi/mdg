@@ -1,5 +1,5 @@
 import { createAction, createReducer } from '@reduxjs/toolkit';
-import * as Model from '../api/model';
+import type * as Model from '../api/model';
 
 export const AccountsLoad = createAction('AccountsLoad');
 export const AccountsStore = createAction<Model.Account[]>('AccountsStore');

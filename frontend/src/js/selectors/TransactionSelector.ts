@@ -2,7 +2,7 @@ import { createSelector } from 'reselect';
 
 import { getLastTransactions } from './StateGetters';
 import { sprintf } from 'sprintf-js';
-import {
+import type {
     EnrichedOperation,
     EnrichedTransaction,
     Operation,

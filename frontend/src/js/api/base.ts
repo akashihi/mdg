@@ -1,8 +1,10 @@
-import * as Model from './model';
-import { Err, Ok, Result } from 'ts-results';
-import Ajv, { JTDParser, JTDSchemaType } from 'ajv/dist/jtd';
+import type * as Model from './model';
+import type { Result } from 'ts-results';
+import { Err, Ok } from 'ts-results';
+import type { JTDParser, JTDSchemaType } from 'ajv/dist/jtd';
+import Ajv from 'ajv/dist/jtd';
 import * as Errors from './errors';
-import { Pageable } from './models/Pageable';
+import type { Pageable } from './models/Pageable';
 
 const ajv = new Ajv();
 const problemSchema: JTDSchemaType<Model.Problem> = {

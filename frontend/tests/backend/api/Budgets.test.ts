@@ -10,7 +10,7 @@ import {
     saveBudget,
     saveBudgetEntry,
 } from '../../../src/js/api/Budgets';
-import { BudgetEntry } from '../../../src/js/api/model';
+import type { BudgetEntry } from '../../../src/js/api/model';
 import { expectErr, expectOk } from '../../support/results';
 import { createAccount, createBudget, createCategory, createHousehold } from '../../support/seed';
 

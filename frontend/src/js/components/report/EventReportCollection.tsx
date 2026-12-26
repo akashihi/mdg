@@ -6,7 +6,7 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
 import EventsReportByAccount from './EventsReportByAccount';
 import EventsReportByWeight from './EventsReportByWeight';
-import { ReportParams } from '../../api/api';
+import type { ReportParams } from '../../api/api';
 
 export interface EventReportProps extends ReportParams {
     type: string;

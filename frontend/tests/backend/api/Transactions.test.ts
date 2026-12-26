@@ -1,15 +1,16 @@
 import moment from 'moment';
 import { beforeEach, describe, expect, it } from 'vitest';
+import type { TransactionFilterParams } from '../../../src/js/api/Transactions';
 import {
     deleteTransaction,
     listTransactions,
     loadTransactions,
     saveTransaction,
-    TransactionFilterParams,
 } from '../../../src/js/api/Transactions';
-import { Transaction } from '../../../src/js/api/model';
+import type { Transaction } from '../../../src/js/api/model';
 import { expectErr, expectOk } from '../../support/results';
-import { createHousehold, Household } from '../../support/seed';
+import type { Household } from '../../support/seed';
+import { createHousehold } from '../../support/seed';
 
 let household: Household;
 

@@ -5,7 +5,7 @@ import { listCurrencies, saveCurrency } from '../../../src/js/api/Currency';
 import { listRates } from '../../../src/js/api/Rates';
 import { listSettings, saveSetting } from '../../../src/js/api/Settings';
 import { listTags } from '../../../src/js/api/Tags';
-import { Currency, Setting } from '../../../src/js/api/model';
+import type { Currency, Setting } from '../../../src/js/api/model';
 import { expectErr, expectOk } from '../../support/results';
 import { createCategory, createHousehold } from '../../support/seed';
 

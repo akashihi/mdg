@@ -12,6 +12,7 @@ export default defineConfig(
     {
         files: ['**/*.{ts,tsx,mts}'],
         extends: [js.configs.recommended, tseslint.configs.recommended],
+        rules: { '@typescript-eslint/consistent-type-imports': 'error' },
     },
     {
         files: ['src/**/*.{ts,tsx}'],

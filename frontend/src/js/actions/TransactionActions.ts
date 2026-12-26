@@ -1,11 +1,11 @@
 import moment from 'moment';
 
-import { Transaction } from '../api/models/Transaction';
+import type { Transaction } from '../api/models/Transaction';
 import { loadAccountList } from './AccountActions';
 import { loadTotalsReport } from './ReportActions';
 import { loadCurrentBudget, loadSelectedBudget } from './BudgetActions';
 import { selectSelectedBudgetId } from '../selectors/BudgetSelector';
-import { GetStateFunc } from '../reducers/rootReducer';
+import type { GetStateFunc } from '../reducers/rootReducer';
 import { wrap } from './base';
 import * as API from '../api/api';
 import {

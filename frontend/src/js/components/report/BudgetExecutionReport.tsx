@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import Highcharts from 'highcharts';
 import HighchartsReact from 'highcharts-react-official';
-import { BudgetExecutionReport as BudgetExecutionReportType } from '../../api/models/Report';
-import { ReportParams } from '../../api/api';
+import type { BudgetExecutionReport as BudgetExecutionReportType } from '../../api/models/Report';
+import type { ReportParams } from '../../api/api';
 import * as API from '../../api/api';
 
 export function BudgetExecutionReport(props: ReportParams) {

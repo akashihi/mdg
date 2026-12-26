@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { accountsTree, deleteAccount, getAccountStatus, listAccounts, saveAccount } from '../../../src/js/api/Accounts';
-import { Account } from '../../../src/js/api/model';
+import type { Account } from '../../../src/js/api/model';
 import { api } from '../../support/backend';
 import { expectErr, expectOk } from '../../support/results';
 import { createAccount, createCategory, createHousehold } from '../../support/seed';

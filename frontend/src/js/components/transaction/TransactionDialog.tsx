@@ -23,8 +23,8 @@ import { produce } from 'immer';
 import Backdrop from '@mui/material/Backdrop';
 import CircularProgress from '@mui/material/CircularProgress';
 
-import { TransactionDialogProps } from '../../containers/TransactionEditor';
-import { EditedOperation, EditedTransaction, Operation } from '../../api/models/Transaction';
+import type { TransactionDialogProps } from '../../containers/TransactionEditor';
+import type { EditedOperation, EditedTransaction, Operation } from '../../api/models/Transaction';
 import {
     validateAccountSelected,
     validateOperationAmount,

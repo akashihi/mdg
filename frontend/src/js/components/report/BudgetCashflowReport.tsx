@@ -2,7 +2,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import Highcharts from 'highcharts';
 import HighchartsReact from 'highcharts-react-official';
 import * as API from '../../api/api';
-import * as Model from '../../api/model';
+import type * as Model from '../../api/model';
 import BudgetSelectorTool from '../../containers/BudgetSelectorTool';
 
 export function BudgetCashflowReport(props: { primaryCurrencyName: string }) {

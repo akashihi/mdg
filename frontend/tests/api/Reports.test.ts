@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { Result } from 'ts-results';
+import type { Result } from 'ts-results';
 import moment from 'moment/moment';
+import type { ReportParams } from '../../src/js/api/Reports';
 import {
     formatDates,
     loadAssetReport,
@@ -11,7 +12,6 @@ import {
     loadEvaluationReport,
     loadEventsReport,
     loadTotalsReport,
-    ReportParams,
     reportDatesToParams,
     resetEvaluationCache,
 } from '../../src/js/api/Reports';

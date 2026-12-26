@@ -10,9 +10,9 @@ import { TextField, Switch } from 'formik-mui';
 import MenuItem from '@mui/material/MenuItem';
 import { Formik, Form, Field, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
-import { AccountDialogProps } from '../../containers/AccountEditor';
+import type { AccountDialogProps } from '../../containers/AccountEditor';
 import { mapCategoryListToMenu } from '../../util/CategoryUtils';
-import { Account } from '../../api/models/Account';
+import type { Account } from '../../api/models/Account';
 import * as API from '../../api/api';
 
 function AccountDialog(props: AccountDialogProps) {

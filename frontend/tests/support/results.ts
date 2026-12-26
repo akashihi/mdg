@@ -1,4 +1,4 @@
-import { Result } from 'ts-results';
+import type { Result } from 'ts-results';
 
 export function expectOk<T, E>(result: Result<T, E>): T {
     if (!result.ok) {

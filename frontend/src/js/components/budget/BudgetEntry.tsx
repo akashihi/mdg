@@ -2,9 +2,10 @@ import { useState, Fragment, useMemo } from 'react';
 import TextField from '@mui/material/TextField';
 import Grid from '@mui/material/Grid';
 import CircularProgressWithLabel from '../../widgets/CircularProgressWithLabel';
-import { BudgetEntry, BudgetEntryTreeNode } from '../../api/model';
+import type { BudgetEntry, BudgetEntryTreeNode } from '../../api/model';
 import Divider from '@mui/material/Divider';
-import ReactThreeToggle, { ReactThreeToggleProps } from 'react-three-toggle';
+import type { ReactThreeToggleProps } from 'react-three-toggle';
+import ReactThreeToggle from 'react-three-toggle';
 import DatePicker from 'react-date-picker';
 import moment from 'moment/moment';
 

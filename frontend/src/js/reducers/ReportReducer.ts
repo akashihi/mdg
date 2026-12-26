@@ -1,4 +1,4 @@
-import { TotalsReport } from '../api/models/Report';
+import type { TotalsReport } from '../api/models/Report';
 import { createAction, createReducer } from '@reduxjs/toolkit';
 
 export const TotalsReportLoad = createAction('TotalsReportLoad');

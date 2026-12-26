@@ -1,8 +1,8 @@
 import { useEffect, useState, useRef } from 'react';
 import Highcharts from 'highcharts';
 import HighchartsReact from 'highcharts-react-official';
-import { Report } from '../../api/model';
-import { ReportParams } from '../../api/api';
+import type { Report } from '../../api/model';
+import type { ReportParams } from '../../api/api';
 import * as API from '../../api/api';
 
 export interface AssetReportWidgetProps {

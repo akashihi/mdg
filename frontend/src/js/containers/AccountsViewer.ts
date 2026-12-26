@@ -1,11 +1,12 @@
 import { connect } from 'react-redux';
 
 import AccountsPage from '../components/account/AccountsPage';
-import { Currency, Category } from '../api/model';
-import { Account, AccountTreeNode } from '../api/models/Account';
-import { RootState } from '../reducers/rootReducer';
+import type { Currency, Category } from '../api/model';
+import type { Account, AccountTreeNode } from '../api/models/Account';
+import type { RootState } from '../reducers/rootReducer';
 import { selectActiveCurrencies, selectPrimaryCurrencyName } from '../selectors/CurrencySelector';
-import { AccountTotals, selectAccountTotals, selectAssetAccount } from '../selectors/AccountSelector';
+import type { AccountTotals } from '../selectors/AccountSelector';
+import { selectAccountTotals, selectAssetAccount } from '../selectors/AccountSelector';
 import { selectPrimaryCurrencyId } from '../selectors/SettingsSelector';
 
 export interface AccountsPageProps {

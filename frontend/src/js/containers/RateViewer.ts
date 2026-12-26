@@ -2,8 +2,8 @@ import { connect } from 'react-redux';
 
 import RateWidget from '../components/RateWidget';
 import { selectActiveRatesWithNames } from '../selectors/RateSelector';
-import { Rate } from '../api/model';
-import { RootState } from '../reducers/rootReducer';
+import type { Rate } from '../api/model';
+import type { RootState } from '../reducers/rootReducer';
 
 export interface RateViewerState {
     rates: Rate[];

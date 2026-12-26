@@ -1,5 +1,5 @@
 import AssetReportWidet from './AssetReportWidet';
-import { EventReportProps } from './EventReportCollection';
+import type { EventReportProps } from './EventReportCollection';
 
 export function EventsReportByAccount(props: EventReportProps) {
     const options = {

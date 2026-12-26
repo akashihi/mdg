@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { wrap } from '../../src/js/actions/base';
-import store, { RootState } from '../../src/js/reducers/rootReducer';
+import type { RootState } from '../../src/js/reducers/rootReducer';
+import store from '../../src/js/reducers/rootReducer';
 import { NotifyError } from '../../src/js/reducers/ErrorReducer';
 
 const getState = (): RootState => store.getState();

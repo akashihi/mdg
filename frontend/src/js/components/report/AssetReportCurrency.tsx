@@ -1,4 +1,4 @@
-import { ReportParams } from '../../api/api';
+import type { ReportParams } from '../../api/api';
 
 import AssetReportWidet from './AssetReportWidet';
 

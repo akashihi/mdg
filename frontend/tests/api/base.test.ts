@@ -7,7 +7,7 @@ import {
     parseResponse,
     updateRequestParameters,
 } from '../../src/js/api/base';
-import { Pageable } from '../../src/js/api/models/Pageable';
+import type { Pageable } from '../../src/js/api/models/Pageable';
 import { expectErr, expectOk } from '../support/results';
 
 interface Item {

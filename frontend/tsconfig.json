@@ -10,6 +10,8 @@
         "allowJs": false,
         "strictNullChecks": true,
         "moduleResolution": "bundler",
+        "verbatimModuleSyntax": true,
+        "erasableSyntaxOnly": true,
         "skipLibCheck": true
     },
     "include": ["src"]

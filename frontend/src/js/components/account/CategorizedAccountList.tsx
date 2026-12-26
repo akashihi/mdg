@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 
 import AccountItem from '../../containers/AccountItem';
-import { AccountTreeNode } from '../../api/models/Account';
+import type { AccountTreeNode } from '../../api/models/Account';
 
 export interface CategorizedAccountListProps {
     tree: AccountTreeNode;

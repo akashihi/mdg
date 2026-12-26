@@ -1,7 +1,7 @@
 import React, { Fragment } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useSnackbar } from 'notistack';
-import { RootState } from './reducers/rootReducer';
+import type { RootState } from './reducers/rootReducer';
 
 export const useNotifier = () => {
     const dispatch = useDispatch();

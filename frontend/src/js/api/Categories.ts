@@ -1,7 +1,9 @@
-import { Result, Option, Some, None } from 'ts-results';
-import * as Model from './model';
+import type { Result, Option } from 'ts-results';
+import { Some, None } from 'ts-results';
+import type * as Model from './model';
 import { parseError, parseListResponse, parseResponse, updateRequestParameters } from './base';
-import Ajv, { JTDSchemaType } from 'ajv/dist/jtd';
+import type { JTDSchemaType } from 'ajv/dist/jtd';
+import Ajv from 'ajv/dist/jtd';
 
 const ajv = new Ajv();
 export const categoryDefinition = {

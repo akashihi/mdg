@@ -24,10 +24,10 @@ import * as API from '../../api/api';
 import TransactionFilter from '../../containers/TransactionsFilter';
 import TransactionDeleteDialog from './TransactionDeleteConfirmation';
 import moment from 'moment';
-import { EnrichedTransaction } from '../../api/models/Transaction';
+import type { EnrichedTransaction } from '../../api/models/Transaction';
 import { enrichTransaction } from '../../selectors/TransactionSelector';
-import { TransactionViewerProps } from '../../containers/TransactionsViewer';
-import { TransactionFilterParams } from '../../api/api';
+import type { TransactionViewerProps } from '../../containers/TransactionsViewer';
+import type { TransactionFilterParams } from '../../api/api';
 
 const defaultFilter: TransactionFilterParams = {
     notEarlier: moment().subtract(1, 'month'),

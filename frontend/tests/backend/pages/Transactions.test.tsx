@@ -9,7 +9,8 @@ import { TransactionEdit } from '../../../src/js/reducers/TransactionReducer';
 import { choose, renderApp, selects } from '../../support/app';
 import { api } from '../../support/backend';
 import { waitForPendingRequests } from '../../support/proxy';
-import { createHousehold, Household } from '../../support/seed';
+import type { Household } from '../../support/seed';
+import { createHousehold } from '../../support/seed';
 import { server } from '../../support/server';
 
 const daysAgo = (days: number) => moment().subtract(days, 'days').format('YYYY-MM-DDTHH:mm:ss');

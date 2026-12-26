@@ -9,7 +9,7 @@ import IconButton from '@mui/material/IconButton';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import { NavLink, useLocation } from 'react-router-dom';
-import { TopBarProps } from '../containers/TopBar';
+import type { TopBarProps } from '../containers/TopBar';
 
 function SmallTopBar() {
     const [anchorEl, setAnchorEl] = useState<Element | null>(null);

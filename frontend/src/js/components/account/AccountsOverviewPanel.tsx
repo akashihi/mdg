@@ -2,7 +2,7 @@ import { Fragment } from 'react';
 import CardContent from '@mui/material/CardContent';
 import CardHeader from '@mui/material/CardHeader';
 
-import { AccountsOverviewProps } from '../../containers/AccountsOverview';
+import type { AccountsOverviewProps } from '../../containers/AccountsOverview';
 import Account from '../../containers/AccountItem';
 
 function AccountsOverviewPanel(props: AccountsOverviewProps) {

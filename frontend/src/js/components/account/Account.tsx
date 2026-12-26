@@ -7,7 +7,7 @@ import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
 import Edit from '@mui/icons-material/Edit';
 import Grid from '@mui/material/Grid';
-import { AccountWidgetProps } from '../../containers/AccountItem';
+import type { AccountWidgetProps } from '../../containers/AccountItem';
 
 function Account(props: AccountWidgetProps) {
     let balanceStyle = {

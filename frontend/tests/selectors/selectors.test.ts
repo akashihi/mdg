@@ -1,7 +1,8 @@
 import moment from 'moment';
 import { describe, expect, it } from 'vitest';
-import { Account, Budget } from '../../src/js/api/model';
-import store, { RootState } from '../../src/js/reducers/rootReducer';
+import type { Account, Budget } from '../../src/js/api/model';
+import type { RootState } from '../../src/js/reducers/rootReducer';
+import store from '../../src/js/reducers/rootReducer';
 import {
     selectAccountCurrencies,
     selectAccountNames,

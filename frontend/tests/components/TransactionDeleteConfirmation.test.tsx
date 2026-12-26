@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import moment from 'moment';
 import { describe, expect, it, vi } from 'vitest';
-import { EnrichedTransaction } from '../../src/js/api/models/Transaction';
+import type { EnrichedTransaction } from '../../src/js/api/models/Transaction';
 import TransactionDeleteConfirmation from '../../src/js/components/transaction/TransactionDeleteConfirmation';
 
 const tx = {

@@ -2,8 +2,8 @@ import { useEffect, useState, useRef } from 'react';
 import Highcharts from 'highcharts';
 import sunburst from 'highcharts/modules/sunburst.js';
 import HighchartsReact from 'highcharts-react-official';
-import { EventReportProps } from './EventReportCollection';
-import { PieData } from '../../api/model';
+import type { EventReportProps } from './EventReportCollection';
+import type { PieData } from '../../api/model';
 import * as API from '../../api/api';
 
 sunburst(Highcharts);

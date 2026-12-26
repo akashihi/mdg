@@ -1,5 +1,5 @@
 import { createAction, createReducer } from '@reduxjs/toolkit';
-import { OverviewSetting } from '../api/models/Setting';
+import type { OverviewSetting } from '../api/models/Setting';
 import { overviewSettingParse } from '../api/Settings';
 
 export const SettingsLoad = createAction('SettingsLoad');
@@ -11,19 +11,21 @@ export const InitiateReportingRefresh = createAction('InitiateReportingRefresh')
 export const ReportingRefreshComplete = createAction('ReportingRefreshComplete');
 export const ReportingRefreshFail = createAction('ReportingRefreshFail');
 
-export enum ReindexUiState {
-    NotRequested = 'NotRequested',
-    InProgress = 'InProgress',
-    Complete = 'Complete',
-    Failed = 'Failed',
-}
+export const ReindexUiState = {
+    NotRequested: 'NotRequested',
+    InProgress: 'InProgress',
+    Complete: 'Complete',
+    Failed: 'Failed',
+} as const;
+export type ReindexUiState = (typeof ReindexUiState)[keyof typeof ReindexUiState];
 
-export enum ReportingRefreshUiState {
-    NotRequested = 'NotRequested',
-    InProgress = 'InProgress',
-    Complete = 'Complete',
-    Failed = 'Failed',
-}
+export const ReportingRefreshUiState = {
+    NotRequested: 'NotRequested',
+    InProgress: 'InProgress',
+    Complete: 'Complete',
+    Failed: 'Failed',
+} as const;
+export type ReportingRefreshUiState = (typeof ReportingRefreshUiState)[keyof typeof ReportingRefreshUiState];
 
 export interface SettingState {
     readonly primaryCurrency: number;

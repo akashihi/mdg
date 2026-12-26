@@ -2,7 +2,7 @@ import { produce } from 'immer';
 
 import { loadCategoryList } from './CategoryActions';
 import { loadTotalsReport } from './ReportActions';
-import { Currency } from '../api/model';
+import type { Currency } from '../api/model';
 import { wrap } from './base';
 import * as API from '../api/api';
 import { CurrenciesLoad, CurrenciesStore, CurrencyStatusUpdate } from '../reducers/CurrencyReducer';

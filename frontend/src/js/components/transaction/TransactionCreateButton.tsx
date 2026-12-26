@@ -1,6 +1,6 @@
 import AddCirce from '@mui/icons-material/AddCircleOutline';
 import Fab from '@mui/material/Fab';
-import { TransactionCreateButtonProps } from '../../containers/TransactionCreate';
+import type { TransactionCreateButtonProps } from '../../containers/TransactionCreate';
 
 export function TransactionCreateButton(props: TransactionCreateButtonProps) {
     return (

@@ -2,8 +2,8 @@ import { loadAccountList } from './AccountActions';
 import { loadTotalsReport } from './ReportActions';
 
 import * as API from '../api/api';
-import * as Model from '../api/model';
-import { OverviewPanels, Setting } from '../api/model';
+import type * as Model from '../api/model';
+import type { OverviewPanels, Setting } from '../api/model';
 import { wrap } from './base';
 import {
     InitiateReindex,
@@ -15,7 +15,7 @@ import {
     SettingsStore,
 } from '../reducers/SettingReducer';
 import { NotifyError } from '../reducers/ErrorReducer';
-import { GetStateFunc } from '../reducers/rootReducer';
+import type { GetStateFunc } from '../reducers/rootReducer';
 import { produce } from 'immer';
 
 export function loadSettingList() {

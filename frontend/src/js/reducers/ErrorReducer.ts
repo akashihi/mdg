@@ -1,5 +1,5 @@
 import { createAction, createReducer } from '@reduxjs/toolkit';
-import * as Model from '../api/model';
+import type * as Model from '../api/model';
 
 export const NotifyError = createAction<Model.Problem>('NotifyError');
 

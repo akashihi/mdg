@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { AccountType } from '../../src/js/api/models/Account';
-import { Operation } from '../../src/js/api/models/Transaction';
+import type { AccountType } from '../../src/js/api/models/Account';
+import type { Operation } from '../../src/js/api/models/Transaction';
 import { enrichTransaction } from '../../src/js/selectors/TransactionSelector';
 
 const op = (account_type: AccountType, amount: number, rate?: number): Operation => ({

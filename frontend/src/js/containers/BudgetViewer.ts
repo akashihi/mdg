@@ -2,8 +2,8 @@ import { connect } from 'react-redux';
 
 import BudgetPage from '../components/budget/BudgetPage';
 import { getSelectedBudget } from '../selectors/BudgetSelector';
-import { Budget } from '../api/models/Budget';
-import { RootState } from '../reducers/rootReducer';
+import type { Budget } from '../api/models/Budget';
+import type { RootState } from '../reducers/rootReducer';
 import { reportError } from '../actions/ErrorActions';
 import { loadSelectedBudget } from '../actions/BudgetActions';
 

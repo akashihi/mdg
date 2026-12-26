@@ -1,5 +1,5 @@
 import { produce } from 'immer';
-import * as Model from '../api/model';
+import type * as Model from '../api/model';
 import moment from 'moment';
 import { createAction, createReducer } from '@reduxjs/toolkit';
 

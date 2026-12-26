@@ -1,13 +1,13 @@
 import { Fragment, useEffect, useState } from 'react';
 import ReactSpeedometer from 'react-d3-speedometer';
 import * as API from '../../api/api';
-import { EvaluationReport } from '../../api/models/Report';
+import type { EvaluationReport } from '../../api/models/Report';
 import CardHeader from '@mui/material/CardHeader';
 import CardContent from '@mui/material/CardContent';
 import Backdrop from '@mui/material/Backdrop';
 import CircularProgress from '@mui/material/CircularProgress';
 import Grid from '@mui/material/Grid';
-import { FinanceEvaluationPanelProps } from '../../containers/FinanceEvaluation';
+import type { FinanceEvaluationPanelProps } from '../../containers/FinanceEvaluation';
 
 export function FinanceEvaluationPanel(props: FinanceEvaluationPanelProps) {
     const [report, setReport] = useState<EvaluationReport>({ income: 0, debt: 0, budget: 0, cash: 0, state: 0 });

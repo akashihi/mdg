@@ -1,5 +1,6 @@
 import { Fragment, useState } from 'react';
-import moment, { Moment } from 'moment';
+import type { Moment } from 'moment';
+import moment from 'moment';
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
 import DatePicker from 'react-date-picker';
@@ -12,7 +13,7 @@ import Grid from '@mui/material/Grid';
 import AssetReportCollection from './AssetReportCollection';
 import BudgetReportCollection from './BudgetReportCollection';
 import EventReportCollection from './EventReportCollection';
-import { ReportsViewerProps } from '../../containers/ReportsViewer';
+import type { ReportsViewerProps } from '../../containers/ReportsViewer';
 
 export function ReportsPage(props: ReportsViewerProps) {
     const [startDate, setStartDate] = useState<Moment>(moment().subtract(1, 'month'));

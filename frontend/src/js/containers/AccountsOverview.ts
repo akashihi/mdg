@@ -1,8 +1,8 @@
 import { connect } from 'react-redux';
 
 import AccountsOverviewPanel from '../components/account/AccountsOverviewPanel';
-import { RootState } from '../reducers/rootReducer';
-import { Account } from '../api/models/Account';
+import type { RootState } from '../reducers/rootReducer';
+import type { Account } from '../api/models/Account';
 import { selectFavoriteAccounts } from '../selectors/AccountSelector';
 
 export interface AccountsOverviewProps {

@@ -2,7 +2,7 @@ import { connect } from 'react-redux';
 
 import FinanceEvaluationPanel from '../components/report/FinanceEvaluationPanel';
 import { selectPrimaryCurrencyName } from '../selectors/CurrencySelector';
-import { RootState } from '../reducers/rootReducer';
+import type { RootState } from '../reducers/rootReducer';
 import { reportError } from '../actions/ErrorActions';
 
 export interface FinanceEvaluationPanelState {

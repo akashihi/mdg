@@ -11,11 +11,11 @@ import Button from '@mui/material/Button';
 import { BudgetCategoryEntry, BudgetEntry } from './BudgetEntry';
 import BudgetSelector from '../../containers/BudgetOps';
 import BudgetInfo from './BudgetInfo';
-import { BudgetViewerProps } from '../../containers/BudgetViewer';
-import { BudgetEntryTreeNode } from '../../api/models/Budget';
+import type { BudgetViewerProps } from '../../containers/BudgetViewer';
+import type { BudgetEntryTreeNode } from '../../api/models/Budget';
 import List from '@mui/material/List';
 import ListItemText from '@mui/material/ListItemText';
-import { BudgetEntry as BudgetEntryType } from '../../api/models/Budget';
+import type { BudgetEntry as BudgetEntryType } from '../../api/models/Budget';
 import * as API from '../../api/api';
 
 const cardStyle = {

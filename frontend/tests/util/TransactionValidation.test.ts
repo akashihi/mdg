@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EditedOperation, EditedTransaction } from '../../src/js/api/models/Transaction';
+import type { EditedOperation, EditedTransaction } from '../../src/js/api/models/Transaction';
 import {
     validateAccountSelected,
     validateOperationAmount,

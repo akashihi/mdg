@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
-import { Account, Budget, Category, Transaction } from '../../src/js/api/model';
+import type { Account, Budget, Category, Transaction } from '../../src/js/api/model';
 import { api } from './backend';
 
 // The same fixtures the api-test suite uses, keyed like "Account:Asset:V1"

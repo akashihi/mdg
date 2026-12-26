@@ -1,4 +1,4 @@
-import { Currency, Category } from '../model';
+import type { Currency, Category } from '../model';
 
 export type AccountType = 'ASSET' | 'INCOME' | 'EXPENSE';
 
