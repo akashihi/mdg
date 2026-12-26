@@ -1,4 +1,4 @@
-import React, { Fragment, useState } from 'react';
+import { Fragment, useState } from 'react';
 import { CurrencyEditorProps } from '../../containers/CurrencyEditor';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';

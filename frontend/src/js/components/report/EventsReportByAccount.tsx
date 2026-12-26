@@ -1,4 +1,3 @@
-import React from 'react';
 import AssetReportWidet from './AssetReportWidet';
 import { EventReportProps } from './EventReportCollection';
 

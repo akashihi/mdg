@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { BudgetOverviewProps } from '../../containers/BudgetOverview';
 import BudgetInfo from './BudgetInfo';
 

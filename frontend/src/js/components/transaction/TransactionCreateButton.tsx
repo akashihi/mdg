@@ -1,4 +1,3 @@
-import React from 'react';
 import AddCirce from '@mui/icons-material/AddCircleOutline';
 import Fab from '@mui/material/Fab';
 import { TransactionCreateButtonProps } from '../../containers/TransactionCreate';

@@ -1,4 +1,4 @@
-import React from 'react';
+import type { JSX } from 'react';
 import { Category } from '../api/model';
 import MenuItem from '@mui/material/MenuItem';
 

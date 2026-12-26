@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import Highcharts from 'highcharts';
 import sunburst from 'highcharts/modules/sunburst.js';
 import HighchartsReact from 'highcharts-react-official';

@@ -1,4 +1,3 @@
-import React from 'react';
 import { ReportParams } from '../../api/api';
 import AssetReportWidet from './AssetReportWidet';
 

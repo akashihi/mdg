@@ -1,4 +1,4 @@
-import React, { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import ReactSpeedometer from 'react-d3-speedometer';
 import * as API from '../../api/api';
 import { EvaluationReport } from '../../api/models/Report';

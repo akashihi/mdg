@@ -5,14 +5,12 @@
         "noImplicitAny": false,
         "module": "es2022",
         "target": "es2022",
-        "lib": ["dom", "dom.iterable", "es2022"],
-        "jsx": "react",
+        "lib": ["dom", "es2022"],
+        "jsx": "react-jsx",
         "allowJs": false,
         "strictNullChecks": true,
-        "allowSyntheticDefaultImports": true,
         "moduleResolution": "bundler",
-        "skipLibCheck": true,
-        "types": []
+        "skipLibCheck": true
     },
     "include": ["src"]
 }

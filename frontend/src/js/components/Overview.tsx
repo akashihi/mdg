@@ -1,4 +1,4 @@
-import React, { Fragment } from 'react';
+import { Fragment, type JSX } from 'react';
 import Grid from '@mui/material/Grid';
 import Card from '@mui/material/Card';
 
