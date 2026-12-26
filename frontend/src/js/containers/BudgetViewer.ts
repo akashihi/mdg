@@ -1,3 +1,4 @@
+import type { ResolveThunks } from 'react-redux';
 import { connect } from 'react-redux';
 
 import BudgetPage from '../components/budget/BudgetPage';
@@ -19,6 +20,6 @@ const mapStateToProps = (state: RootState): BudgetViewerState => {
 
 const mapDispatchToProps = { reportError, loadSelectedBudget };
 
-export type BudgetViewerProps = BudgetViewerState & typeof mapDispatchToProps;
+export type BudgetViewerProps = BudgetViewerState & ResolveThunks<typeof mapDispatchToProps>;
 
 export default connect(mapStateToProps, mapDispatchToProps)(BudgetPage);

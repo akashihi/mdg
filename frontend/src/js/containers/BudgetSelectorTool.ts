@@ -6,6 +6,7 @@ import {
     selectSelectedBudgetId,
 } from '../selectors/BudgetSelector';
 import { loadCurrentBudget, loadInitialBudgets, loadNextBudgetPage } from '../actions/BudgetActions';
+import type { ResolveThunks } from 'react-redux';
 import { connect } from 'react-redux';
 import BudgetSelector from '../components/budget/BudgetSelector';
 
@@ -36,6 +37,6 @@ const mapStateToProps = (state: RootState, ownProps: BudgetSelectorToolProps): B
 
 const mapDispatchToProps = { loadNextBudgetPage, loadInitialBudgets, loadCurrentBudget };
 
-export type BudgetSelectorProps = BudgetSelectorState & typeof mapDispatchToProps;
+export type BudgetSelectorProps = BudgetSelectorState & ResolveThunks<typeof mapDispatchToProps>;
 
 export default connect(mapStateToProps, mapDispatchToProps)(BudgetSelector);

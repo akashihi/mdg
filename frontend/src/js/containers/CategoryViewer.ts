@@ -1,3 +1,4 @@
+import type { ResolveThunks } from 'react-redux';
 import { connect } from 'react-redux';
 
 import CategoryViewerWidget from '../components/category/CategoryViewerWidget';
@@ -18,6 +19,6 @@ const mapStateToProps = (state: RootState): CategoryViewerState => {
 };
 const mapDispatchToProps = { updateCategory, deleteCategory };
 
-export type CategoryViewerProps = CategoryViewerState & typeof mapDispatchToProps;
+export type CategoryViewerProps = CategoryViewerState & ResolveThunks<typeof mapDispatchToProps>;
 
 export default connect(mapStateToProps, mapDispatchToProps)(CategoryViewerWidget);

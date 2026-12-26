@@ -1,3 +1,4 @@
+import type { ResolveThunks } from 'react-redux';
 import { connect } from 'react-redux';
 
 import BudgetList from '../components/budget/BudgetList';
@@ -25,6 +26,6 @@ const mapStateToProps = (state: RootState): BudgetOpState => {
 
 const mapDispatchToProps = { loadSelectedBudget, deleteBudget, createBudget };
 
-export type BudgetOpsProps = BudgetOpState & typeof mapDispatchToProps;
+export type BudgetOpsProps = BudgetOpState & ResolveThunks<typeof mapDispatchToProps>;
 
 export default connect(mapStateToProps, mapDispatchToProps)(BudgetList);

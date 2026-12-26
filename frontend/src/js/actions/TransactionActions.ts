@@ -5,7 +5,7 @@ import { loadAccountList } from './AccountActions';
 import { loadTotalsReport } from './ReportActions';
 import { loadCurrentBudget, loadSelectedBudget } from './BudgetActions';
 import { selectSelectedBudgetId } from '../selectors/BudgetSelector';
-import type { GetStateFunc } from '../reducers/rootReducer';
+import type { AppDispatch } from '../reducers/rootReducer';
 import { wrap } from './base';
 import * as API from '../api/api';
 import {
@@ -45,7 +45,7 @@ export function closeTransactionDialog() {
     return TransactionDialogClose();
 }
 
-async function saveTransaction(tx: Transaction, dispatch) {
+async function saveTransaction(tx: Transaction, dispatch: AppDispatch) {
     dispatch(TransactionSaving(true));
     try {
         return await API.saveTransaction(tx);
@@ -56,7 +56,7 @@ async function saveTransaction(tx: Transaction, dispatch) {
 
 // The dialog keeps its content until the transaction is stored, so nothing is lost when saving fails
 export function updateTransaction(tx: Transaction, closeDialog: boolean) {
-    return wrap(async (dispatch, getState: GetStateFunc) => {
+    return wrap(async (dispatch, getState) => {
         const result = await saveTransaction(tx, dispatch);
         if (result.ok) {
             if (closeDialog) {

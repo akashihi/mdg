@@ -1,3 +1,4 @@
+import type { ResolveThunks } from 'react-redux';
 import { connect } from 'react-redux';
 
 import { selectActiveCurrencies } from '../selectors/CurrencySelector';
@@ -36,6 +37,6 @@ const mapDispatchToProps = {
     setOverviewWidget,
 };
 
-export type SettingsEditorProps = SettingsEditorState & typeof mapDispatchToProps;
+export type SettingsEditorProps = SettingsEditorState & ResolveThunks<typeof mapDispatchToProps>;
 
 export default connect(mapStateToProps, mapDispatchToProps)(SettingsEditorWidget);

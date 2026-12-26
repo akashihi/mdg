@@ -4,7 +4,7 @@ import { loadCurrentBudget, loadSelectedBudget } from './BudgetActions';
 import { loadTotalsReport } from './ReportActions';
 
 import type { Account } from '../api/models/Account';
-import type { GetStateFunc } from '../reducers/rootReducer';
+import type { AppDispatch } from '../reducers/rootReducer';
 import { selectSelectedBudgetId } from '../selectors/BudgetSelector';
 import { wrap } from './base';
 import { AccountsLoad, AccountsStore, AccountTreeStore } from '../reducers/AccountReducer';
@@ -44,7 +44,7 @@ export function loadAccountTree() {
 }
 
 export function setFavorite(account: Account, favorite: boolean) {
-    return dispatch => {
+    return (dispatch: AppDispatch) => {
         const updatedAccount: Account = produce(draft => {
             draft.favorite = favorite;
         })(account);
@@ -53,7 +53,7 @@ export function setFavorite(account: Account, favorite: boolean) {
 }
 
 export function setOperational(account: Account, operational: boolean) {
-    return dispatch => {
+    return (dispatch: AppDispatch) => {
         const updatedAccount: Account = produce(draft => {
             draft.operational = operational;
         })(account);
@@ -62,7 +62,7 @@ export function setOperational(account: Account, operational: boolean) {
 }
 
 function updateHidden(account: Account, value: boolean) {
-    return dispatch => {
+    return (dispatch: AppDispatch) => {
         const updatedAccount: Account = produce(draft => {
             draft.hidden = value;
         })(account);
@@ -78,7 +78,7 @@ export function hideAccount(account: Account) {
 }
 
 export function updateAccount(account: Account) {
-    return wrap(async (dispatch, getState: GetStateFunc) => {
+    return wrap(async (dispatch, getState) => {
         dispatch(AccountsLoad());
 
         const state = getState();

@@ -1,3 +1,4 @@
+import type { ResolveThunks } from 'react-redux';
 import { connect } from 'react-redux';
 
 import { selectActiveCurrencies, selectInactiveCurrencies } from '../selectors/CurrencySelector';
@@ -22,6 +23,6 @@ const mapStateToProps = (state: RootState): CurrencyEditorState => {
 
 const mapDispatchToProps = { updateCurrency };
 
-export type CurrencyEditorProps = CurrencyEditorState & typeof mapDispatchToProps;
+export type CurrencyEditorProps = CurrencyEditorState & ResolveThunks<typeof mapDispatchToProps>;
 
 export default connect(mapStateToProps, mapDispatchToProps)(ActiveCurrencyEditor);

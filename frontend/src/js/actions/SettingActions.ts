@@ -15,7 +15,6 @@ import {
     SettingsStore,
 } from '../reducers/SettingReducer';
 import { NotifyError } from '../reducers/ErrorReducer';
-import type { GetStateFunc } from '../reducers/rootReducer';
 import { produce } from 'immer';
 
 export function loadSettingList() {
@@ -61,7 +60,7 @@ export function setLanguage(locale: string) {
 }
 
 export function setOverviewWidget(position: 'lt' | 'rt' | 'lb' | 'rb', widget: string) {
-    return wrap(async (dispatch, getState: GetStateFunc) => {
+    return wrap(async (dispatch, getState) => {
         const newValue = produce(getState().setting.overview, draft => {
             draft[position] = widget as OverviewPanels;
         });

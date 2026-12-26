@@ -1,3 +1,4 @@
+import type { ResolveThunks } from 'react-redux';
 import { connect } from 'react-redux';
 
 import AccountDialog from '../components/account/AccountDialog';
@@ -36,6 +37,6 @@ const mapStateToProps = (state: RootState, ownProps: AccountEditorProps): Accoun
 
 const mapDispatchToProps = { updateAccount, deleteAccount };
 
-export type AccountDialogProps = AccountEditorState & typeof mapDispatchToProps;
+export type AccountDialogProps = AccountEditorState & ResolveThunks<typeof mapDispatchToProps>;
 
 export default connect(mapStateToProps, mapDispatchToProps)(AccountDialog);

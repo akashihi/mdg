@@ -1,3 +1,4 @@
+import type { ResolveThunks } from 'react-redux';
 import { connect } from 'react-redux';
 
 import FinanceEvaluationPanel from '../components/report/FinanceEvaluationPanel';
@@ -17,6 +18,6 @@ const mapStateToProps = (state: RootState): FinanceEvaluationPanelState => {
 
 const mapDispatchToProps = { reportError };
 
-export type FinanceEvaluationPanelProps = FinanceEvaluationPanelState & typeof mapDispatchToProps;
+export type FinanceEvaluationPanelProps = FinanceEvaluationPanelState & ResolveThunks<typeof mapDispatchToProps>;
 
 export default connect(mapStateToProps, mapDispatchToProps)(FinanceEvaluationPanel);

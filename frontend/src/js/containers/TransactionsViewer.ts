@@ -1,3 +1,4 @@
+import type { ResolveThunks } from 'react-redux';
 import { connect } from 'react-redux';
 
 import TransactionsPage from '../components/transaction/TransactionsPage';
@@ -31,6 +32,6 @@ const mapDispatchToProps = {
     reportError,
 };
 
-export type TransactionViewerProps = TransactionViewerState & typeof mapDispatchToProps;
+export type TransactionViewerProps = TransactionViewerState & ResolveThunks<typeof mapDispatchToProps>;
 
 export default connect(mapStateToProps, mapDispatchToProps)(TransactionsPage);

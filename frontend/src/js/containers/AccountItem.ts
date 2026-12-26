@@ -1,3 +1,4 @@
+import type { ResolveThunks } from 'react-redux';
 import { connect } from 'react-redux';
 
 import AccountWidget from '../components/account/Account';
@@ -27,6 +28,6 @@ const mapStateToProps = (state: RootState, ownProps: AccountItemProps): AccountI
 
 const mapDispatchToProps = { setFavorite, setOperational, hideAccount, revealAccount };
 
-export type AccountWidgetProps = AccountItemState & typeof mapDispatchToProps;
+export type AccountWidgetProps = AccountItemState & ResolveThunks<typeof mapDispatchToProps>;
 
 export default connect(mapStateToProps, mapDispatchToProps)(AccountWidget);

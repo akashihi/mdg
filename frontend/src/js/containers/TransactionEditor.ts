@@ -1,3 +1,4 @@
+import type { ResolveThunks } from 'react-redux';
 import { connect } from 'react-redux';
 
 import TransactionDialog from '../components/transaction/TransactionDialog';
@@ -38,6 +39,6 @@ const mapStateToProps = (state: RootState): TransactionEditorState => {
 
 const mapDispatchToProps = { updateTransaction, closeTransactionDialog };
 
-export type TransactionDialogProps = TransactionEditorState & typeof mapDispatchToProps;
+export type TransactionDialogProps = TransactionEditorState & ResolveThunks<typeof mapDispatchToProps>;
 
 export default connect(mapStateToProps, mapDispatchToProps)(TransactionDialog);
