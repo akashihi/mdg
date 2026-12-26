@@ -72,7 +72,11 @@ export function createBudget(budget: ShortBudget) {
 
 export function loadNextBudgetPage() {
     return wrap(async (dispatch, getState) => {
-        const result = await API.loadBudgets(getState().budget.budgetCursorNext);
+        const cursor = getState().budget.budgetCursorNext;
+        if (cursor === undefined) {
+            return;
+        }
+        const result = await API.loadBudgets(cursor);
         if (result.ok) {
             dispatch(
                 StoreAdditionalBudgets({ data: result.val.budgets, next: result.val.next, left: result.val.left })
