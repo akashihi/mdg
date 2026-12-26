@@ -18,7 +18,7 @@ export default defineConfig({
     },
     webServer: {
         // Always a fresh build, so the tests can't pass on an outdated one
-        command: 'npm run build && node node_modules/vite/bin/vite.js preview --config vite.preview.config.mts',
+        command: 'npm run build && npm run preview',
         url: URL,
         timeout: 180_000,
         reuseExistingServer: false,

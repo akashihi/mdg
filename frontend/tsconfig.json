@@ -1,8 +1,6 @@
 {
     "compilerOptions": {
-        "outDir": "./dist/",
-        "rootDir": "./src",
-        "sourceMap": true,
+        "noEmit": true,
         "strict": false,
         "noImplicitAny": false,
         "module": "es2022",

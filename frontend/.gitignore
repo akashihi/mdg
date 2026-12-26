@@ -107,3 +107,7 @@ jspm_packages
 # Playwright
 test-results
 playwright-report
+
+# Production build
+/dist/
+/dist.tar.gz

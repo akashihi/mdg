@@ -1,8 +1,22 @@
 import { fileURLToPath } from 'node:url';
+import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
+// The backend knows nothing about the /api prefix
+const proxy = { '/api/': { target: 'http://127.0.0.1:8080', rewrite: (path: string) => path.replace(/^\/api/, '') } };
+
 export default defineConfig({
-    resolve: {
+    plugins: [react()],
+    build: {
+        // The same as in tsconfig.json
+        target: 'es2022',
+        license: { fileName: 'licenses.md' },
+    },
+    server: { proxy },
+    // Serves the production build the way default.conf does with nginx. Used by the browser tests
+    preview: { host: '127.0.0.1', port: 4173, strictPort: true, proxy },
+    // Every test project extends this part
+    test: {
         alias: {
             // Redux Toolkit has to share the app's copy of immer, as it does in the production bundle.
             // Left alone it would load its CommonJS build, with a second immer that breaks nested produce() calls
@@ -10,9 +24,6 @@ export default defineConfig({
                 new URL('node_modules/@reduxjs/toolkit/dist/redux-toolkit.esm.js', import.meta.url)
             ),
         },
-    },
-    // Every project extends this part
-    test: {
         // Spies are undone before every test, so one test can't leak a mock into the next
         restoreMocks: true,
         // See the alias above
