@@ -17,6 +17,8 @@ import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
 import DatePicker from 'react-date-picker';
 import TimePicker from 'react-time-picker';
+import 'react-time-picker/dist/TimePicker.css';
+import 'react-clock/dist/Clock.css';
 import Checkbox from '@mui/material/Checkbox';
 import RSelect from 'react-select';
 import { produce } from 'immer';
@@ -345,7 +347,7 @@ export function TransactionDialog(props: TransactionDialogProps) {
             })(tx)
         );
     };
-    const setTime = (time: Date | null) => {
+    const setTime = (time: string | null) => {
         const dt = moment(props.transaction.timestamp);
         if (time !== null) {
             const newTime = moment(time, 'HH:mm');

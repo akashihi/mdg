@@ -118,6 +118,28 @@ describe('Transactions page', () => {
         expect(screen.queryByText('Paycheck', { selector: 'td' })).not.toBeInTheDocument();
     });
 
+    it('changes the time of a transaction', async () => {
+        const day = moment().subtract(1, 'day').format('YYYY-MM-DD');
+        const { id } = await household.addTransaction('Transaction:Rent:V1', {
+            comment: 'Dinner',
+            timestamp: `${day}T10:20:00`,
+        });
+        renderApp('/transactions');
+        await screen.findByRole('cell', { name: 'Dinner' });
+        // The picker drops a half-typed value when the dialog is rendered again, as it is while data is loading
+        await waitForPendingRequests();
+        await userEvent.click(button('Edit', row('Dinner')));
+        const dialog = await screen.findByRole('dialog');
+        const minutes = dialog.querySelector<HTMLInputElement>('input[name="minute"]');
+        expect(minutes).toHaveValue(20);
+        await userEvent.clear(minutes!);
+        await userEvent.type(minutes!, '45');
+        await userEvent.click(button('Save', dialog));
+        await waitFor(async () =>
+            expect(await api('GET', `/transactions/${id}`)).toMatchObject({ timestamp: `${day}T10:45:00` })
+        );
+    });
+
     it('shows nothing below the table when there are no further pages', async () => {
         renderApp('/transactions');
         await screen.findByRole('cell', { name: 'Flat' });

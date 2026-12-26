@@ -12,7 +12,8 @@
         "moduleResolution": "bundler",
         "verbatimModuleSyntax": true,
         "erasableSyntaxOnly": true,
-        "skipLibCheck": true
+        "skipLibCheck": true,
+        "types": ["vite/client"]
     },
     "include": ["src"]
 }
