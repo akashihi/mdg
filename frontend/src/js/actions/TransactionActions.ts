@@ -14,15 +14,12 @@ import {
     TransactionEdit,
     TransactionSave,
     TransactionSaving,
-    TransactionShortListLoad,
     TransactionShortListStore,
 } from '../reducers/TransactionReducer';
 import { NotifyError } from '../reducers/ErrorReducer';
 
 export function loadLastTransactions() {
     return wrap(async dispatch => {
-        dispatch(TransactionShortListLoad);
-
         const periodParams = {
             notLater: moment(),
         };

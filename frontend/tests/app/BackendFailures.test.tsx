@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw/http';
 import { delay } from 'msw/utils/delay';
 import { describe, expect, it } from 'vitest';
@@ -26,6 +26,20 @@ describe('When the backend fails', () => {
         renderApp('/accounts');
         expect(screen.getByRole('button', { name: 'Add account' })).toBeInTheDocument();
         expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
+
+    it('the overview reports a failed financial evaluation', async () => {
+        server.use(
+            http.get('/api/reports/evaluation', () => new HttpResponse('Internal error', { status: 500 })),
+            http.all('/api/*', () => delay('infinite'))
+        );
+        renderApp('/');
+        // Covers the page while the evaluation is loading
+        const card = screen.getByText('Overall financial grade').closest<HTMLElement>('.MuiCard-root');
+        const overlay = within(card!).getByRole('progressbar', { hidden: true });
+        expect(overlay).toBeVisible();
+        expect(await screen.findByRole('alert')).toHaveTextContent('BACKEND_ERROR (500)');
+        await waitFor(() => expect(overlay).not.toBeVisible());
     });
 
     it('the app reports a lost connection', async () => {

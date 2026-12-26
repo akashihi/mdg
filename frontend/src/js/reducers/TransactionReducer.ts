@@ -4,7 +4,6 @@ import moment from 'moment';
 import { createAction, createReducer } from '@reduxjs/toolkit';
 
 export const TransactionShortListStore = createAction<Model.Transaction[]>('TransactionShortListStore');
-export const TransactionShortListLoad = createAction('TransactionShortListLoad');
 export const TransactionCreate = createAction('TransactionCreate');
 export const TransactionEdit = createAction<Model.Transaction>('TransactionEdit');
 export const TransactionDialogClose = createAction('TransactionDialogClose');
@@ -63,9 +62,6 @@ const initialState: TransactionState = {
 
 export default createReducer(initialState, builder => {
     builder
-        .addCase(TransactionShortListLoad, state => {
-            state.lastTransactionList = [];
-        })
         .addCase(TransactionShortListStore, (state, action) => {
             state.lastTransactionList = action.payload;
         })
