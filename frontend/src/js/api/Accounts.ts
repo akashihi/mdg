@@ -59,7 +59,7 @@ const accountListSchema: JTDSchemaType<{ accounts: Model.Account[] }, AccountDef
 };
 
 const accountTreeSchema: JTDSchemaType<
-    { asset: Model.AccountTreeNode; expense: Model.AccountTreeNode; income: Model.AccountTreeNode },
+    Model.AccountTree,
     AccountDefinitions & { accountTreeNode: Model.AccountTreeNode }
 > = {
     definitions: {
@@ -82,16 +82,16 @@ const accountTreeSchema: JTDSchemaType<
     },
 };
 const accountParse = ajv.compileParser<Model.Account>(accountSchema);
-const accountListParse = ajv.compileParser<Record<string, Model.Account[]>>(accountListSchema);
+const accountListParse = ajv.compileParser<{ accounts: Model.Account[] }>(accountListSchema);
 const accountStatusParse = ajv.compileParser<Model.AccountStatus>(accountStatusSchema);
-const accountTreeParse = ajv.compileParser<Record<string, Model.AccountTreeNode>>(accountTreeSchema);
+const accountTreeParse = ajv.compileParser<Model.AccountTree>(accountTreeSchema);
 
 export async function listAccounts(): Promise<Result<Model.Account[], Model.Problem>> {
     const response = await fetch('/api/accounts?embed=currency');
     return parseListResponse(response, accountListParse, 'accounts');
 }
 
-export async function accountsTree(): Promise<Result<Record<string, Model.AccountTreeNode>, Model.Problem>> {
+export async function accountsTree(): Promise<Result<Model.AccountTree, Model.Problem>> {
     const response = await fetch('/api/accounts/tree?embed=currency,category');
     return parseResponse(response, accountTreeParse);
 }

@@ -11,7 +11,7 @@ const tagListSchema: JTDSchemaType<{ tags: string[] }> = {
     },
 };
 
-const tagListParse = ajv.compileParser<Record<string, string[]>>(tagListSchema);
+const tagListParse = ajv.compileParser<{ tags: string[] }>(tagListSchema);
 
 export async function listTags(): Promise<Result<string[], Model.Problem>> {
     const response = await fetch('/api/tags');

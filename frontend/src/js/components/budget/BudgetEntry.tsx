@@ -32,10 +32,7 @@ function entryColor(progress: number, account_type: string): 'error' | 'warning'
 }
 
 export function BudgetCategoryEntry(props: { entry: BudgetEntryTreeNode; indent: number }) {
-    let accountType = 'EXPENSE';
-    if (props.entry.entries.length !== 0 && props.entry.entries[0].account) {
-        accountType = props.entry.entries[0].account.account_type;
-    }
+    const accountType = props.entry.entries[0]?.account?.account_type ?? 'EXPENSE';
 
     return (
         <div style={{ paddingBottom: '8px', fontStyle: 'italic', marginLeft: props.indent * 15 }}>

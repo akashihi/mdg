@@ -44,22 +44,18 @@ export function BudgetExecutionReport(props: ReportParams) {
         },
         tooltip: {
             formatter: function (this: Highcharts.TooltipFormatterContextObject) {
-                const message = `${this.x} You've earned ${chartData.profit[this.point.index]} ${
-                    props.primaryCurrencyName
-                }`;
-                const income = `Your income was ${chartData.actual_income[this.point.index]} ${
-                    props.primaryCurrencyName
-                } of expected ${chartData.expected_income[this.point.index]} ${props.primaryCurrencyName}`;
-                const incomeDiff = `(${(
-                    chartData.actual_income[this.point.index] - chartData.expected_income[this.point.index]
-                ).toFixed(2)} ${props.primaryCurrencyName} difference)`;
-                const expense = `You spend ${-1 * chartData.actual_expense[this.point.index]} ${
-                    props.primaryCurrencyName
-                } of expected ${-1 * chartData.expected_expense[this.point.index]} ${props.primaryCurrencyName}`;
-                const expenseDiff = `(${(
-                    -1 * chartData.actual_expense[this.point.index] -
-                    -1 * chartData.expected_expense[this.point.index]
-                ).toFixed(2)} ${props.primaryCurrencyName} difference)`;
+                const valueOf = (values: number[]) => values[this.point.index] ?? 0;
+                const currency = props.primaryCurrencyName;
+                const actualIncome = valueOf(chartData.actual_income);
+                const expectedIncome = valueOf(chartData.expected_income);
+                const actualExpense = -1 * valueOf(chartData.actual_expense);
+                const expectedExpense = -1 * valueOf(chartData.expected_expense);
+
+                const message = `${this.x} You've earned ${valueOf(chartData.profit)} ${currency}`;
+                const income = `Your income was ${actualIncome} ${currency} of expected ${expectedIncome} ${currency}`;
+                const incomeDiff = `(${(actualIncome - expectedIncome).toFixed(2)} ${currency} difference)`;
+                const expense = `You spend ${actualExpense} ${currency} of expected ${expectedExpense} ${currency}`;
+                const expenseDiff = `(${(actualExpense - expectedExpense).toFixed(2)} ${currency} difference)`;
                 return `${message}<BR/>${income}<BR/>${incomeDiff}<BR/>${expense}<BR/>${expenseDiff}`;
             },
         },

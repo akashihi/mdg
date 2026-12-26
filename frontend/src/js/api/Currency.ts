@@ -29,7 +29,7 @@ const currencyListSchema: JTDSchemaType<{ currencies: Model.Currency[] }, { curr
 };
 
 const currencyParse = ajv.compileParser<Model.Currency>(currencySchema);
-const currencyListParse = ajv.compileParser<Record<string, Model.Currency[]>>(currencyListSchema);
+const currencyListParse = ajv.compileParser<{ currencies: Model.Currency[] }>(currencyListSchema);
 
 export async function listCurrencies(): Promise<Result<Model.Currency[], Model.Problem>> {
     const response = await fetch('/api/currencies');

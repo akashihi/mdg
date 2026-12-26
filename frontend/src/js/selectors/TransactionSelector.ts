@@ -97,18 +97,22 @@ const calculateTransactionTotals = (tx: Transaction): TransactionSummary => {
             summary[account.account_type] = (summary[account.account_type] ?? 0) + amount * (rate ? rate : 1);
         }
     }
-    if (summary.ASSET > 0 && (summary.INCOME !== 0 || summary.EXPENSE !== 0)) {
-        return { color: 'lime', total: summary.ASSET };
+    const { ASSET: asset, EXPENSE: expense = 0 } = summary;
+    if (asset === undefined) {
+        return { color: 'black', total: 0 };
+    }
+    if (asset > 0 && (summary.INCOME !== 0 || summary.EXPENSE !== 0)) {
+        return { color: 'lime', total: asset };
     }
 
-    if (summary.ASSET < 0) {
-        return { color: 'red', total: summary.ASSET };
+    if (asset < 0) {
+        return { color: 'red', total: asset };
     }
 
-    if (summary.ASSET === 0 && summary.EXPENSE > 0) {
-        return { color: 'red', total: summary.EXPENSE };
+    if (asset === 0 && expense > 0) {
+        return { color: 'red', total: expense };
     }
 
     // Default fallback
-    return { color: 'black', total: summary.ASSET };
+    return { color: 'black', total: asset };
 };

@@ -119,7 +119,7 @@ const budgetCashflowReportSchema = {
     },
 };
 
-const totalsReportParse = ajv.compileParser<Record<string, Model.TotalsReport[]>>(totalsReportSchema);
+const totalsReportParse = ajv.compileParser<{ report: Model.TotalsReport[] }>(totalsReportSchema);
 const evaluationReportParse = ajv.compileParser<Model.EvaluationReport>(evaluationReportSchema);
 const reportParse = ajv.compileParser<Model.Report>(reportSchema);
 const hierarchicalReportParse = ajv.compileParser<Model.HierarchicalReport>(hierarchicalReportSchema);

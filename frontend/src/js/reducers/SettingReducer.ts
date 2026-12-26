@@ -54,12 +54,15 @@ export default createReducer(initialState, builder => {
         })
         .addCase(SettingsStore, (state, action) => {
             state.available = true;
-            state.primaryCurrency = parseInt(action.payload['currency.primary']);
+            const primaryCurrency = action.payload['currency.primary'];
+            if (primaryCurrency !== undefined) {
+                state.primaryCurrency = parseInt(primaryCurrency);
+            }
             state.closeTransactionDialog = action.payload['ui.transaction.closedialog'] === 'true';
-            state.language = action.payload['ui.language'];
+            state.language = action.payload['ui.language'] ?? state.language;
             state.indexingUi =
                 state.indexingUi == ReindexUiState.InProgress ? ReindexUiState.Complete : state.indexingUi;
-            const overview = overviewSettingParse(action.payload['ui.overviewpanel.widgets']);
+            const overview = overviewSettingParse(action.payload['ui.overviewpanel.widgets'] ?? '');
             if (overview) {
                 state.overview = overview;
             }

@@ -35,7 +35,7 @@ const categoryListSchema: JTDSchemaType<{ categories: Model.Category[] }, { cate
 };
 
 const categoryParse = ajv.compileParser<Model.Category>(categorySchema);
-const categoryListParse = ajv.compileParser<Record<string, Model.Category[]>>(categoryListSchema);
+const categoryListParse = ajv.compileParser<{ categories: Model.Category[] }>(categoryListSchema);
 
 export async function listCategories(): Promise<Result<Model.Category[], Model.Problem>> {
     const response = await fetch('/api/categories');

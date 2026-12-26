@@ -51,8 +51,9 @@ export function deleteBudget(id: number) {
             dispatch(RemoveBudget(id));
             dispatch(loadCurrentBudget());
             dispatch(loadCurrentBudget());
-            if (getState().budget.budgets.length !== 0) {
-                dispatch(loadSelectedBudget(getState().budget.budgets[0].id));
+            const firstBudget = getState().budget.budgets[0];
+            if (firstBudget) {
+                dispatch(loadSelectedBudget(firstBudget.id));
             }
         }
     });

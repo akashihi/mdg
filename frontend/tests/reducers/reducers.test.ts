@@ -70,6 +70,12 @@ describe('SettingReducer', () => {
         expect(state.overview).toEqual(SettingReducer(undefined, init).overview);
     });
 
+    it('keeps the current values of settings that are missing', () => {
+        const stored = SettingReducer(undefined, S.SettingsStore(settings));
+        const { primaryCurrency, language, overview } = stored;
+        expect(SettingReducer(stored, S.SettingsStore({}))).toMatchObject({ primaryCurrency, language, overview });
+    });
+
     it('completes a running reindex when settings are reloaded', () => {
         const running = SettingReducer(undefined, S.InitiateReindex());
         expect(running.indexingUi).toBe(S.ReindexUiState.InProgress);

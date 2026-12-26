@@ -27,6 +27,12 @@ export interface AccountTreeNode {
     readonly categories: AccountTreeNode[];
 }
 
+export interface AccountTree {
+    readonly asset: AccountTreeNode;
+    readonly income: AccountTreeNode;
+    readonly expense: AccountTreeNode;
+}
+
 export interface AccountStatus {
     readonly id: number;
     readonly deletable: boolean;

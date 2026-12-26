@@ -29,10 +29,10 @@ export function parseError(response: Response, messageJson: string): Model.Probl
     }
 }
 
-export async function parseListResponse<T>(
+export async function parseListResponse<Root extends string, T>(
     response: Response,
-    parser: JTDParser<Record<string, T[]>>,
-    root: string
+    parser: JTDParser<Record<Root, T[]>>,
+    root: Root
 ): Promise<Result<T[], Model.Problem>> {
     const responseJson = await response.text();
     if (response.status >= 400) {

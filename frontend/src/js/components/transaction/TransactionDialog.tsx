@@ -64,32 +64,37 @@ function evaluateEquation(value: string, decimals: number): string {
 }
 
 function SimpleOperationsEditor(props: OperationsEditorProps) {
-    let amountValidity = validateOperationAmount(props.operations[1].amountValue);
-    let leftValidity = validateAccountSelected(props.operations[0].account_id);
-    let rightValidity = validateAccountSelected(props.operations[1].account_id);
+    const [source, destination] = props.operations;
+    if (!source || !destination) {
+        return null;
+    }
+
+    let amountValidity = validateOperationAmount(destination.amountValue);
+    let leftValidity = validateAccountSelected(source.account_id);
+    let rightValidity = validateAccountSelected(destination.account_id);
 
     const setLeftAccount = (id: number) => {
         leftValidity = validateAccountSelected(id);
-        props.setOperationsFunc([{ ...props.operations[0], account_id: id }, props.operations[1]]);
+        props.setOperationsFunc([{ ...source, account_id: id }, destination]);
     };
 
     const setRightAccount = (id: number) => {
         rightValidity = validateAccountSelected(id);
-        props.setOperationsFunc([props.operations[0], { ...props.operations[1], account_id: id }]);
+        props.setOperationsFunc([source, { ...destination, account_id: id }]);
     };
 
     const applyAmount = (value: string) => {
         const evaluated = evaluateEquation(value, 2);
         amountValidity = validateOperationAmount(evaluated);
         let updatedOps = [
-            { ...props.operations[0], amountValue: evaluated },
-            { ...props.operations[1], amountValue: evaluated },
+            { ...source, amountValue: evaluated },
+            { ...destination, amountValue: evaluated },
         ];
         if (amountValidity === null) {
             const amount = parseFloat(evaluated);
             updatedOps = [
-                { ...updatedOps[0], amount: -1 * amount, amountValue: String(-1 * amount) },
-                { ...updatedOps[1], amount: amount },
+                { ...source, amount: -1 * amount, amountValue: String(-1 * amount) },
+                { ...destination, amount: amount, amountValue: evaluated },
             ];
         }
         props.setOperationsFunc(updatedOps);
@@ -101,7 +106,7 @@ function SimpleOperationsEditor(props: OperationsEditorProps) {
                 <FormControl error={leftValidity !== null} fullWidth={true}>
                     <InputLabel htmlFor={'source-simple'}>{leftValidity !== null ? leftValidity : 'Source'}</InputLabel>
                     <Select
-                        value={props.operations[0].account_id}
+                        value={source.account_id}
                         onChange={ev => setLeftAccount(ev.target.value as number)}
                         inputProps={{ id: 'source-simple' }}>
                         {props.accounts}
@@ -113,7 +118,7 @@ function SimpleOperationsEditor(props: OperationsEditorProps) {
                 <TextField
                     label={amountValidity !== null ? amountValidity : 'Amount'}
                     error={amountValidity !== null}
-                    value={props.operations[1].amountValue}
+                    value={destination.amountValue}
                     onChange={ev => applyAmount(ev.target.value as string)}
                 />
             </Grid>
@@ -124,7 +129,7 @@ function SimpleOperationsEditor(props: OperationsEditorProps) {
                         {rightValidity !== null ? rightValidity : 'Destination'}
                     </InputLabel>
                     <Select
-                        value={props.operations[1].account_id}
+                        value={destination.account_id}
                         onChange={ev => setRightAccount(ev.target.value as number)}
                         inputProps={{ id: 'destination-simple' }}>
                         {props.limitedAccounts}
@@ -163,45 +168,28 @@ function FullOperationsEditor(props: OperationsFullEditorProps) {
             .filter(currency => currency === props.primaryCurrencyId);
         if (nonPrimary.length === 0) {
             //Ok, we do not have primary currency at the transaction
-            return props.accountCurrencies[props.operations[0].account_id] === props.accountCurrencies[op.account_id];
+            const first = props.operations[0] ?? op;
+            return props.accountCurrencies[first.account_id] === props.accountCurrencies[op.account_id];
         }
         return false;
     };
 
-    const applyAccount = (index: number, account_id: number) => {
-        props.setOperationsFunc(
-            produce((draft: EditedOperation[]) => {
-                draft[index].account_id = account_id;
-            })(props.operations)
-        );
+    const updateOperation = (index: number, changes: Partial<EditedOperation>) => {
+        props.setOperationsFunc(props.operations.map((op, i) => (i === index ? { ...op, ...changes } : op)));
     };
+
+    const applyAccount = (index: number, account_id: number) => updateOperation(index, { account_id });
 
     const applyRate = (index: number, rate: string) => {
         const evaluated = evaluateEquation(rate, 5);
-        let updatedOps = produce((draft: EditedOperation[]) => {
-            draft[index].rateValue = evaluated;
-        })(props.operations);
-        if (validateRate(evaluated) === null) {
-            const parsed = parseFloat(evaluated);
-            updatedOps = produce((draft: EditedOperation[]) => {
-                draft[index].rate = parsed;
-            })(updatedOps);
-        }
-        props.setOperationsFunc(updatedOps);
+        const valid = validateRate(evaluated) === null;
+        updateOperation(index, { rateValue: evaluated, ...(valid && { rate: parseFloat(evaluated) }) });
     };
 
     const applyAmount = (index: number, amount: string) => {
         const evaluated = evaluateEquation(amount, 2);
-        let updatedOps = produce((draft: EditedOperation[]) => {
-            draft[index].amountValue = evaluated;
-        })(props.operations);
-        if (validateOperationAmount(evaluated) === null) {
-            const parsed = parseFloat(evaluated);
-            updatedOps = produce((draft: EditedOperation[]) => {
-                draft[index].amount = parsed;
-            })(updatedOps);
-        }
-        props.setOperationsFunc(updatedOps);
+        const valid = validateOperationAmount(evaluated) === null;
+        updateOperation(index, { amountValue: evaluated, ...(valid && { amount: parseFloat(evaluated) }) });
     };
 
     const addOp = () => {
@@ -212,9 +200,9 @@ function FullOperationsEditor(props: OperationsFullEditorProps) {
     };
 
     const ops = props.operations.map((op, index) => {
-        const amountValidity = validateOperationAmount(props.operations[index].amountValue);
+        const amountValidity = validateOperationAmount(op.amountValue);
         const accountValidity = validateAccountSelected(op.account_id);
-        const rateValidity = validateRate(props.operations[index].rateValue);
+        const rateValidity = validateRate(op.rateValue);
 
         return (
             <Grid container spacing={2} key={'op' + index} style={{ marginTop: '5px' }}>
@@ -222,7 +210,7 @@ function FullOperationsEditor(props: OperationsFullEditorProps) {
                     <TextField
                         label={amountValidity !== null ? amountValidity : 'Amount'}
                         error={amountValidity !== null}
-                        value={props.operations[index].amountValue}
+                        value={op.amountValue}
                         onChange={ev => applyAmount(index, ev.target.value)}
                     />
                 </Grid>
@@ -230,7 +218,7 @@ function FullOperationsEditor(props: OperationsFullEditorProps) {
                     <TextField
                         label={rateValidity !== null ? rateValidity : 'Rate'}
                         error={rateValidity !== null}
-                        value={props.operations[index].rateValue}
+                        value={op.rateValue}
                         onChange={ev => applyRate(index, ev.target.value)}
                         disabled={checkRateDisabled(op)}
                     />
@@ -401,15 +389,13 @@ export function TransactionDialog(props: TransactionDialogProps) {
             //Too many operations
             return false;
         }
-        if (transaction.operations.length < 2) {
+        const [first, second] = transaction.editedOperations;
+        if (transaction.operations.length < 2 || !first || !second) {
             //Not all ops are set, should be safe for simple editing
             return true;
         }
 
-        return (
-            props.accountCurrencies[transaction.editedOperations[0].account_id] ===
-            props.accountCurrencies[transaction.editedOperations[1].account_id]
-        );
+        return props.accountCurrencies[first.account_id] === props.accountCurrencies[second.account_id];
     };
 
     const tags = props.tags.map(item => {
@@ -423,11 +409,12 @@ export function TransactionDialog(props: TransactionDialogProps) {
     }
 
     const accounts = accountMenu(props.assetTree, props.incomeTree, props.expenseTree);
+    const sourceAccountId = tx.editedOperations[0]?.account_id;
     const limitedAccounts = accountMenu(
         props.assetTree,
         props.incomeTree,
         props.expenseTree,
-        props.accountCurrencies[tx.editedOperations[0].account_id]
+        sourceAccountId === undefined ? undefined : props.accountCurrencies[sourceAccountId]
     );
 
     return (

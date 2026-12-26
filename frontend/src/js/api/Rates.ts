@@ -25,7 +25,7 @@ const rateListSchema: JTDSchemaType<{ rates: Model.Rate[] }> = {
     },
 };
 
-const rateListParse = ajv.compileParser<Record<string, Model.Rate[]>>(rateListSchema);
+const rateListParse = ajv.compileParser<{ rates: Model.Rate[] }>(rateListSchema);
 
 export async function listRates(when: moment.Moment): Promise<Result<Model.Rate[], Model.Problem>> {
     const ts = when.format('YYYY-MM-DDTHH:mm:ss');

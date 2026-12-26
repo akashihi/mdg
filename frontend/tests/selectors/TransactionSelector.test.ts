@@ -34,6 +34,7 @@ describe('enrichTransaction', () => {
             [op('INCOME', -150), op('ASSET', 50), op('EXPENSE', 100)],
             { color: 'lime', total: 50 },
         ],
+        ['no assets at all', [op('INCOME', -70), op('EXPENSE', 70)], { color: 'black', total: 0 }],
     ])('summarises %s', (_, operations, summary) => {
         expect(enrich(...operations).summary).toEqual(summary);
     });
