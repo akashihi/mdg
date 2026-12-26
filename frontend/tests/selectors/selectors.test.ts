@@ -68,7 +68,7 @@ describe('account selectors', () => {
 });
 
 describe('budget selectors', () => {
-    const budget = (id: number) => ({ id } as Budget);
+    const budget = (id: number) => ({ id }) as Budget;
 
     it('prefers the selected budget, then the current one, then today', () => {
         const id = (changes: Changes['budget']) => selectSelectedBudgetId(stateWith({ budget: changes }));

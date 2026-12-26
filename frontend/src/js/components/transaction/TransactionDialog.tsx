@@ -53,7 +53,7 @@ function evaluateEquation(value: string, decimals: number): string {
                     return String(parseFloat(result.toFixed(decimals)));
                 }
                 return String(result);
-            } catch (e) {
+            } catch {
                 return expr;
             }
         }
@@ -346,10 +346,9 @@ export function TransactionDialog(props: TransactionDialogProps) {
         );
     };
     const setTime = (time: Date | null) => {
-        let newTime = moment();
         const dt = moment(props.transaction.timestamp);
         if (time !== null) {
-            newTime = moment(time, 'HH:mm');
+            const newTime = moment(time, 'HH:mm');
             dt.set({
                 hour: newTime.get('hour'),
                 minute: newTime.get('minute'),

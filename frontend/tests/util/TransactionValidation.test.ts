@@ -8,15 +8,13 @@ import {
 } from '../../src/js/util/TransactionValidation';
 
 const transaction = (...ops: [amount: number, rate?: number][]): EditedTransaction => {
-    const operations = ops.map(
-        ([amount, rate]): EditedOperation => ({
-            account_id: 1,
-            amount,
-            rate,
-            amountValue: String(amount),
-            rateValue: String(rate),
-        })
-    );
+    const operations = ops.map(([amount, rate]): EditedOperation => ({
+        account_id: 1,
+        amount,
+        rate,
+        amountValue: String(amount),
+        rateValue: String(rate),
+    }));
     return { id: -1, timestamp: '2017-02-04T10:00:00', operations, editedOperations: operations };
 };
 

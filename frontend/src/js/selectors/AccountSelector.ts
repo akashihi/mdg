@@ -34,12 +34,10 @@ export const selectAccountTotals = createSelector([selectAssetAccount], (account
     };
 });
 
-export const selectAccountNames = createSelector(
-    [getAccounts],
-    (accounts: Account[]): Record<number, string> => Object.fromEntries(accounts.map(a => [a.id, a.name]))
+export const selectAccountNames = createSelector([getAccounts], (accounts: Account[]): Record<number, string> =>
+    Object.fromEntries(accounts.map(a => [a.id, a.name]))
 );
 
-export const selectAccountCurrencies = createSelector(
-    [getAccounts],
-    (accounts: Account[]): Record<number, number> => Object.fromEntries(accounts.map(a => [a.id, a.currency_id]))
+export const selectAccountCurrencies = createSelector([getAccounts], (accounts: Account[]): Record<number, number> =>
+    Object.fromEntries(accounts.map(a => [a.id, a.currency_id]))
 );
