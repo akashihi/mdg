@@ -1,10 +1,10 @@
-import React, { Fragment, useState } from 'react';
-import { CurrencyEditorProps } from '../../containers/CurrencyEditor';
+import { Fragment, useState } from 'react';
+import type { CurrencyEditorProps } from '../../containers/CurrencyEditor';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import ListItemText from '@mui/material/ListItemText';
 import ListItemButton from '@mui/material/ListItemButton';
-import { Currency } from '../../api/model';
+import type { Currency } from '../../api/model';
 import Button from '@mui/material/Button';
 import Grid from '@mui/material/Grid';
 import Backdrop from '@mui/material/Backdrop';

@@ -1,8 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { Result } from 'ts-results';
+import type { Result } from 'ts-results';
 import moment from 'moment/moment';
+import type { ReportParams } from '../../src/js/api/Reports';
 import {
     formatDates,
     loadAssetReport,
@@ -11,7 +12,6 @@ import {
     loadEvaluationReport,
     loadEventsReport,
     loadTotalsReport,
-    ReportParams,
     reportDatesToParams,
     resetEvaluationCache,
 } from '../../src/js/api/Reports';
@@ -41,7 +41,7 @@ const params: ReportParams = {
     primaryCurrencyName: 'EUR',
 };
 
-let fetchSpy: ReturnType<typeof jest.spyOn>;
+let fetchSpy: ReturnType<typeof vi.spyOn>;
 
 function respondWith(body: string | null, status = 200, headers: Record<string, string> = {}): void {
     fetchSpy.mockImplementation(async () => new Response(body, { status, headers }));
@@ -62,7 +62,7 @@ function expectErr<T, E>(result: Result<T, E>): E {
 }
 
 beforeEach(() => {
-    fetchSpy = jest.spyOn(globalThis, 'fetch');
+    fetchSpy = vi.spyOn(globalThis, 'fetch');
     resetEvaluationCache();
 });
 
@@ -215,7 +215,7 @@ describe('report payload shapes', () => {
         respondWith(fixture('income-accounts.json'));
         await loadEventsReport('income', params);
         expect(fetchSpy.mock.calls[1][0]).toBe(
-            '/api/reports/income/accounts/?startDate=2017-02-01&endDate=2017-02-28&granularity=7'
+            '/api/reports/income/accounts?startDate=2017-02-01&endDate=2017-02-28&granularity=7'
         );
     });
 });

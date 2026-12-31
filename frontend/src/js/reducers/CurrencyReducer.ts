@@ -1,6 +1,6 @@
-import { Currency } from '../api/model';
+import type { Currency } from '../api/model';
 import { createAction, createReducer } from '@reduxjs/toolkit';
-import * as Model from '../api/model';
+import type * as Model from '../api/model';
 
 export const CurrenciesLoad = createAction('CurrenciesLoad');
 export const CurrenciesStore = createAction<Model.Currency[]>('CurrenciesStore');
@@ -27,9 +27,9 @@ export default createReducer(initialState, builder => {
         })
         .addCase(CurrencyStatusUpdate, (state, action) => {
             state.available = true;
-            const pos = state.currencies.findIndex(c => c.id == action.payload.id);
-            if (pos !== undefined) {
-                state.currencies[pos].active = action.payload.active;
+            const currency = state.currencies.find(c => c.id == action.payload.id);
+            if (currency) {
+                currency.active = action.payload.active;
             }
         });
 });

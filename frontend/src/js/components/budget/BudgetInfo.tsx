@@ -1,9 +1,9 @@
-import React, { Fragment } from 'react';
+import { Fragment } from 'react';
 import CardContent from '@mui/material/CardContent';
 import CardHeader from '@mui/material/CardHeader';
 import Grid from '@mui/material/Grid';
 import Divider from '@mui/material/Divider';
-import { Budget } from '../../api/model';
+import type { Budget } from '../../api/model';
 import LinearProgress from '@mui/material/LinearProgress';
 import CircularProgressWithLabel from '../../widgets/CircularProgressWithLabel';
 

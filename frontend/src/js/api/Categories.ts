@@ -1,7 +1,9 @@
-import { Result, Option, Some, None } from 'ts-results';
-import * as Model from './model';
+import type { Result, Option } from 'ts-results';
+import { Some, None } from 'ts-results';
+import type * as Model from './model';
 import { parseError, parseListResponse, parseResponse, updateRequestParameters } from './base';
-import Ajv, { JTDSchemaType } from 'ajv/dist/jtd';
+import type { JTDSchemaType } from 'ajv/dist/jtd';
+import Ajv from 'ajv/dist/jtd';
 
 const ajv = new Ajv();
 export const categoryDefinition = {
@@ -13,19 +15,19 @@ export const categoryDefinition = {
     optionalProperties: {
         id: { type: 'uint32' },
         parent_id: { type: 'uint32' },
-        children: { elements: { ref: 'category' } },
+        children: { elements: { ref: 'category' }, nullable: true },
     },
-};
+} satisfies JTDSchemaType<Model.Category, { category: Model.Category }>;
 const categorySchema: JTDSchemaType<Model.Category, { category: Model.Category }> = {
     definitions: {
-        category: categoryDefinition as JTDSchemaType<Model.Category, { category: Model.Category }>,
+        category: categoryDefinition,
     },
     ref: 'category',
 };
 
 const categoryListSchema: JTDSchemaType<{ categories: Model.Category[] }, { category: Model.Category }> = {
     definitions: {
-        category: categoryDefinition as JTDSchemaType<Model.Category, { category: Model.Category }>,
+        category: categoryDefinition,
     },
     properties: {
         categories: { elements: { ref: 'category' } },
@@ -33,7 +35,7 @@ const categoryListSchema: JTDSchemaType<{ categories: Model.Category[] }, { cate
 };
 
 const categoryParse = ajv.compileParser<Model.Category>(categorySchema);
-const categoryListParse = ajv.compileParser<Record<string, Model.Category[]>>(categoryListSchema);
+const categoryListParse = ajv.compileParser<{ categories: Model.Category[] }>(categoryListSchema);
 
 export async function listCategories(): Promise<Result<Model.Category[], Model.Problem>> {
     const response = await fetch('/api/categories');

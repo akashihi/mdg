@@ -2,7 +2,7 @@ import { connect } from 'react-redux';
 
 import ReportsPage from '../components/report/ReportsPage';
 import { selectPrimaryCurrencyName } from '../selectors/CurrencySelector';
-import { RootState } from '../reducers/rootReducer';
+import type { RootState } from '../reducers/rootReducer';
 
 export interface ReportsViewerProps {
     primaryCurrencyName: string;

@@ -1,4 +1,4 @@
-import { EditedTransaction } from '../api/models/Transaction';
+import type { EditedTransaction } from '../api/models/Transaction';
 
 export function validateOperationAmount(amount?: string | number): string | null {
     if (String(amount).endsWith('.')) {
@@ -35,7 +35,7 @@ export function validateTransaction(tx: EditedTransaction): string | null {
         }
         return acc + item.amount;
     }, 0);
-    const easeForMultiCurrency = ops.map(o => o.rate).some((r: number) => r && r != 1);
+    const easeForMultiCurrency = ops.map(o => o.rate).some(r => r && r != 1);
     if (!Number.isNaN(sum)) {
         const fixedSum = sum.toFixed(2);
         if (

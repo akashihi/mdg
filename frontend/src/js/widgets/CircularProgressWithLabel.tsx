@@ -1,7 +1,7 @@
-import CircularProgress, { CircularProgressProps } from '@mui/material/CircularProgress';
+import type { CircularProgressProps } from '@mui/material/CircularProgress';
+import CircularProgress from '@mui/material/CircularProgress';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
-import React from 'react';
 
 export function CircularProgressWithLabel(props: CircularProgressProps & { value: number }) {
     return (

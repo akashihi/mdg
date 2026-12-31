@@ -1,8 +1,9 @@
+import type { ResolveThunks } from 'react-redux';
 import { connect } from 'react-redux';
 
 import TransactionsOverviewPanel from '../components/transaction/TransactionsOverviewPanel';
-import { EnrichedTransaction } from '../api/models/Transaction';
-import { RootState } from '../reducers/rootReducer';
+import type { EnrichedTransaction } from '../api/models/Transaction';
+import type { RootState } from '../reducers/rootReducer';
 import { loadLastTransactions } from '../actions/TransactionActions';
 import { selectLastTransactions } from '../selectors/TransactionSelector';
 
@@ -17,6 +18,6 @@ const mapStateToProps = (state: RootState): TransactionOverviewState => {
 
 const mapDispatchToProps = { loadLastTransactions };
 
-export type TransactionOverviewProps = TransactionOverviewState & typeof mapDispatchToProps;
+export type TransactionOverviewProps = TransactionOverviewState & ResolveThunks<typeof mapDispatchToProps>;
 
 export default connect(mapStateToProps, mapDispatchToProps)(TransactionsOverviewPanel);

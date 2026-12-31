@@ -1,4 +1,3 @@
-import React from 'react';
 import Button from '@mui/material/Button';
 import Favorite from '@mui/icons-material/Favorite';
 import FavoriteBorder from '@mui/icons-material/FavoriteBorder';
@@ -8,7 +7,7 @@ import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
 import Edit from '@mui/icons-material/Edit';
 import Grid from '@mui/material/Grid';
-import { AccountWidgetProps } from '../../containers/AccountItem';
+import type { AccountWidgetProps } from '../../containers/AccountItem';
 
 function Account(props: AccountWidgetProps) {
     let balanceStyle = {

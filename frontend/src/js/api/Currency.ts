@@ -1,7 +1,8 @@
-import { Result } from 'ts-results';
-import * as Model from './model';
+import type { Result } from 'ts-results';
+import type * as Model from './model';
 import { parseListResponse, parseResponse, updateRequestParameters } from './base';
-import Ajv, { JTDSchemaType } from 'ajv/dist/jtd';
+import type { JTDSchemaType } from 'ajv/dist/jtd';
+import Ajv from 'ajv/dist/jtd';
 
 const ajv = new Ajv();
 export const currencyDefinition = {
@@ -11,16 +12,16 @@ export const currencyDefinition = {
         name: { type: 'string' },
         active: { type: 'boolean' },
     },
-};
+} satisfies JTDSchemaType<Model.Currency>;
 const currencySchema: JTDSchemaType<Model.Currency, { currency: Model.Currency }> = {
     definitions: {
-        currency: currencyDefinition as JTDSchemaType<Model.Currency, { currency: Model.Currency }>,
+        currency: currencyDefinition,
     },
     ref: 'currency',
 };
 const currencyListSchema: JTDSchemaType<{ currencies: Model.Currency[] }, { currency: Model.Currency }> = {
     definitions: {
-        currency: currencyDefinition as JTDSchemaType<Model.Currency, { currency: Model.Currency }>,
+        currency: currencyDefinition,
     },
     properties: {
         currencies: { elements: { ref: 'currency' } },
@@ -28,7 +29,7 @@ const currencyListSchema: JTDSchemaType<{ currencies: Model.Currency[] }, { curr
 };
 
 const currencyParse = ajv.compileParser<Model.Currency>(currencySchema);
-const currencyListParse = ajv.compileParser<Record<string, Model.Currency[]>>(currencyListSchema);
+const currencyListParse = ajv.compileParser<{ currencies: Model.Currency[] }>(currencyListSchema);
 
 export async function listCurrencies(): Promise<Result<Model.Currency[], Model.Problem>> {
     const response = await fetch('/api/currencies');

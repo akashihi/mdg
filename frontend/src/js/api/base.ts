@@ -1,8 +1,10 @@
-import * as Model from './model';
-import { Err, Ok, Result } from 'ts-results';
-import Ajv, { JTDParser, JTDSchemaType } from 'ajv/dist/jtd';
+import type * as Model from './model';
+import type { Result } from 'ts-results';
+import { Err, Ok } from 'ts-results';
+import type { JTDParser, JTDSchemaType } from 'ajv/dist/jtd';
+import Ajv from 'ajv/dist/jtd';
 import * as Errors from './errors';
-import { Pageable } from './models/Pageable';
+import type { Pageable } from './models/Pageable';
 
 const ajv = new Ajv();
 const problemSchema: JTDSchemaType<Model.Problem> = {
@@ -27,10 +29,10 @@ export function parseError(response: Response, messageJson: string): Model.Probl
     }
 }
 
-export async function parseListResponse<T>(
+export async function parseListResponse<Root extends string, T>(
     response: Response,
-    parser: JTDParser<Record<string, T[]>>,
-    root: string
+    parser: JTDParser<Record<Root, T[]>>,
+    root: Root
 ): Promise<Result<T[], Model.Problem>> {
     const responseJson = await response.text();
     if (response.status >= 400) {
@@ -80,14 +82,14 @@ export async function parseResponse<T>(response: Response, parser: JTDParser<T>)
 }
 
 export function updateRequestParameters<T>(method: string, data?: T): RequestInit {
-    const parameters = {
+    const parameters: RequestInit = {
         method,
         headers: {
             'Content-Type': 'application/vnd.mdg+json;version=1',
         },
     };
     if (data !== undefined) {
-        parameters['body'] = JSON.stringify(data);
+        parameters.body = JSON.stringify(data);
     }
     return parameters;
 }

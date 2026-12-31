@@ -1,4 +1,4 @@
-import React, { Fragment } from 'react';
+import { Fragment, type JSX } from 'react';
 import Grid from '@mui/material/Grid';
 import Card from '@mui/material/Card';
 
@@ -7,8 +7,8 @@ import BudgetOverview from '../containers/BudgetOverview';
 import AssetOverview from '../containers/AssetOverview';
 import TransactionsOverview from '../containers/TransactionsOverview';
 import FinanceEvaluation from '../containers/FinanceEvaluation';
-import { OverviewPageProps } from '../containers/OverviewPage';
-import { OverviewPanels } from '../api/models/Setting';
+import type { OverviewPageProps } from '../containers/OverviewPage';
+import type { OverviewPanels } from '../api/models/Setting';
 
 export function Overview(props: OverviewPageProps): JSX.Element {
     const cardStyle = {

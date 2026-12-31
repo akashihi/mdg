@@ -1,10 +1,11 @@
+import type { ResolveThunks } from 'react-redux';
 import { connect } from 'react-redux';
 
 import AccountDialog from '../components/account/AccountDialog';
 import { updateAccount, deleteAccount } from '../actions/AccountActions';
-import { Account } from '../api/models/Account';
-import { RootState } from '../reducers/rootReducer';
-import { Currency, Category } from '../api/model';
+import type { Account } from '../api/models/Account';
+import type { RootState } from '../reducers/rootReducer';
+import type { Currency, Category } from '../api/model';
 import { selectActiveCurrencies } from '../selectors/CurrencySelector';
 
 export interface AccountEditorProps {
@@ -36,6 +37,6 @@ const mapStateToProps = (state: RootState, ownProps: AccountEditorProps): Accoun
 
 const mapDispatchToProps = { updateAccount, deleteAccount };
 
-export type AccountDialogProps = AccountEditorState & typeof mapDispatchToProps;
+export type AccountDialogProps = AccountEditorState & ResolveThunks<typeof mapDispatchToProps>;
 
 export default connect(mapStateToProps, mapDispatchToProps)(AccountDialog);

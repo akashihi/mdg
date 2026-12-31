@@ -1,3 +1,4 @@
+import type { ResolveThunks } from 'react-redux';
 import { connect } from 'react-redux';
 
 import { selectActiveCurrencies } from '../selectors/CurrencySelector';
@@ -10,10 +11,10 @@ import {
     refreshReporting,
     setOverviewWidget,
 } from '../actions/SettingActions';
-import { SettingState } from '../reducers/SettingReducer';
-import { Currency } from '../api/model';
+import type { SettingState } from '../reducers/SettingReducer';
+import type { Currency } from '../api/model';
 import { getSettings } from '../selectors/StateGetters';
-import { RootState } from '../reducers/rootReducer';
+import type { RootState } from '../reducers/rootReducer';
 
 export interface SettingsEditorState {
     setting: SettingState;
@@ -36,6 +37,6 @@ const mapDispatchToProps = {
     setOverviewWidget,
 };
 
-export type SettingsEditorProps = SettingsEditorState & typeof mapDispatchToProps;
+export type SettingsEditorProps = SettingsEditorState & ResolveThunks<typeof mapDispatchToProps>;
 
 export default connect(mapStateToProps, mapDispatchToProps)(SettingsEditorWidget);

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Grid from '@mui/material/Grid';
 import Select from '@mui/material/Select';
 import MenuItem from '@mui/material/MenuItem';
@@ -14,8 +14,8 @@ import Clear from '@mui/icons-material/Clear';
 import moment from 'moment';
 
 import { accountMenu } from '../../util/AccountUtils';
-import { TransactionFilterProps } from '../../containers/TransactionsFilter';
-import { TransactionFilterParams } from './../../api/api';
+import type { TransactionFilterProps } from '../../containers/TransactionsFilter';
+import type { TransactionFilterParams } from './../../api/api';
 
 export function TransactionsPageFilter(props: TransactionFilterProps) {
     const [periodBeginning, setPeriodBeginning] = useState(moment().subtract(1, 'month'));
@@ -79,7 +79,7 @@ export function TransactionsPageFilter(props: TransactionFilterProps) {
                 <DatePicker
                     format="d/M/yyyy"
                     value={periodBeginning.toDate()}
-                    onChange={v => {
+                    onChange={(v: Date | null) => {
                         if (v !== null) {
                             setPeriodBeginning(moment(v));
                         } else {
@@ -95,7 +95,7 @@ export function TransactionsPageFilter(props: TransactionFilterProps) {
                 <DatePicker
                     format="d/M/yyyy"
                     value={periodEnd.toDate()}
-                    onChange={v => {
+                    onChange={(v: Date | null) => {
                         if (v !== null) {
                             setPeriodEnd(moment(v));
                         } else {

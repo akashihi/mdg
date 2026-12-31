@@ -1,9 +1,9 @@
+import type { JSX } from 'react';
 import MenuItem from '@mui/material/MenuItem';
 import ListItemText from '@mui/material/ListItemText';
 import Divider from '@mui/material/Divider';
 import ListSubheader from '@mui/material/ListSubheader';
-import React from 'react';
-import { AccountTreeNode } from '../api/models/Account';
+import type { AccountTreeNode } from '../api/models/Account';
 
 let keyIndex = 0;
 

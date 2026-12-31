@@ -1,4 +1,4 @@
-import React, { useState, Fragment } from 'react';
+import { useState, Fragment, type SyntheticEvent } from 'react';
 import Paper from '@mui/material/Paper';
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
@@ -10,7 +10,7 @@ import CategoryViewer from '../../containers/CategoryViewer';
 export function SettingsPage() {
     const [tabValue, setTabValue] = useState('settings');
 
-    const switchTab = (ev, value) => {
+    const switchTab = (_: SyntheticEvent, value: string) => {
         setTabValue(value);
     };
     return (

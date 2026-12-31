@@ -3,8 +3,8 @@ import * as API from '../api/api';
 import { loadCurrentBudget, loadSelectedBudget } from './BudgetActions';
 import { loadTotalsReport } from './ReportActions';
 
-import { Account } from '../api/models/Account';
-import { GetStateFunc } from '../reducers/rootReducer';
+import type { Account, EditedAccount } from '../api/models/Account';
+import type { AppDispatch } from '../reducers/rootReducer';
 import { selectSelectedBudgetId } from '../selectors/BudgetSelector';
 import { wrap } from './base';
 import { AccountsLoad, AccountsStore, AccountTreeStore } from '../reducers/AccountReducer';
@@ -44,7 +44,7 @@ export function loadAccountTree() {
 }
 
 export function setFavorite(account: Account, favorite: boolean) {
-    return dispatch => {
+    return (dispatch: AppDispatch) => {
         const updatedAccount: Account = produce(draft => {
             draft.favorite = favorite;
         })(account);
@@ -53,7 +53,7 @@ export function setFavorite(account: Account, favorite: boolean) {
 }
 
 export function setOperational(account: Account, operational: boolean) {
-    return dispatch => {
+    return (dispatch: AppDispatch) => {
         const updatedAccount: Account = produce(draft => {
             draft.operational = operational;
         })(account);
@@ -62,7 +62,7 @@ export function setOperational(account: Account, operational: boolean) {
 }
 
 function updateHidden(account: Account, value: boolean) {
-    return dispatch => {
+    return (dispatch: AppDispatch) => {
         const updatedAccount: Account = produce(draft => {
             draft.hidden = value;
         })(account);
@@ -77,8 +77,8 @@ export function hideAccount(account: Account) {
     return updateHidden(account, true);
 }
 
-export function updateAccount(account: Account) {
-    return wrap(async (dispatch, getState: GetStateFunc) => {
+export function updateAccount(account: EditedAccount) {
+    return wrap(async (dispatch, getState) => {
         dispatch(AccountsLoad());
 
         const state = getState();

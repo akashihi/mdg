@@ -1,14 +1,14 @@
-import React, { useState, Fragment } from 'react';
-import TreeView from '@mui/lab/TreeView';
-import TreeItem from '@mui/lab/TreeItem';
+import { useState, Fragment } from 'react';
+import { TreeView } from '@mui/x-tree-view/TreeView';
+import { TreeItem } from '@mui/x-tree-view/TreeItem';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import EditIcon from '@mui/icons-material/Edit';
 import Backdrop from '@mui/material/Backdrop';
 import CircularProgress from '@mui/material/CircularProgress';
 import Button from '@mui/material/Button';
-import { Category } from '../../api/model';
-import { CategoryViewerProps } from '../../containers/CategoryViewer';
+import type { Category } from '../../api/model';
+import type { CategoryViewerProps } from '../../containers/CategoryViewer';
 
 import CategoryDialog from './CategoryDialog';
 

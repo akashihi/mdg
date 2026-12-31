@@ -1,10 +1,10 @@
-import React, { Fragment, useEffect } from 'react';
+import { Fragment, useEffect } from 'react';
 import CardContent from '@mui/material/CardContent';
 import CardHeader from '@mui/material/CardHeader';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
-import { TransactionOverviewProps } from '../../containers/TransactionsOverview';
-import { EnrichedTransaction } from '../../api/models/Transaction';
+import type { TransactionOverviewProps } from '../../containers/TransactionsOverview';
+import type { EnrichedTransaction } from '../../api/models/Transaction';
 import Grid from '@mui/material/Grid';
 
 function TransactionShortWidget(props: EnrichedTransaction) {

@@ -1,13 +1,13 @@
-import React, { Fragment } from 'react';
+import { Fragment } from 'react';
 
 import AccountItem from '../../containers/AccountItem';
-import { AccountTreeNode } from '../../api/models/Account';
+import type { Account, AccountTreeNode } from '../../api/models/Account';
 
 export interface CategorizedAccountListProps {
     tree: AccountTreeNode;
     indent: number;
     hidden: boolean;
-    accountEdit: (Account) => void;
+    accountEdit: (account: Account) => void;
 }
 
 function CategorizedAccountList(props: CategorizedAccountListProps) {

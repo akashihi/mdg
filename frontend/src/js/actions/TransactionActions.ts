@@ -1,11 +1,11 @@
 import moment from 'moment';
 
-import { Transaction } from '../api/models/Transaction';
+import type { Transaction } from '../api/models/Transaction';
 import { loadAccountList } from './AccountActions';
 import { loadTotalsReport } from './ReportActions';
 import { loadCurrentBudget, loadSelectedBudget } from './BudgetActions';
 import { selectSelectedBudgetId } from '../selectors/BudgetSelector';
-import { GetStateFunc } from '../reducers/rootReducer';
+import type { AppDispatch } from '../reducers/rootReducer';
 import { wrap } from './base';
 import * as API from '../api/api';
 import {
@@ -13,15 +13,13 @@ import {
     TransactionDialogClose,
     TransactionEdit,
     TransactionSave,
-    TransactionShortListLoad,
+    TransactionSaving,
     TransactionShortListStore,
 } from '../reducers/TransactionReducer';
 import { NotifyError } from '../reducers/ErrorReducer';
 
 export function loadLastTransactions() {
     return wrap(async dispatch => {
-        dispatch(TransactionShortListLoad);
-
         const periodParams = {
             notLater: moment(),
         };
@@ -47,17 +45,33 @@ export function closeTransactionDialog() {
     return TransactionDialogClose();
 }
 
-export function updateTransaction(tx: Transaction) {
-    return wrap(async (dispatch, getState: GetStateFunc) => {
-        const result = await API.saveTransaction(tx);
+async function saveTransaction(tx: Transaction, dispatch: AppDispatch) {
+    dispatch(TransactionSaving(true));
+    try {
+        return await API.saveTransaction(tx);
+    } finally {
+        dispatch(TransactionSaving(false));
+    }
+}
+
+// The dialog keeps its content until the transaction is stored, so nothing is lost when saving fails
+export function updateTransaction(tx: Transaction, closeDialog: boolean) {
+    return wrap(async (dispatch, getState) => {
+        const result = await saveTransaction(tx, dispatch);
         if (result.ok) {
+            if (closeDialog) {
+                dispatch(closeTransactionDialog());
+            } else if (getState().transaction.transactionDialogVisible) {
+                dispatch(createTransaction());
+            }
             await dispatch(loadAccountList());
             await dispatch(loadTotalsReport());
             await dispatch(loadCurrentBudget());
             await dispatch(loadLastTransactions());
             await dispatch(loadSelectedBudget(selectSelectedBudgetId(getState())));
             dispatch(TransactionSave(tx));
-            await dispatch(createTransaction());
+        } else {
+            dispatch(NotifyError(result.val));
         }
     });
 }

@@ -1,17 +1,18 @@
-import React, { useState, Fragment, useMemo } from 'react';
+import { useState, Fragment, useMemo } from 'react';
 import TextField from '@mui/material/TextField';
 import Grid from '@mui/material/Grid';
 import CircularProgressWithLabel from '../../widgets/CircularProgressWithLabel';
-import { BudgetEntry, BudgetEntryTreeNode } from '../../api/model';
+import type { BudgetEntry, BudgetEntryMode, BudgetEntryTreeNode } from '../../api/model';
 import Divider from '@mui/material/Divider';
-import ReactThreeToggle, { ReactThreeToggleProps } from 'react-three-toggle';
+import type { ReactThreeToggleProps } from 'react-three-toggle';
+import ReactThreeToggle from 'react-three-toggle';
 import DatePicker from 'react-date-picker';
 import moment from 'moment/moment';
 
 export interface BudgetEntryProps {
     entry: BudgetEntry;
     indent: number;
-    save: (BudgetEntry) => void;
+    save: (entry: BudgetEntry) => void;
     budget_start?: string;
     budget_end?: string;
 }
@@ -31,10 +32,7 @@ function entryColor(progress: number, account_type: string): 'error' | 'warning'
 }
 
 export function BudgetCategoryEntry(props: { entry: BudgetEntryTreeNode; indent: number }) {
-    let accountType = 'EXPENSE';
-    if (props.entry.entries.length !== 0 && props.entry.entries[0].account) {
-        accountType = props.entry.entries[0].account.account_type;
-    }
+    const accountType = props.entry.entries[0]?.account?.account_type ?? 'EXPENSE';
 
     return (
         <div style={{ paddingBottom: '8px', fontStyle: 'italic', marginLeft: props.indent * 15 }}>
@@ -88,18 +86,15 @@ export function BudgetEntry(props: BudgetEntryProps) {
     const setDistribution = (value: ReactThreeToggleProps['values'][0]) => {
         if (typeof value != 'string') {
             if (props.entry.distribution != value.value) {
-                const newEntry = { ...props.entry, distribution: value.value };
+                // The toggle only offers distributionModes, but its types don't know that
+                const newEntry = { ...props.entry, distribution: value.value as BudgetEntryMode };
                 props.save(newEntry);
             }
         }
     };
 
-    const setDt = (value?: Date) => {
-        let dt: string | null = null;
-        if (value) {
-            dt = moment(value).format('YYYY-MM-DD');
-        }
-        const newEntry = { ...props.entry, dt: dt };
+    const setDt = (value: Date | null) => {
+        const newEntry = { ...props.entry, dt: value ? moment(value).format('YYYY-MM-DD') : undefined };
         props.save(newEntry);
     };
 
@@ -137,7 +132,7 @@ export function BudgetEntry(props: BudgetEntryProps) {
             <Grid container spacing={2}>
                 <Grid item xs={3} sm={3} md={4} lg={3}>
                     <div>
-                        {props.entry.account ? props.entry.account.name : '???'}&nbsp;{currency_name})
+                        {props.entry.account ? props.entry.account.name : '???'}&nbsp;{currency_name}
                     </div>
                 </Grid>
                 <Grid item xs={3} sm={3} md={2} lg={1}>

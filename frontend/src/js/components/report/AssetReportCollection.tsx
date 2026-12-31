@@ -1,4 +1,5 @@
-import React, { Fragment, ReactElement } from 'react';
+import type { ReactElement } from 'react';
+import { Fragment } from 'react';
 import Accordion from '@mui/material/Accordion';
 import AccordionSummary from '@mui/material/AccordionSummary';
 import AccordionDetails from '@mui/material/AccordionDetails';
@@ -7,7 +8,7 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import AssetReportSimple from './AssetReportSimple';
 import AssetReportCurrency from './AssetReportCurrency';
 import AssetReportType from './AssetReportType';
-import { ReportParams } from '../../api/api';
+import type { ReportParams } from '../../api/api';
 
 export function AssetReportCollection(props: ReportParams): ReactElement {
     return (

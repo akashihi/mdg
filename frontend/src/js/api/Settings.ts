@@ -1,7 +1,8 @@
-import { Result } from 'ts-results';
-import * as Model from './model';
+import type { Result } from 'ts-results';
+import type * as Model from './model';
 import { parseListResponse, parseResponse, updateRequestParameters } from './base';
-import Ajv, { JTDSchemaType } from 'ajv/dist/jtd';
+import type { JTDSchemaType } from 'ajv/dist/jtd';
+import Ajv from 'ajv/dist/jtd';
 
 const ajv = new Ajv();
 const settingSchema: JTDSchemaType<Model.Setting> = {
@@ -35,7 +36,7 @@ const overviewSettingSchema: JTDSchemaType<Model.OverviewSetting> = {
 };
 
 const settingParse = ajv.compileParser<Model.Setting>(settingSchema);
-const settingListParse = ajv.compileParser<Record<string, Model.Setting[]>>(settingListSchema);
+const settingListParse = ajv.compileParser<{ settings: Model.Setting[] }>(settingListSchema);
 export const overviewSettingParse = ajv.compileParser<Model.OverviewSetting>(overviewSettingSchema);
 
 export async function listSettings(): Promise<Result<Model.Setting[], Model.Problem>> {

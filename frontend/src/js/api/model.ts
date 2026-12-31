@@ -1,8 +1,8 @@
-export { Problem } from './models/Problem';
+export type { Problem } from './models/Problem';
 export * from './models/Setting';
-export { Rate } from './models/Rate';
-export { Currency } from './models/Currency';
-export { Category } from './models/Category';
+export type { Rate } from './models/Rate';
+export type { Currency } from './models/Currency';
+export type { Category } from './models/Category';
 export * from './models/Account';
 export * from './models/Transaction';
 export * from './models/Budget';

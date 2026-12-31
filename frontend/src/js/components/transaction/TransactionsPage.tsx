@@ -1,4 +1,4 @@
-import React, { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import Divider from '@mui/material/Divider';
@@ -24,10 +24,10 @@ import * as API from '../../api/api';
 import TransactionFilter from '../../containers/TransactionsFilter';
 import TransactionDeleteDialog from './TransactionDeleteConfirmation';
 import moment from 'moment';
-import { EnrichedTransaction } from '../../api/models/Transaction';
+import type { EnrichedTransaction } from '../../api/models/Transaction';
 import { enrichTransaction } from '../../selectors/TransactionSelector';
-import { TransactionViewerProps } from '../../containers/TransactionsViewer';
-import { TransactionFilterParams } from '../../api/api';
+import type { TransactionViewerProps } from '../../containers/TransactionsViewer';
+import type { TransactionFilterParams } from '../../api/api';
 
 const defaultFilter: TransactionFilterParams = {
     notEarlier: moment().subtract(1, 'month'),
@@ -280,7 +280,7 @@ export function TransactionsPage(props: TransactionViewerProps) {
                     </TableBody>
                 </Table>
             </TableContainer>
-            {left && left > 0 && (
+            {left !== undefined && left > 0 && (
                 <Link sx={{ justifyContent: 'center', display: 'flex' }} onClick={loadNextPage}>
                     Load next {limit < left ? limit : left} from remaining {left}
                 </Link>

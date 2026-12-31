@@ -1,9 +1,10 @@
 import { createAction, createReducer } from '@reduxjs/toolkit';
-import * as Model from '../api/model';
+import type * as Model from '../api/model';
 
 export const AccountsLoad = createAction('AccountsLoad');
 export const AccountsStore = createAction<Model.Account[]>('AccountsStore');
-export const AccountTreeStore = createAction<Record<string, Model.AccountTreeNode>>('AccountTreeStore');
+export const AccountTreeStore =
+    createAction<Pick<AccountState, 'assetTree' | 'incomeTree' | 'expenseTree'>>('AccountTreeStore');
 
 export interface AccountState {
     accountList: Model.Account[];
@@ -32,8 +33,8 @@ export default createReducer(initialState, builder => {
         })
         .addCase(AccountTreeStore, (state, action) => {
             state.available = true;
-            state.assetTree = action.payload['assetTree'];
-            state.incomeTree = action.payload['incomeTree'];
-            state.expenseTree = action.payload['expenseTree'];
+            state.assetTree = action.payload.assetTree;
+            state.incomeTree = action.payload.incomeTree;
+            state.expenseTree = action.payload.expenseTree;
         });
 });

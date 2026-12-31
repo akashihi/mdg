@@ -9,7 +9,7 @@ import {
     StoreSelectedBudget,
 } from '../reducers/BudgetReducer';
 import { NotifyError } from '../reducers/ErrorReducer';
-import { ShortBudget } from '../api/models/Budget';
+import type { ShortBudget } from '../api/models/Budget';
 
 export function loadCurrentBudget() {
     return wrap(async dispatch => {
@@ -51,8 +51,9 @@ export function deleteBudget(id: number) {
             dispatch(RemoveBudget(id));
             dispatch(loadCurrentBudget());
             dispatch(loadCurrentBudget());
-            if (getState().budget.budgets.length !== 0) {
-                dispatch(loadSelectedBudget(getState().budget.budgets[0].id));
+            const firstBudget = getState().budget.budgets[0];
+            if (firstBudget) {
+                dispatch(loadSelectedBudget(firstBudget.id));
             }
         }
     });
@@ -72,7 +73,11 @@ export function createBudget(budget: ShortBudget) {
 
 export function loadNextBudgetPage() {
     return wrap(async (dispatch, getState) => {
-        const result = await API.loadBudgets(getState().budget.budgetCursorNext);
+        const cursor = getState().budget.budgetCursorNext;
+        if (cursor === undefined) {
+            return;
+        }
+        const result = await API.loadBudgets(cursor);
         if (result.ok) {
             dispatch(
                 StoreAdditionalBudgets({ data: result.val.budgets, next: result.val.next, left: result.val.left })

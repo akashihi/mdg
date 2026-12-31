@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { produce } from 'immer';
 import Dialog from '@mui/material/Dialog';
 import DialogContent from '@mui/material/DialogContent';
@@ -10,9 +10,9 @@ import { TextField, Switch } from 'formik-mui';
 import MenuItem from '@mui/material/MenuItem';
 import { Formik, Form, Field, ErrorMessage } from 'formik';
 import * as Yup from 'yup';
-import { AccountDialogProps } from '../../containers/AccountEditor';
+import type { AccountDialogProps } from '../../containers/AccountEditor';
 import { mapCategoryListToMenu } from '../../util/CategoryUtils';
-import { Account } from '../../api/models/Account';
+import type { EditedAccount } from '../../api/models/Account';
 import * as API from '../../api/api';
 
 function AccountDialog(props: AccountDialogProps) {
@@ -38,7 +38,7 @@ function AccountDialog(props: AccountDialogProps) {
         })();
     }, [props.account.id]);
 
-    const onSubmit = (values: Account) => {
+    const onSubmit = (values: EditedAccount) => {
         props.close();
 
         if (values.category_id === -1) {
@@ -56,15 +56,15 @@ function AccountDialog(props: AccountDialogProps) {
         </MenuItem>
     ));
 
-    const initialValues: Partial<Account> = {
+    const initialValues: EditedAccount = {
         id: props.account.id,
         account_type: props.account.account_type,
         name: props.account.name,
         currency_id: props.account.currency_id,
         category_id: props.account.category_id ? props.account.category_id : -1,
-        favorite: props.account.favorite,
-        operational: props.account.operational,
-        hidden: props.account.hidden,
+        favorite: props.account.favorite ?? false,
+        operational: props.account.operational ?? false,
+        hidden: props.account.hidden ?? false,
     };
 
     const validationSchema = Yup.object().shape({

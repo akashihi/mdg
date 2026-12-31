@@ -1,8 +1,9 @@
-import { Result } from 'ts-results';
-import * as Model from './model';
+import type { Result } from 'ts-results';
+import type * as Model from './model';
 import { parseListResponse } from './base';
-import Ajv, { JTDSchemaType } from 'ajv/dist/jtd';
-import moment from 'moment';
+import type { JTDSchemaType } from 'ajv/dist/jtd';
+import Ajv from 'ajv/dist/jtd';
+import type moment from 'moment';
 
 const ajv = new Ajv();
 const rateSchema: JTDSchemaType<Model.Rate> = {
@@ -24,7 +25,7 @@ const rateListSchema: JTDSchemaType<{ rates: Model.Rate[] }> = {
     },
 };
 
-const rateListParse = ajv.compileParser<Record<string, Model.Rate[]>>(rateListSchema);
+const rateListParse = ajv.compileParser<{ rates: Model.Rate[] }>(rateListSchema);
 
 export async function listRates(when: moment.Moment): Promise<Result<Model.Rate[], Model.Problem>> {
     const ts = when.format('YYYY-MM-DDTHH:mm:ss');

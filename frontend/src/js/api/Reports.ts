@@ -1,8 +1,11 @@
-import { Result, Err, Ok, Option, Some } from 'ts-results';
-import * as Model from './model';
+import type { Result, Option } from 'ts-results';
+import { Err, Ok, Some } from 'ts-results';
+import type * as Model from './model';
 import { parseListResponse, parseResponse } from './base';
-import Ajv, { JTDSchemaType } from 'ajv/dist/jtd';
-import moment, { Moment } from 'moment/moment';
+import type { JTDSchemaType } from 'ajv/dist/jtd';
+import Ajv from 'ajv/dist/jtd';
+import type { Moment } from 'moment/moment';
+import moment from 'moment/moment';
 import * as Errors from './errors';
 
 export interface ReportParams {
@@ -14,6 +17,8 @@ export interface ReportParams {
 
 const ajv = new Ajv();
 
+type TotalsReportDefinitions = { amount: Model.ReportAmount; report: Model.TotalsReport };
+
 const reportAmountDefinition = {
     properties: {
         amount: { type: 'float32' },
@@ -22,7 +27,7 @@ const reportAmountDefinition = {
     optionalProperties: {
         date: { type: 'string' },
     },
-};
+} satisfies JTDSchemaType<Model.ReportAmount, TotalsReportDefinitions>;
 
 const totalsReportDefinition = {
     properties: {
@@ -30,20 +35,11 @@ const totalsReportDefinition = {
         primary_balance: { type: 'float32' },
         amounts: { elements: { ref: 'amount' } },
     },
-};
-const totalsReportSchema: JTDSchemaType<
-    { report: Model.TotalsReport[] },
-    { amount: Model.ReportAmount; report: Model.TotalsReport }
-> = {
+} satisfies JTDSchemaType<Model.TotalsReport, TotalsReportDefinitions>;
+const totalsReportSchema: JTDSchemaType<{ report: Model.TotalsReport[] }, TotalsReportDefinitions> = {
     definitions: {
-        amount: reportAmountDefinition as JTDSchemaType<
-            Model.ReportAmount,
-            { amount: Model.ReportAmount; report: Model.TotalsReport }
-        >,
-        report: totalsReportDefinition as JTDSchemaType<
-            Model.TotalsReport,
-            { amount: Model.ReportAmount; report: Model.TotalsReport }
-        >,
+        amount: reportAmountDefinition,
+        report: totalsReportDefinition,
     },
     properties: {
         report: { elements: { ref: 'report' } },
@@ -123,7 +119,7 @@ const budgetCashflowReportSchema = {
     },
 };
 
-const totalsReportParse = ajv.compileParser<Record<string, Model.TotalsReport[]>>(totalsReportSchema);
+const totalsReportParse = ajv.compileParser<{ report: Model.TotalsReport[] }>(totalsReportSchema);
 const evaluationReportParse = ajv.compileParser<Model.EvaluationReport>(evaluationReportSchema);
 const reportParse = ajv.compileParser<Model.Report>(reportSchema);
 const hierarchicalReportParse = ajv.compileParser<Model.HierarchicalReport>(hierarchicalReportSchema);
@@ -188,7 +184,7 @@ export async function loadAssetReport(
     type: string,
     params: ReportParams
 ): Promise<Result<Model.Report, Model.Problem>> {
-    const url = `/api/reports/${type}/${reportDatesToParams(params)}`;
+    const url = `/api/reports/${type}${reportDatesToParams(params)}`;
     const response = await fetch(url);
     const parsed = await parseResponse(response, reportParse);
     return parsed.andThen(report => formatDates(report.dates).map(dates => ({ dates: dates, series: report.series })));
@@ -198,7 +194,7 @@ export async function loadEventsReport(
     type: string,
     params: ReportParams
 ): Promise<Result<Model.PieData, Model.Problem>> {
-    const url = `/api/reports/${type}/accounts/${reportDatesToParams(params)}`;
+    const url = `/api/reports/${type}/accounts${reportDatesToParams(params)}`;
     const response = await fetch(url);
     const parsed = await parseResponse(response, hierarchicalReportParse);
     return parsed.andThen(report => formatDates(report.dates).map(dates => ({ dates: dates, data: report.series })));
@@ -207,7 +203,7 @@ export async function loadEventsReport(
 export async function loadBudgetReport(
     params: ReportParams
 ): Promise<Result<Model.BudgetExecutionReport, Model.Problem>> {
-    const url = `/api/reports/budget/execution/${reportDatesToParams(params)}`;
+    const url = `/api/reports/budget/execution${reportDatesToParams(params)}`;
     const response = await fetch(url);
     const parsed = await parseResponse(response, budgetExecutionReportParse);
     return parsed.andThen(report => formatDates(report.dates).map(dates => ({ ...report, dates: dates })));

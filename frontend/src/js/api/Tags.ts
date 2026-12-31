@@ -1,7 +1,8 @@
-import { Result } from 'ts-results';
-import * as Model from './model';
+import type { Result } from 'ts-results';
+import type * as Model from './model';
 import { parseListResponse } from './base';
-import Ajv, { JTDSchemaType } from 'ajv/dist/jtd';
+import type { JTDSchemaType } from 'ajv/dist/jtd';
+import Ajv from 'ajv/dist/jtd';
 
 const ajv = new Ajv();
 const tagListSchema: JTDSchemaType<{ tags: string[] }> = {
@@ -10,7 +11,7 @@ const tagListSchema: JTDSchemaType<{ tags: string[] }> = {
     },
 };
 
-const tagListParse = ajv.compileParser<Record<string, string[]>>(tagListSchema);
+const tagListParse = ajv.compileParser<{ tags: string[] }>(tagListSchema);
 
 export async function listTags(): Promise<Result<string[], Model.Problem>> {
     const response = await fetch('/api/tags');

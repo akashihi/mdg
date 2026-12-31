@@ -1,13 +1,13 @@
 import { produce } from 'immer';
-import * as Model from '../api/model';
+import type * as Model from '../api/model';
 import moment from 'moment';
 import { createAction, createReducer } from '@reduxjs/toolkit';
 
 export const TransactionShortListStore = createAction<Model.Transaction[]>('TransactionShortListStore');
-export const TransactionShortListLoad = createAction('TransactionShortListLoad');
 export const TransactionCreate = createAction('TransactionCreate');
 export const TransactionEdit = createAction<Model.Transaction>('TransactionEdit');
 export const TransactionDialogClose = createAction('TransactionDialogClose');
+export const TransactionSaving = createAction<boolean>('TransactionSaving');
 export const TransactionSave = createAction<Model.Transaction>('TransactionSave');
 
 export const DefaultTransaction: Model.EditedTransaction = {
@@ -50,19 +50,18 @@ export interface TransactionState {
     editedTransaction: Model.EditedTransaction;
     savableTransaction?: Model.Transaction;
     transactionDialogVisible: boolean;
+    saving: boolean;
 }
 
 const initialState: TransactionState = {
     lastTransactionList: [],
     editedTransaction: DefaultTransaction,
     transactionDialogVisible: false,
+    saving: false,
 };
 
 export default createReducer(initialState, builder => {
     builder
-        .addCase(TransactionShortListLoad, state => {
-            state.lastTransactionList = [];
-        })
         .addCase(TransactionShortListStore, (state, action) => {
             state.lastTransactionList = action.payload;
         })
@@ -81,6 +80,9 @@ export default createReducer(initialState, builder => {
                     return { ...o, amountValue: String(o.amount), rateValue: String(o.rate) };
                 }),
             };
+        })
+        .addCase(TransactionSaving, (state, action) => {
+            state.saving = action.payload;
         })
         .addCase(TransactionSave, (state, action) => {
             state.savableTransaction = action.payload;

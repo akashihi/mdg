@@ -1,18 +1,27 @@
-import { Result, Option, Some, None } from 'ts-results';
-import * as Model from './model';
+import type { Result, Option } from 'ts-results';
+import { Some, None } from 'ts-results';
+import type * as Model from './model';
 import { parseError, parseListResponse, parseResponse, updateRequestParameters } from './base';
-import Ajv, { JTDSchemaType } from 'ajv/dist/jtd';
+import type { JTDSchemaType } from 'ajv/dist/jtd';
+import Ajv from 'ajv/dist/jtd';
 import { categoryDefinition } from './Categories';
 import { currencyDefinition } from './Currency';
 
 const ajv = new Ajv();
+
+export type AccountDefinitions = {
+    category: Model.Category;
+    currency: Model.Currency;
+    account: Model.Account;
+};
+
 const accountStatusSchema: JTDSchemaType<Model.AccountStatus> = {
     properties: {
         id: { type: 'uint32' },
         deletable: { type: 'boolean' },
     },
 };
-export const accountDefinition = {
+const accountDefinition = {
     properties: {
         id: { type: 'uint32' },
         account_type: { enum: ['ASSET', 'EXPENSE', 'INCOME'] },
@@ -20,97 +29,41 @@ export const accountDefinition = {
         name: { type: 'string' },
         balance: { type: 'float32' },
         primary_balance: { type: 'float32' },
-        operational: { type: 'boolean' },
-        favorite: { type: 'boolean' },
     },
     optionalProperties: {
-        hidden: { type: 'boolean' },
-        category_id: { type: 'uint32' },
+        operational: { type: 'boolean', nullable: true },
+        favorite: { type: 'boolean', nullable: true },
+        hidden: { type: 'boolean', nullable: true },
+        category_id: { type: 'uint32', nullable: true },
         currency: { ref: 'currency' },
         category: { ref: 'category' },
     },
+} satisfies JTDSchemaType<Model.Account, AccountDefinitions>;
+
+// Everything an account refers to, for the schemas that contain accounts
+export const accountDefinitions = {
+    category: categoryDefinition,
+    currency: currencyDefinition,
+    account: accountDefinition,
 };
 
-const accountSchema: JTDSchemaType<
-    Model.Account,
-    { category: Model.Category; currency: Model.Currency; account: Model.Account }
-> = {
-    definitions: {
-        category: categoryDefinition as JTDSchemaType<
-            Model.Category,
-            { category: Model.Category; currency: Model.Currency; account: Model.Account }
-        >,
-        currency: currencyDefinition as JTDSchemaType<
-            Model.Currency,
-            { category: Model.Category; currency: Model.Currency; account: Model.Account }
-        >,
-        account: accountDefinition as JTDSchemaType<
-            Model.Account,
-            { category: Model.Category; currency: Model.Currency; account: Model.Account }
-        >,
-    },
+const accountSchema: JTDSchemaType<Model.Account, AccountDefinitions> = {
+    definitions: accountDefinitions,
     ref: 'account',
 };
-const accountListSchema: JTDSchemaType<
-    { accounts: Model.Account[] },
-    { category: Model.Category; currency: Model.Currency; account: Model.Account }
-> = {
-    definitions: {
-        category: categoryDefinition as JTDSchemaType<
-            Model.Category,
-            { category: Model.Category; currency: Model.Currency; account: Model.Account }
-        >,
-        currency: currencyDefinition as JTDSchemaType<
-            Model.Currency,
-            { category: Model.Category; currency: Model.Currency; account: Model.Account }
-        >,
-        account: accountDefinition as JTDSchemaType<
-            Model.Account,
-            { category: Model.Category; currency: Model.Currency; account: Model.Account }
-        >,
-    },
+const accountListSchema: JTDSchemaType<{ accounts: Model.Account[] }, AccountDefinitions> = {
+    definitions: accountDefinitions,
     properties: {
         accounts: { elements: { ref: 'account' } },
     },
 };
 
 const accountTreeSchema: JTDSchemaType<
-    { asset: Model.AccountTreeNode; expense: Model.AccountTreeNode; income: Model.AccountTreeNode },
-    {
-        category: Model.Category;
-        currency: Model.Currency;
-        account: Model.Account;
-        accountTreeNode: Model.AccountTreeNode;
-    }
+    Model.AccountTree,
+    AccountDefinitions & { accountTreeNode: Model.AccountTreeNode }
 > = {
     definitions: {
-        category: categoryDefinition as JTDSchemaType<
-            Model.Category,
-            {
-                category: Model.Category;
-                currency: Model.Currency;
-                account: Model.Account;
-                accountTreeNode: Model.AccountTreeNode;
-            }
-        >,
-        currency: currencyDefinition as JTDSchemaType<
-            Model.Currency,
-            {
-                category: Model.Category;
-                currency: Model.Currency;
-                account: Model.Account;
-                accountTreeNode: Model.AccountTreeNode;
-            }
-        >,
-        account: accountDefinition as JTDSchemaType<
-            Model.Account,
-            {
-                category: Model.Category;
-                currency: Model.Currency;
-                account: Model.Account;
-                accountTreeNode: Model.AccountTreeNode;
-            }
-        >,
+        ...accountDefinitions,
         accountTreeNode: {
             properties: {
                 accounts: { elements: { ref: 'account' } },
@@ -129,16 +82,16 @@ const accountTreeSchema: JTDSchemaType<
     },
 };
 const accountParse = ajv.compileParser<Model.Account>(accountSchema);
-const accountListParse = ajv.compileParser<Record<string, Model.Account[]>>(accountListSchema);
+const accountListParse = ajv.compileParser<{ accounts: Model.Account[] }>(accountListSchema);
 const accountStatusParse = ajv.compileParser<Model.AccountStatus>(accountStatusSchema);
-const accountTreeParse = ajv.compileParser<Record<string, Model.AccountTreeNode>>(accountTreeSchema);
+const accountTreeParse = ajv.compileParser<Model.AccountTree>(accountTreeSchema);
 
 export async function listAccounts(): Promise<Result<Model.Account[], Model.Problem>> {
     const response = await fetch('/api/accounts?embed=currency');
     return parseListResponse(response, accountListParse, 'accounts');
 }
 
-export async function accountsTree(): Promise<Result<Record<string, Model.AccountTreeNode>, Model.Problem>> {
+export async function accountsTree(): Promise<Result<Model.AccountTree, Model.Problem>> {
     const response = await fetch('/api/accounts/tree?embed=currency,category');
     return parseResponse(response, accountTreeParse);
 }
@@ -149,7 +102,7 @@ export async function getAccountStatus(account: Model.Account): Promise<Result<M
     return parseResponse(response, accountStatusParse);
 }
 
-export async function saveAccount(account: Model.Account): Promise<Result<Model.Account, Model.Problem>> {
+export async function saveAccount(account: Model.EditedAccount): Promise<Result<Model.Account, Model.Problem>> {
     let url = '/api/accounts';
     let method = 'POST';
     if (account.id !== undefined && account.id >= 0) {

@@ -1,5 +1,6 @@
-import React, { Fragment, useState } from 'react';
-import moment, { Moment } from 'moment';
+import { Fragment, useState } from 'react';
+import type { Moment } from 'moment';
+import moment from 'moment';
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
 import DatePicker from 'react-date-picker';
@@ -12,7 +13,7 @@ import Grid from '@mui/material/Grid';
 import AssetReportCollection from './AssetReportCollection';
 import BudgetReportCollection from './BudgetReportCollection';
 import EventReportCollection from './EventReportCollection';
-import { ReportsViewerProps } from '../../containers/ReportsViewer';
+import type { ReportsViewerProps } from '../../containers/ReportsViewer';
 
 export function ReportsPage(props: ReportsViewerProps) {
     const [startDate, setStartDate] = useState<Moment>(moment().subtract(1, 'month'));
@@ -30,7 +31,7 @@ export function ReportsPage(props: ReportsViewerProps) {
                     <DatePicker
                         format="d/M/yyyy"
                         value={startDate.toDate()}
-                        onChange={value => setStartDate(moment(value))}
+                        onChange={(value: Date | null) => setStartDate(moment(value))}
                     />
                 </Grid>
                 <Grid item xs={6} sm={6} md={2} lg={2}>
@@ -40,7 +41,7 @@ export function ReportsPage(props: ReportsViewerProps) {
                     <DatePicker
                         format="d/M/yyyy"
                         value={endDate.toDate()}
-                        onChange={value => setEndDate(moment(value))}
+                        onChange={(value: Date | null) => setEndDate(moment(value))}
                     />
                 </Grid>
                 <Grid item xs={6} sm={6} md={2} lg={2}>

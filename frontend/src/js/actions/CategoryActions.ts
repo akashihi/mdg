@@ -1,9 +1,9 @@
 import { loadAccountList } from './AccountActions';
 
-import { Category } from '../api/model';
+import type { Category } from '../api/model';
 import { wrap } from './base';
 import * as API from '../api/api';
-import * as Model from '../api/model';
+import type * as Model from '../api/model';
 import { produce } from 'immer';
 import { CategoriesLoad, CategoriesStore } from '../reducers/CategoryReducer';
 import { NotifyError } from '../reducers/ErrorReducer';

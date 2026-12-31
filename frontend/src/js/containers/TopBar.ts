@@ -1,3 +1,4 @@
+import type { ResolveThunks } from 'react-redux';
 import { connect } from 'react-redux';
 
 import TopBarWidget from '../components/TopBar';
@@ -12,6 +13,6 @@ const mapStateToProps = () => {
 
 const mapDispatchToProps = { loadCurrencyList, loadSettingList, loadTagList, loadRatesList };
 
-export type TopBarProps = typeof mapDispatchToProps;
+export type TopBarProps = ResolveThunks<typeof mapDispatchToProps>;
 
 export default connect(mapStateToProps, mapDispatchToProps)(TopBarWidget);

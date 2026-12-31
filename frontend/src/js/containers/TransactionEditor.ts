@@ -1,16 +1,18 @@
+import type { ResolveThunks } from 'react-redux';
 import { connect } from 'react-redux';
 
 import TransactionDialog from '../components/transaction/TransactionDialog';
 import { closeTransactionDialog, updateTransaction } from '../actions/TransactionActions';
-import { EditedTransaction } from '../api/models/Transaction';
-import { RootState } from '../reducers/rootReducer';
+import type { EditedTransaction } from '../api/models/Transaction';
+import type { RootState } from '../reducers/rootReducer';
 import { selectCloseOnExit, selectPrimaryCurrencyId } from '../selectors/SettingsSelector';
 import { selectAccountCurrencies } from '../selectors/AccountSelector';
-import { AccountTreeNode } from '../api/models/Account';
+import type { AccountTreeNode } from '../api/models/Account';
 
 export interface TransactionEditorState {
     transaction: EditedTransaction;
     visible: boolean;
+    saving: boolean;
     closeOnExit: boolean;
     tags: string[];
     accountCurrencies: Record<number, number>;
@@ -24,6 +26,7 @@ const mapStateToProps = (state: RootState): TransactionEditorState => {
     return {
         transaction: state.transaction.editedTransaction,
         visible: state.transaction.transactionDialogVisible,
+        saving: state.transaction.saving,
         closeOnExit: selectCloseOnExit(state),
         tags: state.tag.tags,
         accountCurrencies: selectAccountCurrencies(state),
@@ -36,6 +39,6 @@ const mapStateToProps = (state: RootState): TransactionEditorState => {
 
 const mapDispatchToProps = { updateTransaction, closeTransactionDialog };
 
-export type TransactionDialogProps = TransactionEditorState & typeof mapDispatchToProps;
+export type TransactionDialogProps = TransactionEditorState & ResolveThunks<typeof mapDispatchToProps>;
 
 export default connect(mapStateToProps, mapDispatchToProps)(TransactionDialog);

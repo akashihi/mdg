@@ -1,4 +1,3 @@
-import React from 'react';
 import DialogTitle from '@mui/material/DialogTitle';
 import Dialog from '@mui/material/Dialog';
 import DialogContent from '@mui/material/DialogContent';
@@ -8,7 +7,7 @@ import MenuItem from '@mui/material/MenuItem';
 import { Formik, Form, Field, ErrorMessage } from 'formik';
 import { TextField } from 'formik-mui';
 import * as Yup from 'yup';
-import { Category } from '../../api/model';
+import type { Category } from '../../api/model';
 import { mapCategoryListToMenu } from '../../util/CategoryUtils';
 
 export interface CategoryDialogProps {

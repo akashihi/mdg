@@ -1,9 +1,10 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Highcharts from 'highcharts';
 import HighchartsReact from 'highcharts-react-official';
-import { BudgetExecutionReport as BudgetExecutionReportType } from '../../api/models/Report';
-import { ReportParams } from '../../api/api';
+import type { BudgetExecutionReport as BudgetExecutionReportType } from '../../api/models/Report';
+import type { ReportParams } from '../../api/api';
 import * as API from '../../api/api';
+import { fitChartToParent } from '../../util/ChartUtils';
 
 export function BudgetExecutionReport(props: ReportParams) {
     const [chartData, setChartData] = useState<BudgetExecutionReportType>({
@@ -17,39 +18,11 @@ export function BudgetExecutionReport(props: ReportParams) {
     const chartComponentRef = useRef<HighchartsReact.RefObject>(null);
 
     useEffect(() => {
-        // Compiler is lawfully arguing for the unchecked updates below
-        // However as i'm messing with highcharts internal fields,
-        // there is no way to convince compiler that everything is correct.
-        // eslint-disable-next-line
-        // @ts-ignore
-        const container = chartComponentRef.current.container.current;
-        // eslint-disable-next-line
-        // @ts-ignore
-        container.style.height = '100%';
-        // eslint-disable-next-line
-        // @ts-ignore
-        container.style.width = '100%';
-        // eslint-disable-next-line
-        // @ts-ignore
-        chartComponentRef.current.chart.reflow();
+        fitChartToParent(chartComponentRef.current);
     });
 
     useEffect(() => {
-        // Compiler is lawfully arguing for the unchecked updates below
-        // However as i'm messing with highcharts internal fields,
-        // there is no way to convince compiler that everything is correct.
-        // eslint-disable-next-line
-        // @ts-ignore
-        const container = chartComponentRef.current.container.current;
-        // eslint-disable-next-line
-        // @ts-ignore
-        container.style.height = '100%';
-        // eslint-disable-next-line
-        // @ts-ignore
-        container.style.width = '100%';
-        // eslint-disable-next-line
-        // @ts-ignore
-        chartComponentRef.current.chart.reflow();
+        fitChartToParent(chartComponentRef.current);
         (async () => {
             const result = await API.loadBudgetReport(props);
             if (result.ok) {
@@ -70,23 +43,19 @@ export function BudgetExecutionReport(props: ReportParams) {
             },
         },
         tooltip: {
-            formatter: function () {
-                const message = `${this.x} You've earned ${chartData.profit[this.point.index]} ${
-                    props.primaryCurrencyName
-                }`;
-                const income = `Your income was ${chartData.actual_income[this.point.index]} ${
-                    props.primaryCurrencyName
-                } of expected ${chartData.expected_income[this.point.index]} ${props.primaryCurrencyName}`;
-                const incomeDiff = `(${(
-                    chartData.actual_income[this.point.index] - chartData.expected_income[this.point.index]
-                ).toFixed(2)} ${props.primaryCurrencyName} difference)`;
-                const expense = `You spend ${-1 * chartData.actual_expense[this.point.index]} ${
-                    props.primaryCurrencyName
-                } of expected ${-1 * chartData.expected_expense[this.point.index]} ${props.primaryCurrencyName}`;
-                const expenseDiff = `(${(
-                    -1 * chartData.actual_expense[this.point.index] -
-                    -1 * chartData.expected_expense[this.point.index]
-                ).toFixed(2)} ${props.primaryCurrencyName} difference)`;
+            formatter: function (this: Highcharts.TooltipFormatterContextObject) {
+                const valueOf = (values: number[]) => values[this.point.index] ?? 0;
+                const currency = props.primaryCurrencyName;
+                const actualIncome = valueOf(chartData.actual_income);
+                const expectedIncome = valueOf(chartData.expected_income);
+                const actualExpense = -1 * valueOf(chartData.actual_expense);
+                const expectedExpense = -1 * valueOf(chartData.expected_expense);
+
+                const message = `${this.x} You've earned ${valueOf(chartData.profit)} ${currency}`;
+                const income = `Your income was ${actualIncome} ${currency} of expected ${expectedIncome} ${currency}`;
+                const incomeDiff = `(${(actualIncome - expectedIncome).toFixed(2)} ${currency} difference)`;
+                const expense = `You spend ${actualExpense} ${currency} of expected ${expectedExpense} ${currency}`;
+                const expenseDiff = `(${(actualExpense - expectedExpense).toFixed(2)} ${currency} difference)`;
                 return `${message}<BR/>${income}<BR/>${incomeDiff}<BR/>${expense}<BR/>${expenseDiff}`;
             },
         },

@@ -1,19 +1,20 @@
+import type { ResolveThunks } from 'react-redux';
 import { connect } from 'react-redux';
 
 import AccountWidget from '../components/account/Account';
 import { setFavorite, setOperational, hideAccount, revealAccount } from '../actions/AccountActions';
-import { Account } from '../api/models/Account';
-import { RootState } from '../reducers/rootReducer';
+import type { Account } from '../api/models/Account';
+import type { RootState } from '../reducers/rootReducer';
 
 export interface AccountItemProps {
     account: Account;
-    edit: (Account) => void;
+    edit: (account: Account) => void;
     previewMode?: boolean;
 }
 
 export interface AccountItemState {
     account: Account;
-    edit: (Account) => void;
+    edit: (account: Account) => void;
     previewMode: boolean;
 }
 
@@ -27,6 +28,6 @@ const mapStateToProps = (state: RootState, ownProps: AccountItemProps): AccountI
 
 const mapDispatchToProps = { setFavorite, setOperational, hideAccount, revealAccount };
 
-export type AccountWidgetProps = AccountItemState & typeof mapDispatchToProps;
+export type AccountWidgetProps = AccountItemState & ResolveThunks<typeof mapDispatchToProps>;
 
 export default connect(mapStateToProps, mapDispatchToProps)(AccountWidget);

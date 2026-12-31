@@ -1,5 +1,5 @@
 import { createAction, createReducer } from '@reduxjs/toolkit';
-import { OverviewSetting } from '../api/models/Setting';
+import type { OverviewSetting } from '../api/models/Setting';
 import { overviewSettingParse } from '../api/Settings';
 
 export const SettingsLoad = createAction('SettingsLoad');
@@ -11,19 +11,21 @@ export const InitiateReportingRefresh = createAction('InitiateReportingRefresh')
 export const ReportingRefreshComplete = createAction('ReportingRefreshComplete');
 export const ReportingRefreshFail = createAction('ReportingRefreshFail');
 
-export enum ReindexUiState {
-    NotRequested = 'NotRequested',
-    InProgress = 'InProgress',
-    Complete = 'Complete',
-    Failed = 'Failed',
-}
+export const ReindexUiState = {
+    NotRequested: 'NotRequested',
+    InProgress: 'InProgress',
+    Complete: 'Complete',
+    Failed: 'Failed',
+} as const;
+export type ReindexUiState = (typeof ReindexUiState)[keyof typeof ReindexUiState];
 
-export enum ReportingRefreshUiState {
-    NotRequested = 'NotRequested',
-    InProgress = 'InProgress',
-    Complete = 'Complete',
-    Failed = 'Failed',
-}
+export const ReportingRefreshUiState = {
+    NotRequested: 'NotRequested',
+    InProgress: 'InProgress',
+    Complete: 'Complete',
+    Failed: 'Failed',
+} as const;
+export type ReportingRefreshUiState = (typeof ReportingRefreshUiState)[keyof typeof ReportingRefreshUiState];
 
 export interface SettingState {
     readonly primaryCurrency: number;
@@ -52,12 +54,15 @@ export default createReducer(initialState, builder => {
         })
         .addCase(SettingsStore, (state, action) => {
             state.available = true;
-            state.primaryCurrency = parseInt(action.payload['currency.primary']);
+            const primaryCurrency = action.payload['currency.primary'];
+            if (primaryCurrency !== undefined) {
+                state.primaryCurrency = parseInt(primaryCurrency);
+            }
             state.closeTransactionDialog = action.payload['ui.transaction.closedialog'] === 'true';
-            state.language = action.payload['ui.language'];
+            state.language = action.payload['ui.language'] ?? state.language;
             state.indexingUi =
                 state.indexingUi == ReindexUiState.InProgress ? ReindexUiState.Complete : state.indexingUi;
-            const overview = overviewSettingParse(action.payload['ui.overviewpanel.widgets']);
+            const overview = overviewSettingParse(action.payload['ui.overviewpanel.widgets'] ?? '');
             if (overview) {
                 state.overview = overview;
             }

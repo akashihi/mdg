@@ -1,4 +1,4 @@
-import React, { Fragment, useState, useEffect } from 'react';
+import { Fragment, useState, useEffect, type JSX } from 'react';
 import Backdrop from '@mui/material/Backdrop';
 import CircularProgress from '@mui/material/CircularProgress';
 import Card from '@mui/material/Card';
@@ -11,11 +11,11 @@ import Button from '@mui/material/Button';
 import { BudgetCategoryEntry, BudgetEntry } from './BudgetEntry';
 import BudgetSelector from '../../containers/BudgetOps';
 import BudgetInfo from './BudgetInfo';
-import { BudgetViewerProps } from '../../containers/BudgetViewer';
-import { BudgetEntryTreeNode } from '../../api/models/Budget';
+import type { BudgetViewerProps } from '../../containers/BudgetViewer';
+import type { BudgetEntryTreeNode } from '../../api/models/Budget';
 import List from '@mui/material/List';
 import ListItemText from '@mui/material/ListItemText';
-import { BudgetEntry as BudgetEntryType } from '../../api/models/Budget';
+import type { BudgetEntry as BudgetEntryType } from '../../api/models/Budget';
 import * as API from '../../api/api';
 
 const cardStyle = {
@@ -26,10 +26,10 @@ const cardStyle = {
 const mapEntries = (
     tree: BudgetEntryTreeNode,
     indent: number,
-    saveFunc: (BudgetEntryType) => void,
+    saveFunc: (entry: BudgetEntryType) => void,
     budget_start?: string,
     budget_end?: string
-) => {
+): JSX.Element[] => {
     const subCategories = tree.categories.flatMap(c => mapEntries(c, indent + 1, saveFunc, budget_start, budget_end));
 
     const entries = tree.entries.map(e => (

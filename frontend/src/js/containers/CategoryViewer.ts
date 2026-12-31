@@ -1,9 +1,10 @@
+import type { ResolveThunks } from 'react-redux';
 import { connect } from 'react-redux';
 
 import CategoryViewerWidget from '../components/category/CategoryViewerWidget';
 import { updateCategory, deleteCategory } from '../actions/CategoryActions';
-import { Category } from '../api/model';
-import { RootState } from '../reducers/rootReducer';
+import type { Category } from '../api/model';
+import type { RootState } from '../reducers/rootReducer';
 
 export interface CategoryViewerState {
     categoryList: Category[];
@@ -18,6 +19,6 @@ const mapStateToProps = (state: RootState): CategoryViewerState => {
 };
 const mapDispatchToProps = { updateCategory, deleteCategory };
 
-export type CategoryViewerProps = CategoryViewerState & typeof mapDispatchToProps;
+export type CategoryViewerProps = CategoryViewerState & ResolveThunks<typeof mapDispatchToProps>;
 
 export default connect(mapStateToProps, mapDispatchToProps)(CategoryViewerWidget);

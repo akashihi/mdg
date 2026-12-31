@@ -1,9 +1,9 @@
-import { Account } from './Account';
-import { Pageable } from './Pageable';
+import type { Account } from './Account';
+import type { Pageable } from './Pageable';
 
 export interface Operation {
     // Work around over immer non-propagating draft deep enough. Should be `readonly` too
-    rate?: number;
+    rate?: number | null;
     // Work around over immer non-propagating draft deep enough. Should be `readonly` too
     amount: number;
     // Work around over immer non-propagating draft deep enough. Should be `readonly` too
@@ -22,7 +22,7 @@ export interface EditedOperation extends Operation {
 
 export interface Transaction {
     readonly id: number;
-    comment?: string;
+    comment?: string | null;
     tags?: string[];
     timestamp: string;
     readonly operations: Operation[];

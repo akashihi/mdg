@@ -1,10 +1,10 @@
-import React, { Fragment } from 'react';
+import { Fragment } from 'react';
 import CardContent from '@mui/material/CardContent';
 import CardHeader from '@mui/material/CardHeader';
 import List from '@mui/material/List';
 import ListItem from '@mui/material/ListItem';
 import Grid from '@mui/material/Grid';
-import { AssetOverviewPanelProps } from '../../containers/AssetOverview';
+import type { AssetOverviewPanelProps } from '../../containers/AssetOverview';
 
 export function AssetOverviewPanel(props: AssetOverviewPanelProps) {
     const items = props.totals.map((item, no) => {

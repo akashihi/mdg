@@ -1,0 +1,9 @@
+{
+    "extends": "../tsconfig.json",
+    "compilerOptions": {
+        // A missing element fails the test anyway
+        "noUncheckedIndexedAccess": false,
+        "types": ["node", "vite/client"]
+    },
+    "include": [".", "../*.mts", "../playwright.config.ts"]
+}

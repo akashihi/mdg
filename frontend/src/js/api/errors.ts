@@ -1,4 +1,4 @@
-import { Problem } from './models/Problem';
+import type { Problem } from './models/Problem';
 
 const API_INVALID_OBJECT = 615;
 const API_ROOT_ARRAY_MISSING = 617;

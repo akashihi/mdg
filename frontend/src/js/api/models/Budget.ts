@@ -1,6 +1,6 @@
-import { Account } from './Account';
-import { Category } from './Category';
-import { Pageable } from './Pageable';
+import type { Account } from './Account';
+import type { Category } from './Category';
+import type { Pageable } from './Pageable';
 
 export interface BudgetPair {
     readonly actual: number;

@@ -1,14 +1,17 @@
 {
     "compilerOptions": {
-        "outDir": "./dist/",
-        "sourceMap": true,
-        "noImplicitAny": false,
+        "noEmit": true,
         "module": "es2022",
-        "target": "es5",
-        "jsx": "react",
+        "target": "es2022",
+        "lib": ["dom", "es2022"],
+        "jsx": "react-jsx",
         "allowJs": false,
-        "strictNullChecks": true,
-        "allowSyntheticDefaultImports": true,
-        "moduleResolution": "Node"
-    }
+        "moduleResolution": "bundler",
+        "verbatimModuleSyntax": true,
+        "erasableSyntaxOnly": true,
+        "noUncheckedIndexedAccess": true,
+        "skipLibCheck": true,
+        "types": ["vite/client"]
+    },
+    "include": ["src"]
 }

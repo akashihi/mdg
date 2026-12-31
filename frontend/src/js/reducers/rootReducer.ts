@@ -11,20 +11,23 @@ import RateReducer from './RateReducer';
 import ReportReducer from './ReportReducer';
 import ErrorReducer from './ErrorReducer';
 
-const store = configureStore({
-    reducer: {
-        budget: BudgetSelectorReducer,
-        category: CategoryReducer,
-        currency: CurrencyReducer,
-        account: AccountReducer,
-        transaction: TransactionReducer,
-        tag: TagReducer,
-        setting: SettingReducer,
-        rate: RateReducer,
-        report: ReportReducer,
-        error: ErrorReducer,
-    },
-});
+export const createStore = () =>
+    configureStore({
+        reducer: {
+            budget: BudgetSelectorReducer,
+            category: CategoryReducer,
+            currency: CurrencyReducer,
+            account: AccountReducer,
+            transaction: TransactionReducer,
+            tag: TagReducer,
+            setting: SettingReducer,
+            rate: RateReducer,
+            report: ReportReducer,
+            error: ErrorReducer,
+        },
+    });
+
+const store = createStore();
 
 export type GetStateFunc = typeof store.getState;
 export type RootState = ReturnType<typeof store.getState>;

@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { BudgetOverviewProps } from '../../containers/BudgetOverview';
+import { useEffect } from 'react';
+import type { BudgetOverviewProps } from '../../containers/BudgetOverview';
 import BudgetInfo from './BudgetInfo';
 
 export function BudgetOverviewPanel(props: BudgetOverviewProps) {

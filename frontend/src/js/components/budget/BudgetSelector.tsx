@@ -1,9 +1,9 @@
-import React, { Fragment, useEffect, useState } from 'react';
-import { ShortBudget } from '../../api/model';
+import { Fragment, useEffect, useState } from 'react';
+import type { ShortBudget } from '../../api/model';
 import MenuItem from '@mui/material/MenuItem';
 import Select from '@mui/material/Select';
 import Button from '@mui/material/Button';
-import { BudgetSelectorProps } from '../../containers/BudgetSelectorTool';
+import type { BudgetSelectorProps } from '../../containers/BudgetSelectorTool';
 import Backdrop from '@mui/material/Backdrop';
 import CircularProgress from '@mui/material/CircularProgress';
 
